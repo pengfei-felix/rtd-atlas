@@ -130,4 +130,4 @@ Rolling horizon 必须利用上一轮解：
 
 ---
 
-相关：[仿真与历史回放](simulation-replay.md) · [规则库设计](rule-library.md) · [Diffusion 区派工档案](../diffusion/index.md)
+相关：[经典派工规则与故意空等](dispatch-rules.md) · [跨区组批方法](batching.md) · [仿真与历史回放](simulation-replay.md) · [规则库设计](rule-library.md) · [Diffusion 区派工档案](../diffusion/index.md)

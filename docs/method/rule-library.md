@@ -44,7 +44,7 @@ title: 规则库设计
 > [!NOTE] 「通用规则」这一层已经单独展开
 > 上表里的**通用规则**，现在有独立的模块：[通用规则层](../common/index.md)。
 >
-> 判定标准不是"跨不跨区"这一条：**每个区都要用、逻辑相同**的也一样进通用层（只是参数在区里覆写）。它拆成四个子模块——G1 优先级与排序、G2 时间窗走廊、G3 资源与污染、G4 稳定性治理，并配了一条 P0–P4 的仲裁序列。
+> 判定标准不是"跨不跨区"这一条：**每个区都要用、逻辑相同**的也一样进通用层（只是参数在区里覆写）。它拆成四个子模块——G1 优先级与排序、G2 时间窗走廊、G3 资源与污染、G4 稳定性治理，并配了一条显式的 [P0–P4 仲裁序列](../common/index.md#p0p4-仲裁序列全站权威定义)。
 >
 > 两页的分工：这页讲**一条规则怎么管**（字段、生命周期、上线门槛、下线机制）；通用层那页讲**规则分几层、谁管谁、冲突怎么裁**。
 
@@ -57,7 +57,7 @@ title: 规则库设计
 | scope | fab / area / tool group / product / layer |
 | object_type | lot / tool / chamber / resource / qtime |
 | condition | 触发条件 |
-| action | filter / boost / penalty / lock / reserve / alert |
+| action | filter / boost / penalty / lock / reserve / hold_idle（故意空等） / alert |
 | priority | 与其他规则冲突时的顺序 |
 | owner | 业务负责人，不是开发人员 |
 | valid_from / valid_until | 生效和过期时间 |

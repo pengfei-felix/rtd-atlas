@@ -12,7 +12,7 @@ title: 专题总览
 
 区域分幅回答"这个区有什么约束"，跨幅专题回答"东西如何在区与区之间流动、卡在哪里"。**后者通常是 RTD 项目真正能拿到收益的地方**，因为它对应的是全厂级的失衡，而不是单区的效率。
 
-## 五张图
+## 七张图
 
 <div class="grid cards" markdown>
 
@@ -66,6 +66,26 @@ title: 专题总览
 
     [:octicons-arrow-right-24: 展开](amhs-mcs-coupling.md)
 
+-   :material-shield-alert-outline:{ .lg .middle } __例外、Hold 与处置闭环__
+
+    ---
+
+    四类 Hold 的权限边界、Hold 期间 Q-time 计时策略、超窗 Disposition 与返工/工程/控片混排治理。
+
+    <span class="badge badge--done">1.0</span>
+
+    [:octicons-arrow-right-24: 展开](exception-and-hold.md)
+
+-   :material-tune-variant:{ .lg .middle } __APC/R2R、采样与派工边界__
+
+    ---
+
+    R2R Block 触发与解除、量测反馈延迟、动态采样与量测机“产能消费者 + 数据生产者”双身份派工。
+
+    <span class="badge badge--done">1.0</span>
+
+    [:octicons-arrow-right-24: 展开](apc-r2r-sampling.md)
+
 </div>
 
 ## 为什么先做专题，后填区域
@@ -79,7 +99,7 @@ title: 专题总览
 | 回答的问题 | 这个区有哪些约束 | 约束之间怎么互相引爆 |
 | 复用方式 | 换区重填 | 一次画完，全库受益 |
 | 对决策的价值 | 中（局部） | 高（全局） |
-| 当前版本 | 九区（5 个 1.0 + 4 个 0.1） | 五个专题 1.0 |
+| 当前版本 | 九区（5 个 1.0 + 4 个 0.1） | 七个专题 1.0 |
 
 ## 专题的写法
 

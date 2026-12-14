@@ -20,7 +20,7 @@ title: 区域总览
     <div class="flow-arrow">→</div>
     <div class="flow-step"><strong>Etch</strong><span class="zf-meta">Lot→Chamber</span></div>
     <div class="flow-arrow">→</div>
-    <div class="flow-step"><strong>Implant</strong><span class="zf-meta">Batch→Tool</span></div>
+    <div class="flow-step"><strong>Implant</strong><span class="zf-meta">Lot/Batch→Tool</span></div>
     <div class="flow-arrow">→</div>
     <div class="flow-step"><strong>Diffusion</strong><span class="zf-meta">组炉→Tool</span></div>
     <div class="flow-arrow">→</div>
@@ -43,7 +43,7 @@ title: 区域总览
 
 ## 区域角色
 
-位置相同不等于角色相同。主线六区都在环上，但 Litho 是枢纽、Diffusion 是批量代价最高的一站、CMP 是唯一强闭环——这决定了优化资源往哪儿投。
+位置相同不等于角色相同。主线六区都在环上，但 Litho 是枢纽、Diffusion 是批量代价最高的一站、CMP 是与工艺反馈闭环耦合最强的区之一——这决定了优化资源往哪儿投。
 
 <div class="grid cards" markdown>
 
@@ -128,7 +128,7 @@ title: 区域总览
 
     <span class="zf-tag">平坦化</span>
 
-    **派工角色：唯一强闭环的区。** 上一批的厚度量测决定下一批的加工参数，研磨垫又是连续退化资源。派工与工艺控制不能分开算。
+    **派工角色：反馈闭环与派工强耦合的区之一。** 上一批的厚度量测直接影响下一批的加工参数，研磨垫又是连续退化资源。派工与工艺控制不能分开算。
 
     **工艺：** 旋转的研磨垫压着晶圆、配合浆料，把表面凸起磨掉，给下一层光刻留一个全局平坦的表面。
 
@@ -158,7 +158,7 @@ title: 区域总览
 
     <span class="zf-tag">挂点 · 产数据</span>
 
-    **派工角色：两个身份。** 既是占产能的消费者，又是给别人供数据的生产者——CMP 等着它的结果才能定下一批参数。同一台机不同 recipe 时长能差 30 倍。
+    **派工角色：两个身份。** 既是占产能的消费者，又是给别人供数据的生产者——CMP 等着它的结果才能定下一批参数。同一台机不同 recipe 时长可差一个数量级以上（例如 10~30 倍，视具体配方而定）。
 
     **工艺：** 测膜厚、线宽、套刻精度、缺陷密度。不改变晶圆，只读取状态。
 

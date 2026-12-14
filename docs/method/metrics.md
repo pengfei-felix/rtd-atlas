@@ -20,19 +20,46 @@ title: 指标体系
 
 最常见的翻车方式，是把观测指标当 KPI。比如考核利用率，现场就会倾向于把机台塞满，牺牲 setup、Q-time 和下游节奏。
 
-## 指标口径
+## 指标口径（可复算标准）
 
-| 指标 | 推荐口径 | 注意 |
+> **口径红线**：`WIP` 必须标明按 Lot 还是按 Wafer，`Throughput` 必须标明是 Good Wafer 还是 Production Move，严禁跨口径横向比较。
+
+| 指标 | 公式 / 推荐口径 | 注意 |
 |---|---|---|
-| Throughput | 固定窗口内 good wafer / lot | 区分 gross 与 good |
-| CT | release 到 complete，按产品族统计 | 不同 mix 不可直接比 |
-| X-factor | CT / raw process time | 适合跨产品归一化 |
-| WIP | 区域 / route step / 全厂分层统计 | 粒度必须固定 |
-| Q-time violation | 超窗批数 / 进入窗口批数 | 分严重度、分归因 |
-| White space | 可生产但未生产时间 / 可用时间 | 拆无料、无资源、无人员 |
-| Setup loss | setup 时间 / 可用生产时间 | 区分计划内和异常切换 |
-| Move count | 单位产出或单位时间搬送次数 | 要对照 AMHS 容量 |
-| Reservation hit rate | 预约资源后成功接上的比例 | 验证辅助资源前置有效性 |
+| **Throughput** | 固定窗口内完工的 Good Wafer 数（或 Lot 数） | 必须区分 Gross 与 Good（扣除返工/报废） |
+| **Production Move** | 固定窗口内完成的工序步数（`wafer-move` 或 `lot-step`） | 衡量产线流动量，与搬送 Move 严格区分 |
+| **Transport Move** | 单位时间或单位产出下的 AMHS / OHT 搬送次数（FOUP Move + Reticle Move） | 必须对照 AMHS 运力上限 |
+| **OEE** | `Availability × Performance × Quality`（有效可用率 × 速率达成率 × 良率） | 不能用单纯机台运行率替代 OEE |
+| **CT（Cycle Time）** | `lot_complete_time − lot_release_time`，按产品族/工艺路线统计 | 不同 product mix 不可直接比 |
+| **X-factor** | `实际 CT ÷ 理论纯加工时间（RPT / T0）` | 适合跨产品归一化，衡量排队与等待倍率 |
+| **WIP** | 区域 / Route Step / 全厂在制数（固定 Lot 或 Wafer 单一口径） | 粒度与统计时刻（如每小时快照）必须固定 |
+| **Q-time Violation Rate** | `超窗批数（或 Wafer 数）÷ 进入该窗口的批数（或 Wafer 数）` | 规定统计窗口、Lot/Wafer 口径及重复违规是否去重，分严重度与归因 |
+| **White Space** | `可生产但未生产时间 ÷ 设备可用时间` | 必须按根因拆：无料 / 无辅助资源 / 搬送延迟 / 等量测 / 无人 |
+| **Setup Loss** | `总换线整定时间 ÷ 设备可用生产时间` | 区分计划内正常切换与异常打断切换 |
+| **Reservation Hit Rate** | `预约资源后按时成功上机的次数 ÷ 总预约次数` | 验证辅助资源与下游走廊前置预约有效性 |
+
+### CT 分解（定位“为什么变长”）
+
+总 CT 上升时，必须拆成六段之和，才能判断是 RTD 问题还是工艺/设备/物流问题：
+
+```text
+CT = Processing（纯加工）
+   + Queue（机台前正常排队）
+   + Wait for Resource（等 Reticle / Boat / FOUP / LoadPort）
+   + Transport（AMHS / 人工搬运耗时）
+   + Hold（工程/质量/异常挂起）
+   + Measurement（量测排队 + 量测加工 + 等待数据放行）
+```
+
+### 系统健康与执行口径
+
+| 指标 | 定义 | 用途 |
+|---|---|---|
+| **Plan Adherence（计划执行率）** | 在容差窗内按 RTS/RTD 建议执行的决策占比 | 衡量计划落地度，需避免追求 100% 僵化 |
+| **Override Rate（人工干预率）** | `人工改派/插单/删单次数 ÷ 总派工决策次数` | 核心健康指标，长期偏高说明规则脱离现场 |
+| **Data Freshness（数据新鲜度）** | 事件发生（EAP/MES/AMHS）到 RTD 状态更新的延迟分布（P50/P99） | 状态过期会直接制造假性可执行解 |
+| **Decision Latency（决策延迟）** | 派工触发到输出结果的耗时（P95/P99） | 需在高峰产能下压测 |
+| **Fallback Rate（回退率）** | 求解器超时或无解回退至兜底规则的占比 | 衡量局部优化模块稳定性 |
 
 没有分母、没有窗口、没有取数源的指标，不进入验收。
 

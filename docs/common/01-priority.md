@@ -18,20 +18,37 @@ title: G1 优先级与排序
 4. **等太久的 Lot 必须自动升权。** 否则低等级 Lot 会在队列里饿死，最后集中爆出来。
 5. **仲裁序列必须是显式的。** 隐含在代码里的优先级，等于没有。
 
-## Hot Lot 分级
+## 优先级（Urgency）与批次类型（Lot Type）拆开建模
 
-| 等级 | 来源 | 跨区行为 | 附加约束 |
+最常见的建模失误，是把 Super Hot、Rework、Fill、Monitor 混在同一张等级表里。**紧急度（`priority_class`）、批次类型（`lot_type`）与特殊工艺指令（`special_instruction`）是三个正交维度**，必须分开存、分开算：
+
+### 1. 紧急度分级（`priority_class`）
+
+| 档位 | 典型来源 | 跨区行为 | 治理要求 |
 |---|---|---|---|
-| **Super Hot** | 客户急件、工程验证 | 全厂最高，可打断常规 run | 必须记录授权人 |
-| **Hot** | 订单交付风险 | 跨区继承，不衰减 | 受 Q-time 红区压制 |
-| **Rework** | 返工批 | 高于同等级正常 Lot | 单独计数，避免掩盖返工率 |
-| **Normal** | 常规生产 | 按 P4 排序 | — |
-| **Fill** | 填炉、填批 | 最低，可被随时替换 | 不得占用关键辅助资源 |
+| **Super Hot** | 客户极急件、关键工程验证 | 全厂最高（P2 顶格），可抢占常规队列 | 必须记录授权人、配额与 `valid_until` |
+| **Hot** | 订单交付风险、关键客户承诺 | 跨区继承，不衰减 | 受 P0 硬约束与 P1 Q-time 红区压制 |
+| **Normal** | 常规量产批 | 按 P3 多目标评分 + P4 兜底排序 | 配合老化升权防饿死 |
+| **Low** | 低紧迫度库存补货、可延迟批 | 队列富余时加工 | 不得占用瓶颈或稀缺资源 |
+
+> 命名隔离：Lot 紧急度统一用 `Super Hot / Hot / Normal / Low`，不再使用 `P1/P2/P3`，以免与全站 [P0–P4 仲裁序列](index.md#p0p4-仲裁序列全站权威定义) 混淆。
+
+### 2. 批次类型（`lot_type`）与特殊指令（`special_instruction`）
+
+| 维度 | 取值 | 派工与约束特征 |
+|---|---|---|
+| **`lot_type`** | `production` | 常规生产批，按 `priority_class` 与正常路线流转 |
+| | `rework` | 返工批；**不应默认等同于高优先级**，需按剩余工序价值与交期独立算权，并遵守回原机台/原腔体 Dedication、单独统计返工率 |
+| | `engineering` | 工程实验批；常带特殊工艺或人工审批，不能无条件压制量产瓶颈 |
+| | `monitor` / `qualification` | 控片 / 复机验证批；用于恢复机台或校准 R2R，紧迫度取决于被阻塞机台的瓶颈价值 |
+| | `season` / `dummy` | 暖机片 / 陪片；通常需与生产批绑定（如 Season + Product）或填槽，禁止占用稀缺光罩 |
+| | `fill` | 填炉 / 填批用途；可随时被高优生产批替换，严禁消耗关键辅助资源 |
+| **`special_instruction`** | `run_card` / `pilot` / `send_ahead` / `recipe_lock` | 附加执行约束：如首片验证（Pilot）未过前禁止后续同批放行、Send-ahead 需优先进入量测回路 |
 
 两条容易做错的：
 
-- **Rework 不应该混在 Normal 里排序。** 返工批带质量风险，插在稳定 run 中间会破坏工艺连续性，表面上还看不出问题。
-- **Fill Lot 不能占用稀缺资源。** 用 Reticle 去跑填炉批，等于拿瓶颈资源换利用率。
+- **Rework 不应该自动归为固定高优先级，也不应混在 Normal 里不加区分。** 返工批带质量风险和回原机台要求，既要按剩余价值/交期算权，又要防打断稳定 run 并单独计入返工口径。
+- **Fill / Dummy Lot 不能占用稀缺资源。** 用稀缺 Reticle 去跑填炉批或控片，等于拿瓶颈资源换表面利用率。
 
 ## 瓶颈识别与漂移
 
@@ -134,8 +151,10 @@ priority_score = base_priority
 
 | 字段 | 类型 | 说明 |
 |---|---|---|
-| `lot_priority_class` | enum | super_hot / hot / rework / normal / fill |
-| `priority_source` | string | 谁授的权，用于追责和审计 |
+| `priority_class` | enum | `super_hot / hot / normal / low`（与 P0–P4 仲裁层级分离） |
+| `lot_type` | enum | `production / rework / engineering / monitor / dummy / fill / season / qualification` |
+| `special_instruction` | list | `run_card / pilot / send_ahead / recipe_lock` 等执行标记 |
+| `priority_source` / `valid_until` | string / time | 谁授的权、有效期与班次配额校验，用于追责和自动回落 |
 | `bottleneck_area` | string | 当前瓶颈区 |
 | `bottleneck_confidence` | float | 0~1，低置信时降级为不启用瓶颈权重 |
 | `downstream_check_depth` | int | 下游检查站数 |
@@ -146,12 +165,12 @@ priority_score = base_priority
 
 ```text
 对每个候选 Lot：
-  1. 读 lot_priority_class（通用层唯一来源）
-  2. 若命中 P0 硬约束 → 直接过滤
+  1. 读 priority_class + lot_type + special_instruction（通用层唯一来源）
+  2. 若命中 P0 硬约束（含 Hold / 污染 / 资格）→ 直接过滤
   3. 若位于 Q-time 红区 → 提到 P1，跳过 P2~P4
-  4. 检查 downstream_check_depth 站内的可接续性
+  4. 检查 downstream_check_depth 站内的可接续性，评估是否触发 Intentional Idle（故意空等）
   5. 计算 priority_score（含 bottleneck、aging、setup、下游风险）
-  6. 按 P3/P4 排序，输出候选序列
+  6. 按 P2/P3/P4 仲裁序列排序，输出候选序列
   7. 写入 arbitration_trace：谁命中、谁压制、为什么
 ```
 

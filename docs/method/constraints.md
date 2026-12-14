@@ -17,21 +17,21 @@ title: 约束模型
 | 类别 | 定义 | 典型例子 | 常见错误 |
 |---|---|---|---|
 | **主资源** | 真正执行加工的设备或子单元 | tool、chamber、tube、platen、head | 粒度过粗，只建 tool 不建 chamber |
-| **辅助资源** | 加工必需但不能随意共享的资源 | Reticle、Pod、Boat、Pad、gas、slurry | 建成 available 布尔值，漏位置/寿命/搬送 |
+| **辅助资源** | 加工必需且受独占、成组或连续退化约束的资源 | Reticle、Pod、Boat、Pad、靶材、Bath | 建成 available 布尔值，漏位置/寿命/搬送 |
 | **时间窗资源** | 只能在指定时间内消耗的机会 | Q-time、Timelink、hold time | 只做报警，不进派工目标 |
-| **外部资源** | 受库存、班次、设施能力限制的投入 | AMHS、工程师、chemical、exhaust | 认为“不归 RTD 管”就不建模 |
+| **外部能力与消耗品** | 受库存水位、班次、管路或跨系统运力限制的投入 | AMHS、工程师、特种气体、slurry、化学品、exhaust | 认为“不归 RTD 管”就不建模 |
 
-判断一个约束属于哪一类，不看它叫什么，看它怎么限制派工：限制加工对象的是主资源，限制可开工条件的是辅助资源，限制时间的是时间窗，限制支撑能力的是外部资源。
+判断一个约束属于哪一类，不看它叫什么，看它怎么限制派工：限制加工对象的是主资源，限制可开工条件且具独占/成组/退化特征的是辅助资源，限制时间的是时间窗，限制供应水位与外部支撑能力的是外部能力与消耗品（与 [约束四类图例](../legend/constraint-types.md) 保持同一口径）。
 
 ## 区域映射表
 
-| 区域 | 主资源 | 辅助资源 | 时间窗资源 | 外部资源 |
+| 区域 | 主资源 | 辅助资源 | 时间窗资源 | 外部能力与消耗品 |
 |---|---|---|---|---|
 | Litho | Scanner / Track | Reticle、Pod、Tool Library | 涂胶→曝光、显影→刻蚀 | ARHS/OHT、BRS、Reticle inspection |
-| Etch | Chamber | chamber condition、gas、clean kit | Etch out→strip/clean/metrology | abatement、exhaust、special gas |
+| Etch | Chamber | chamber condition、clean kit | Etch out→strip/clean/metrology | abatement、exhaust、special gas |
 | Diffusion | Furnace / Tube | Boat、Quartzware、temperature profile | clean→furnace、furnace out→next step | gas、operator、clean capacity |
-| Implant | Implanter | source、beamline state、setup family | implant→anneal/strip | gas、beam tune、confirmation metrology |
-| CMP | Platen / Head | Pad、conditioner、slurry | CMP out→clean/metrology | slurry supply、post-CMP clean、metrology |
+| Implant | Implanter | 离子源（气源/固体源）、beamline state、setup family | implant→anneal/strip | 掺杂气体、beam tune、confirmation metrology |
+| CMP | Platen / Head | Pad、conditioner | CMP out→clean/metrology | slurry supply、post-CMP clean、metrology |
 
 这张表是建模入口。每新写一个区域，都先把四类资源填完，再写派工规则。
 

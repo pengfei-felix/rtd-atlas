@@ -33,14 +33,20 @@ title: 数据模型
 | product_id | 产品 |
 | route_id / step_id | 当前路线与工步 |
 | layer / operation | 层别或工序名 |
-| priority_class | normal / hot / super hot 等 |
+| priority_class | `super_hot / hot / normal / low`（紧急度维度） |
+| lot_type | `production / rework / engineering / monitor / dummy / fill / season / qualification` |
+| special_instruction | `run_card / pilot / send_ahead / recipe_lock` |
 | due_date | 交付时间 |
 | release_time | 投料时间 |
 | current_location | 当前物理位置 |
-| hold_state | 是否 hold |
-| qtime_state | green / yellow / red / violated |
-| rework_flag | 是否重工 |
-| dedication_requirement | 是否要求固定机台 / chamber |
+| hold_state | 是否处于 Hold（进入 P0 硬过滤） |
+| hold_code / hold_scope | Hold 原因码及作用范围（Lot / Wafer / Tool / Line） |
+| hold_owner / release_authority | Hold 发起人及有权 Release 的审批角色 |
+| qtime_clock_effect | Hold 期间 Q-time 计时策略（`continue / pause / freeze_pending_mrb`） |
+| qtime_state | `green / yellow / red / breached` |
+| disposition / rework_route | 异常处置结果（放行 / 特采 / 返工 / 报废）与返工路径 |
+| rework_flag / scrap_flag | 是否返工批 / 是否报废标记 |
+| dedication_requirement | 是否要求固定机台 / chamber（含返工回原机台约束） |
 
 Lot 不是一行队列记录。它要带路径位置、时间风险和资源需求。
 
@@ -105,7 +111,7 @@ Q-time 如果只存在 MES 报警里，RTD 就只能救火；进入模型后，R
 | scope | 作用范围 |
 | object_type | lot / tool / chamber / resource / qtime |
 | condition | 触发条件 |
-| action_type | filter / boost / penalty / reserve / alert |
+| action_type | filter / boost / penalty / reserve / lock / hold_idle / alert |
 | priority | 冲突时优先级 |
 | owner | 业务 owner |
 | valid_from / valid_until | 有效期 |

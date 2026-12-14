@@ -277,6 +277,14 @@ export const nav: NavItem[] = [
             slug: "topics/amhs-mcs/03-搬送优先级冲突"
           }
         ]
+      },
+      {
+        label: "例外、Hold 与处置闭环",
+        slug: "topics/exception-and-hold"
+      },
+      {
+        label: "APC/R2R、采样与派工边界",
+        slug: "topics/apc-r2r-sampling"
       }
     ]
   },
@@ -337,6 +345,14 @@ export const nav: NavItem[] = [
       {
         label: "规则库设计",
         slug: "method/rule-library"
+      },
+      {
+        label: "经典派工规则与故意空等",
+        slug: "method/dispatch-rules"
+      },
+      {
+        label: "跨区组批方法",
+        slug: "method/batching"
       },
       {
         label: "求解器与算法选型",

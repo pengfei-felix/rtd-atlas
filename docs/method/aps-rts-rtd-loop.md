@@ -58,7 +58,7 @@ RTS 输出不是“一串 Lot 顺序”，而是可被 RTD 消化的短周期约
 
 | 接口项 | 示例 | RTD 处理方式 |
 |---|---|---|
-| target move | 未来 4 小时某层 move 目标 | 做目标函数项，不做硬过滤 |
+| target production_move | 未来 4 小时某层生产 Move 目标（wafer-move / lot-step） | 做目标函数项，不做硬过滤 |
 | reservation | scanner A 10:00-11:00 预留某产品族 | 若资源未到或 Q-time 冲突，可覆盖 |
 | priority envelope | 产品族 A 高于 B，但 B 进入红区时可反超 | 转成动态权重 |
 | load balance target | 控制某 tool group 负载差 | 作为 tie-breaker 或惩罚项 |

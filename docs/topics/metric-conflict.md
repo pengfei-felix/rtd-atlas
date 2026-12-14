@@ -97,10 +97,11 @@ title: 指标冲突链
 | Effective output | 扣除返工/报废后的有效产出 | 固定窗口 | 比表面 throughput 更真实 |
 | CT | lot 完工时间 - release 时间 | 同产品族 / 同 route 比较 | mix 变化会污染结论 |
 | WIP | 在制 lot / wafer | 按区域、route step 或全厂 | 不同粒度不能混算 |
-| Q-time violation | 超窗次数 / 批数 | 以窗口启动后的 Lot 为分母 | 要分严重度和归因 |
+| Q-time violation | 超窗批数（或 Wafer 数） | 进入该窗口的批数（或 Wafer 数） | 固定统计窗口与 Lot/Wafer 口径，规定重复违规是否去重，并分严重度与归因 |
 | Setup loss | setup 时间 | 可用生产时间 | 必须区分计划内/计划外 |
 | White space | 可生产但未生产时间 | tool / chamber 可用时间 | 要分无料、无资源、无人员 |
-| Move count | 资源或 Lot 搬送次数 | 单位时间 / 单位产出 | 不能脱离 AMHS 容量看 |
+| Production Move | 完成一道工序的 Lot / Wafer 数 | 固定窗口（shift / day） | 生产 Move（lot-step / wafer-move），衡量产线流动量 |
+| Transport Move | AMHS / OHT 搬送次数（FOUP / Reticle） | 单位时间或单位生产产出 | 搬送 Move，不能脱离 AMHS 容量看，避免与生产 Move 混称 |
 
 没有分母的指标不要上报告。没有归因的指标不要做决策。
 

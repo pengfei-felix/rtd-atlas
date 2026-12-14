@@ -14,6 +14,8 @@ title: 横向方法论
 | [APS 与投料控制](release-control.md) | 用 WIP cap、CONWIP/CONLOAD、瓶颈 buffer 把 RTD 放回全厂控制闭环 |
 | [APS / RTS / RTD 闭环](aps-rts-rtd-loop.md) | 三层时间尺度如何分工，RTD 何时覆盖计划、如何回灌偏差 |
 | [规则库设计](rule-library.md) | 规则越加越多、互相打架，怎么控制 |
+| [经典派工规则与故意空等](dispatch-rules.md) | FIFO/EDD/CR/SRPT/WSPT/ATC 公式、适用与退化边界，以及“现在派还是等”动作设计 |
+| [跨区组批方法](batching.md) | 覆盖 Diffusion / Clean / TF / Implant 的兼容族、等待阈值 Δt、出炉波峰与 Q-time 联控 |
 | [求解器与算法选型](solver-playbook.md) | 规则、SRB、CP、MILP、CP-SAT、仿真优化分别该用在哪 |
 | [仿真与历史回放](simulation-replay.md) | 历史事件回放、影子模式、局部接管和上线门槛 |
 | [系统架构与接口](system-architecture.md) | MES/EAP/AMHS/YMS/APS 与 RTD 的状态源、写回和冲突处理 |

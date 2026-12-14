@@ -6,7 +6,9 @@ title: 组炉与 SRB 规则
 
 <div class="keyline" markdown>
 
-**炉管调度的第一问不是“哪批先跑”，而是“现在开炉还是等下一批”。** SRB（sequential rule-based batching）的价值，就是把“等满炉”和“救窗口”放在同一张判断表里。
+**炉管调度的第一问不是“哪批先跑”，而是“现在开炉还是等下一批”。** SRB（Sequential Rule-Based Batching，顺序规则组批）的价值，就是把“等满炉”和“救窗口”放在同一张判断表里。
+
+> 注：本图志统一采用调度领域常见的 **SRB = Sequential Rule-Based Batching** 定义；部分现场文档中将“单炉次独立批次”简称 Single Run Batch，两者含义不同，不混用。
 
 </div>
 

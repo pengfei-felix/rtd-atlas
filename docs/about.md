@@ -40,24 +40,27 @@ title: 关于
 
 区域页讲“这个区怎么派”，跨幅专题讲“区与区之间怎么互相引爆”。
 
-目前四条主线是：
+目前七条主线是：
 
 - Q-time 走廊；
 - 辅助资源流转；
 - 重入流路径；
-- 指标冲突链。
+- 指标冲突链；
+- AMHS/MCS 联动；
+- 例外、Hold 与处置闭环；
+- APC/R2R、采样与派工边界。
 
 这些专题决定了局部最优能不能变成全厂收益。
 
 ## 维护方式
 
-站点由 MkDocs Material 构建，正式内容在 `docs/` 下维护。改动后先运行：
+站点由 **Astro + React + Tailwind CSS + Pagefind** 纯静态架构构建，正式内容在 `docs/` 下维护。改动后先运行：
 
 ```bash
-./.venv/Scripts/python.exe -m mkdocs build --strict
+npm run build
 ```
 
-构建通过后再提交。
+确保 Astro 类型检查、静态构建与 Pagefind 全文索引均无报错后再提交。
 
 ## 免责
 
