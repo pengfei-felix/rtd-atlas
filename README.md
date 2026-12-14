@@ -4,7 +4,10 @@
 
 它不是方案商资料汇编，也不是算法名词表。它要回答的是现场问题：**某个 Lot 为什么该上这台机？为什么现在不能上？哪些约束会把派工结果推翻？**
 
-当前内容覆盖 8"/12" 前道典型区域与跨区专题，使用 MkDocs Material 构建，可发布到 GitHub Pages。
+当前内容覆盖 8"/12" 前道典型区域与跨区专题，使用 **Astro + React + Tailwind CSS + MDX + TypeScript + Pagefind** 构建为纯静态站点，通过 GitHub Actions 自动部署至 **GitHub Pages**。
+
+- **在线预览**：`https://<your-github-username>.github.io/rtd-atlas/`（开启 GitHub Pages 后替换为你的实际地址）
+- **仓库配置入口**：[`src/site.config.ts`](src/site.config.ts)（一键替换仓库 URL 与默认部署域名/子路径）
 
 ## 项目定位
 
@@ -79,9 +82,26 @@ docs/                         唯一编辑源，日常只改这里
 ├── examples/                 脱敏样例：Lot 状态、派工日志、规则命中、Q-time、回放
 └── stylesheets/extra.css     视觉增强：卡片、徽章、流程条、时间线
 
-mkdocs.yml                    站点配置、主题、导航
-requirements.txt              Python 依赖
-.github/workflows/deploy.yml  GitHub Pages 自动构建流程
+src/
+├── site.config.ts            站点统一配置（仓库 URL、默认 site/base）
+├── config/nav.ts             全站导航树
+├── content.config.ts         Astro Content Collections（直接读取 docs/）
+├── plugins/                  remark/rehype 扩展（base 链接重写、图标、提示块）
+├── layouts/BaseLayout.astro  站点主布局
+├── components/               Header、SidebarTree、Toc、Search（Pagefind）、PageFooter
+├── pages/[...slug].astro     静态文档路由
+└── styles/global.css         Tailwind CSS + 视觉组件样式
+
+public/
+├── .nojekyll                 避免 GitHub Pages 过滤 _astro/ 等下划线目录
+└── favicon.svg               站点图标
+
+astro.config.ts               Astro 纯静态配置（output: 'static'，环境变量控制 site/base）
+package.json                  前端依赖与构建脚本
+.github/
+├── workflows/deploy.yml      GitHub Pages 官方 Actions 自动构建与部署
+├── ISSUE_TEMPLATE/           内容纠错、新增工艺区/专题建议模板
+└── PULL_REQUEST_TEMPLATE.md  PR 自检模板
 ```
 
 原则：**正式内容只改 `docs/`。** 拆页前旧稿不再保留在站点工程内，避免维护两套内容。
@@ -127,7 +147,7 @@ requirements.txt              Python 依赖
 
 ## 页面组件
 
-站点用了 Material for MkDocs，常用组件如下。
+站点使用 Astro + Tailwind CSS，并通过自定义 remark/rehype 插件完整兼容原有 Markdown 扩展组件：
 
 ## 开源规范
 
@@ -204,71 +224,74 @@ Reticle / Pod / Boat
 </div>
 ```
 
-这些组件只靠 `docs/stylesheets/extra.css`，不引入额外前端框架。
+这些组件样式统一维护在 `src/styles/global.css`，提示块使用 GitHub 兼容的 `> [!NOTE]` / `> [!WARNING]` / `> [!DANGER]` 语法。
 
-## 本地使用
+## 本地开发
+
+需要 **Node.js 20+**（推荐 22 LTS）。
 
 ### 首次安装
 
 ```bash
-python -m venv .venv
-./.venv/Scripts/python.exe -m pip install -i https://pypi.org/simple -r requirements.txt
+npm install
 ```
 
-### 本地预览
+### 本地开发预览
 
 ```bash
-./.venv/Scripts/python.exe -m mkdocs serve
+npm run dev
 ```
 
-浏览器打开：
+默认按 GitHub Project Pages 子路径启动，浏览器打开：
 
 ```text
-http://127.0.0.1:8000/rtd-atlas/
+http://localhost:4321/rtd-atlas/
 ```
 
-路径带 `/rtd-atlas/`，因为站点按 GitHub Project Pages 方式配置。
-
-### 严格构建检查
+如需以自定义域名根路径模式调试：
 
 ```bash
-./.venv/Scripts/python.exe -m mkdocs build --strict
+PUBLIC_BASE_PATH="" npm run dev
 ```
 
-本地改完先跑这一条。坏链、导航错误、构建问题会直接暴露，省得推上去以后 Actions 失败。
+### 静态构建与全文搜索预览
 
-## 发布到 GitHub Pages
+```bash
+npm run build       # astro check + astro build + pagefind 静态索引
+npm run preview     # 预览 dist/（包含 Pagefind 中英文全文检索）
+```
 
-1. 仓库名建议用 `rtd-atlas`。
-2. 仓库可见性建议 Public。私有仓库发布 Pages 可能需要 Pro。
-3. 修改 `mkdocs.yml` 里的 `site_url`：
+> 提示：Pagefind 静态搜索索引在 `npm run build` 后生成于 `dist/pagefind/`，因此验证全文检索请使用 `npm run build && npm run preview`。
 
-   ```yaml
-   site_url: https://<你的GitHub用户名>.github.io/rtd-atlas/
-   ```
+## GitHub Pages 部署指南
 
-4. 推送到 main：
+本项目已内置官方 GitHub Actions 部署工作流（`.github/workflows/deploy.yml`）与 `public/.nojekyll`：
+
+1. **替换仓库地址**（可选）：在 `src/site.config.ts` 中修改 `repoUrl` 和 `defaults`；在 GitHub Actions 中会自动读取当前仓库与 Pages 配置，fork 后也可直接部署。
+2. **推送代码到 `main` 分支**：
 
    ```bash
    git add .
-   git commit -m "update: RTD atlas content"
-   git push
+   git commit -m "feat: migrate to Astro static site for GitHub Pages"
+   git push origin main
    ```
 
-5. GitHub 仓库 Settings → Pages → Source 选择 **GitHub Actions**。
-
-之后每次 push 到 main，Actions 会自动构建并发布。
+3. **开启 GitHub Pages**：
+   - 打开 GitHub 仓库 → **Settings** → **Pages**
+   - 在 **Build and deployment** → **Source** 下拉框中选择 **GitHub Actions**
+4. 之后每次推送到 `main`（或在 Actions 页面手动触发 `workflow_dispatch`），工作流会自动执行 `npm ci` → `npm run build`（含 Pagefind 索引）→ 上传 `dist/` 并发布。
+5. **自定义域名兼容**：当你在 GitHub Pages 绑定自定义域名时，`actions/configure-pages` 会自动将 `SITE_URL` 设为你的域名、`PUBLIC_BASE_PATH` 设为空路径，所有站内链接、静态资源与 Pagefind 搜索跳转均自动适配，无需修改代码。
 
 ## 维护约定
 
-- **新增页面**：先建 `docs/<section>/<page>.md`，再到 `mkdocs.yml` 的 `nav` 增加导航。
-- **新增区域**：建 `docs/<zone>/index.md`，并同步更新 `docs/zones/index.md`（流传关系图节点 + 区域角色卡）、`docs/basics/index.md`（对照表 + 该区一节）、`docs/zones/bottleneck.md`（瓶颈触发条件表）、README「当前版本」表与 `mkdocs.yml` 导航。首页只在「区域分幅覆盖」那一行加名字，不建表。
+- **新增页面**：先建 `docs/<section>/<page>.md`，再到 `src/config/nav.ts` 增加导航。
+- **新增区域**：建 `docs/<zone>/index.md`，并同步更新 `docs/zones/index.md`（流传关系图节点 + 区域角色卡）、`docs/basics/index.md`（对照表 + 该区一节）、`docs/zones/bottleneck.md`（瓶颈触发条件表）、README「当前版本」表与 `src/config/nav.ts` 导航。首页只在「区域分幅覆盖」那一行加名字，不建表。
 - **首页只放层级与入口**：首页不放任何清单（不列区、不列规则、不列表格），下级页改版时不得牵动首页；需要加内容，先判断该不该进首页那一张四行表。
 - **新增通用规则**：先判断是否满足通用层准入标准——① 每个区都要用且逻辑相同（共性基础）、② 作用对象跨两个区以上、③ 必须全厂唯一、④ 需跨区数据才能算。任一条满足就放 `docs/common/`，否则留在区域层。
 - **两层界线**：区域层只许**覆写参数**（阈值、权重、时间常数），不许改判断逻辑；要改逻辑就回通用层升版本，对九个区一起生效。在区里复制一份改逻辑 = 双轨的起点。
 - **版本变更**：页面内容有实质更新时升版本号——补案例、修错、补来源升 `1.x`，结构性重写升 `2.0`；同步改 README「当前版本」表与相关页徽章，并在 `CHANGELOG.md` 记一条。只改错别字和排版不升版本。
-- **中文搜索**：依赖 `jieba` 分词，已在 `requirements.txt` 中配置。
-- **链接检查**：任何提交前跑 `mkdocs build --strict`。
+- **中文搜索**：构建期由 `Pagefind` 生成纯前端静态索引，原生支持中英文分词检索，不依赖任何服务端运行时。
+- **构建检查**：任何提交前跑 `npm run build`，确保 Astro 类型检查、静态构建与 Pagefind 索引均无报错。
 - **外部资料**：只用公开资料，涉及商业方案时尽量抽象成工程问题，不写广告口径。
 
 ## 后续路线

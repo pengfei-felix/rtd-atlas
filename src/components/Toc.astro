@@ -1,0 +1,78 @@
+---
+import type { MarkdownHeading } from 'astro';
+
+interface Props {
+  headings: MarkdownHeading[];
+}
+const headings = Astro.props.headings.filter((h) => h.depth >= 2 && h.depth <= 3);
+---
+
+{
+  headings.length > 0 && (
+    <nav aria-label="本页目录" class="text-[0.8rem]">
+      <p class="mb-3 flex items-center gap-1.5 text-[0.72rem] font-semibold uppercase tracking-wider text-[var(--fg-muted)]">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M4 6h16M4 12h10M4 18h14" />
+        </svg>
+        本页目录
+      </p>
+      <ul class="space-y-1 border-l border-[var(--border)]" id="toc">
+        {headings.map((h) => (
+          <li>
+            <a
+              href={`#${h.slug}`}
+              data-toc={h.slug}
+              class:list={[
+                '-ml-px block border-l-2 border-transparent py-1 leading-snug text-[var(--fg-muted)] transition-colors hover:text-[var(--fg)]',
+                h.depth === 3 ? 'pl-5 text-[0.76rem]' : 'pl-3',
+              ]}
+            >
+              {h.text}
+            </a>
+          </li>
+        ))}
+      </ul>
+
+      <button
+        id="back-to-top"
+        type="button"
+        class="mt-6 inline-flex items-center gap-1.5 text-xs text-[var(--fg-muted)] opacity-0 transition-opacity hover:text-[var(--primary)]"
+        aria-label="回到顶部"
+      >
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="m18 15-6-6-6 6" />
+        </svg>
+        回到顶部
+      </button>
+    </nav>
+  )
+}
+
+<script>
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('#toc a[data-toc]'));
+  const topBtn = document.getElementById('back-to-top');
+  topBtn?.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+  if (links.length) {
+    const map = new Map(links.map((a) => [a.dataset.toc!, a]));
+    const targets = links
+      .map((a) => document.getElementById(a.dataset.toc!))
+      .filter((el): el is HTMLElement => !!el);
+    const setActive = (id: string) => {
+      links.forEach((a) => a.classList.remove('!border-[var(--primary)]', '!text-[var(--primary)]', 'font-medium'));
+      map.get(id)?.classList.add('!border-[var(--primary)]', '!text-[var(--primary)]', 'font-medium');
+    };
+    const onScroll = () => {
+      topBtn?.classList.toggle('opacity-0', window.scrollY < 320);
+      topBtn?.classList.toggle('pointer-events-none', window.scrollY < 320);
+      let current = targets[0]?.id;
+      for (const t of targets) {
+        if (t.getBoundingClientRect().top < 150) current = t.id;
+        else break;
+      }
+      if (current) setActive(current);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  }
+</script>

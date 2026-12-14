@@ -1,0 +1,232 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import SidebarTree from '../components/SidebarTree.astro';
+import { withBase, nav, siteConfig } from '../lib/paths';
+
+interface Props {
+  title: string;
+  description?: string;
+  currentSlug?: string;
+  sidebar?: boolean;
+}
+const { title, description = siteConfig.description, currentSlug = '__none__', sidebar = true } = Astro.props;
+const fullTitle = currentSlug === '' ? siteConfig.title : `${title} · ${siteConfig.title}`;
+const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
+---
+
+<!doctype html>
+<html lang={siteConfig.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={siteConfig.author} />
+    <meta name="generator" content={Astro.generator} />
+    {canonical && <link rel="canonical" href={canonical} />}
+    <link rel="sitemap" href={withBase('/sitemap.xml')} />
+    <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="article" />
+    {canonical && <meta property="og:url" content={canonical} />}
+    <script is:inline>
+      (() => {
+        let t = null;
+        try {
+          t = localStorage.getItem('atlas-theme');
+        } catch {}
+        const dark = t ? t === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.classList.toggle('dark', dark);
+      })();
+    </script>
+  </head>
+  <body class="min-h-screen font-sans">
+    <div id="read-progress" aria-hidden="true"></div>
+    <Header currentSlug={currentSlug} />
+
+    <div class="mx-auto flex max-w-[92rem] gap-8 px-4 lg:px-6">
+      {
+        sidebar && (
+          <>
+            <div id="sidebar-backdrop" class="fixed inset-0 z-40 hidden bg-black/40 backdrop-blur-xs lg:hidden" />
+            <aside
+              id="sidebar"
+              class="fixed inset-y-0 left-0 z-50 w-72 -translate-x-full overflow-y-auto border-r border-[var(--border)] bg-[var(--bg)] px-3 py-6 transition-transform duration-200 lg:sticky lg:top-[6.75rem] lg:z-0 lg:h-[calc(100vh-6.75rem)] lg:w-64 lg:shrink-0 lg:translate-x-0 lg:border-r lg:border-[var(--border)] lg:bg-transparent lg:pr-4 lg:pl-0"
+              aria-label="站点导航"
+              data-pagefind-ignore
+            >
+              <SidebarTree items={nav} currentSlug={currentSlug} />
+            </aside>
+          </>
+        )
+      }
+
+      <slot />
+    </div>
+
+    <footer class="mt-20 border-t border-[var(--border)] py-8 text-center text-xs text-[var(--fg-muted)]" data-pagefind-ignore>
+      <div class="mx-auto flex max-w-[92rem] flex-col items-center justify-between gap-2 px-6 sm:flex-row">
+        <p>{siteConfig.footer.copyright}</p>
+        <p class="flex items-center gap-2">
+          <a href={siteConfig.github.repoUrl} class="transition hover:text-[var(--primary)]" target="_blank" rel="noopener noreferrer">
+            GitHub
+          </a>
+          <span aria-hidden="true">·</span>
+          <span>Astro + Pagefind</span>
+        </p>
+      </div>
+    </footer>
+
+    <script>
+      // 移动端侧栏抽屉
+      const btn = document.getElementById('nav-toggle');
+      const side = document.getElementById('sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      const set = (open: boolean) => {
+        side?.classList.toggle('-translate-x-full', !open);
+        backdrop?.classList.toggle('hidden', !open);
+        btn?.setAttribute('aria-expanded', String(open));
+      };
+      btn?.addEventListener('click', () => set(side?.classList.contains('-translate-x-full') ?? false));
+      backdrop?.addEventListener('click', () => set(false));
+      side?.querySelector('[aria-current="page"]')?.scrollIntoView({ block: 'center' });
+      window.scrollTo(0, 0);
+
+      // 顶部阅读进度条
+      const progress = document.getElementById('read-progress');
+      const updateProgress = () => {
+        if (!progress) return;
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        const ratio = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
+        progress.style.width = `${ratio}%`;
+      };
+      window.addEventListener('scroll', updateProgress, { passive: true });
+      updateProgress();
+
+      // 代码块自动增强：顶部语言条 + 一键复制按钮
+      document.querySelectorAll<HTMLPreElement>('.atlas-prose pre').forEach((pre) => {
+        if (pre.parentElement?.classList.contains('code-block-wrap')) return;
+        const lang = pre.getAttribute('data-language') || 'text';
+        const wrap = document.createElement('div');
+        wrap.className = 'code-block-wrap';
+
+        const header = document.createElement('div');
+        header.className = 'code-block-header';
+        header.innerHTML = `<span class="code-block-lang">${lang}</span>`;
+
+        const copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.className = 'code-copy-btn';
+        copyBtn.textContent = '复制';
+        copyBtn.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(pre.innerText);
+            copyBtn.dataset.copied = 'true';
+            copyBtn.textContent = '已复制 ✓';
+            setTimeout(() => {
+              delete copyBtn.dataset.copied;
+              copyBtn.textContent = '复制';
+            }, 1800);
+          } catch {
+            copyBtn.textContent = '复制失败';
+          }
+        });
+
+        header.appendChild(copyBtn);
+        pre.parentNode?.insertBefore(wrap, pre);
+        wrap.appendChild(header);
+        wrap.appendChild(pre);
+      });
+
+      // 专业术语悬浮解释卡片（Glossary Tooltip）
+      const GLOSSARY: Record<string, { title: string; desc: string }> = {
+        'Q-Time': { title: 'Q-Time (Queue Time)', desc: '两道关键工艺间允许的最大等待时间硬窗，超时可能触发氧化/污染报废或返工。' },
+        'Q-time': { title: 'Q-Time (Queue Time)', desc: '两道关键工艺间允许的最大等待时间硬窗，超时可能触发氧化/污染报废或返工。' },
+        'Reticle': { title: 'Reticle / 光罩', desc: '光刻区核心受限辅助资源，具备位置、搬运时延、容量上限与寿命计数约束。' },
+        'CONWIP': { title: 'CONWIP (Constant WIP)', desc: '恒定在制品投料控制策略：产出一片再投入一片，避免过量投料拉长 Cycle Time。' },
+        'AMHS': { title: 'AMHS (自动化物料搬运系统)', desc: '由 OHT 天车、Stocker 与轨道构成的全厂自动物流系统，直接决定载具到达 ETA。' },
+        'OHT': { title: 'OHT (Overhead Hoist Transport)', desc: '悬挂于洁净室顶部的天车小车，负责在 Stocker 与机台 Load Port 之间搬运 FOUP。' },
+        'FOUP': { title: 'FOUP (前开式晶圆传送盒)', desc: '12 寸晶圆标准密闭载具，通常装载 25 片晶圆，受载具池水位与污染分区约束。' },
+        'SRB': { title: 'SRB (Single Run Batch)', desc: '扩散/炉管区允许不满炉直接开炉的策略，用于在 Q-Time/交期压力与满载率间权衡。' },
+        'R2R': { title: 'R2R (Run-to-Run 闭环控制)', desc: '利用量测反馈结果动态修正下一批次工艺参数（如 CMP 研磨时间、光刻 Overlay）。' },
+        'Shadow Mode': { title: 'Shadow Mode (影子模式)', desc: '新规则与线上规则并行运行、只记录不执行，用于上线前量化对比派工差异与风险。' },
+        'Seasoning': { title: 'Seasoning (腔体暖机/镀膜调理)', desc: '刻蚀/薄膜腔体在 PM 或 Clean 后需跑控片稳定腔体状态，期间不可直接上产品片。' },
+        'X-Factor': { title: 'X-Factor (周期倍率)', desc: '实际 Cycle Time 与理论纯加工时间（RPT）之比，衡量排队等待与在制品拥堵程度。' },
+      };
+
+      const article = document.querySelector<HTMLElement>('.atlas-prose');
+      if (article) {
+        const popover = document.createElement('div');
+        popover.id = 'glossary-popover';
+        popover.setAttribute('role', 'tooltip');
+        document.body.appendChild(popover);
+
+        const keys = Object.keys(GLOSSARY).sort((a, b) => b.length - a.length);
+        const re = new RegExp(`\\b(${keys.map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})\\b`, 'g');
+        const seen = new Set<string>();
+        const walker = document.createTreeWalker(article, NodeFilter.SHOW_TEXT, {
+          acceptNode(node) {
+            const p = node.parentElement;
+            if (!p) return NodeFilter.FILTER_REJECT;
+            if (p.closest('a, code, pre, h1, h2, h3, h4, .glossary-term, .admonition-title')) return NodeFilter.FILTER_REJECT;
+            return re.test(node.textContent || '') ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP;
+          },
+        });
+
+        const nodes: Text[] = [];
+        let cur: Node | null;
+        while ((cur = walker.nextNode())) nodes.push(cur as Text);
+
+        for (const textNode of nodes) {
+          const text = textNode.textContent || '';
+          re.lastIndex = 0;
+          let last = 0;
+          let m: RegExpExecArray | null;
+          let changed = false;
+          const frag = document.createDocumentFragment();
+          while ((m = re.exec(text))) {
+            const term = m[1];
+            const canon = term.toLowerCase();
+            if (seen.has(canon)) continue;
+            seen.add(canon);
+            changed = true;
+            if (m.index > last) frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+            const span = document.createElement('span');
+            span.className = 'glossary-term';
+            span.textContent = term;
+            span.dataset.term = term;
+            frag.appendChild(span);
+            last = m.index + term.length;
+          }
+          if (changed) {
+            if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+            textNode.parentNode?.replaceChild(frag, textNode);
+          }
+        }
+
+        const showTip = (el: HTMLElement) => {
+          const entry = GLOSSARY[el.dataset.term || ''];
+          if (!entry) return;
+          popover.innerHTML = `<div style="font-weight:600;color:var(--fg);margin-bottom:2px;font-family:var(--font-mono);font-size:0.74rem">${entry.title}</div><div>${entry.desc}</div>`;
+          const rect = el.getBoundingClientRect();
+          const left = Math.min(window.innerWidth - 330, Math.max(12, rect.left));
+          const top = rect.bottom + 8 + 90 > window.innerHeight ? rect.top - 86 : rect.bottom + 8;
+          popover.style.left = `${left}px`;
+          popover.style.top = `${top}px`;
+          popover.classList.add('visible');
+        };
+        const hideTip = () => popover.classList.remove('visible');
+
+        article.addEventListener('mouseover', (e) => {
+          const target = (e.target as HTMLElement).closest<HTMLElement>('.glossary-term');
+          if (target) showTip(target);
+        });
+        article.addEventListener('mouseout', (e) => {
+          if ((e.target as HTMLElement).closest('.glossary-term')) hideTip();
+        });
+      }
+    </script>
+  </body>
+</html>

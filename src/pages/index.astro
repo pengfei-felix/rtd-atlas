@@ -1,0 +1,323 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ZoneAtlasFilter from '../components/ZoneAtlasFilter.tsx';
+import DispatchSimulator from '../components/DispatchSimulator.tsx';
+import CimArchitecture from '../components/CimArchitecture.tsx';
+import { BASE, withBase, siteConfig } from '../lib/paths';
+
+const PILLARS = [
+  {
+    code: '01',
+    title: 'CIM 全景与 RTD 定位',
+    desc: '厘清 ERP/APS ↔ RTS ↔ RTD ↔ MES ↔ EAP ↔ MCS/AMHS 边界，拆解重入流与机台波动下的实时派工职责。',
+    links: [
+      { label: 'APS/RTS/RTD 闭环', slug: 'method/aps-rts-rtd-loop' },
+      { label: '系统架构与接口', slug: 'method/system-architecture' },
+      { label: '重入流路径', slug: 'topics/reentrant-flow' },
+    ],
+  },
+  {
+    code: '02',
+    title: 'Fab 工艺区域派工图谱',
+    desc: '9 大前道工艺区统一体例：物理约束、现场症状、规则骨架、指标体系与工程避坑清单。',
+    links: [
+      { label: '区域总览与流传图', slug: 'zones' },
+      { label: '动态瓶颈判定', slug: 'zones/bottleneck' },
+      { label: '九区工艺基础', slug: 'basics' },
+    ],
+  },
+  {
+    code: '03',
+    title: '核心规则引擎与 L0–L5 谱系',
+    desc: '通用规则四模块（G1–G4）、Filter → Score → Anti-thrashing 派工管道，以及从静态规则到求解器/RL 演进。',
+    links: [
+      { label: '通用规则层总览', slug: 'common' },
+      { label: '规则库工程设计', slug: 'method/rule-library' },
+      { label: '求解器与算法选型', slug: 'method/solver-playbook' },
+    ],
+  },
+  {
+    code: '04',
+    title: '跨区关键专题',
+    desc: '打通单区看不见的系统性难题：Q-Time 走廊、AMHS/MCS 预搬送、投料控制（CONWIP）与指标冲突链。',
+    links: [
+      { label: 'Q-Time 走廊治理', slug: 'topics/qtime-corridor' },
+      { label: 'AMHS / MCS 联动', slug: 'topics/amhs-mcs-coupling' },
+      { label: '指标冲突链', slug: 'topics/metric-conflict' },
+    ],
+  },
+  {
+    code: '05',
+    title: '工程落地、仿真与脱敏样例',
+    desc: '从症状诊断反推规则缺陷，用 Shadow Mode、事件流回放与 A/B 门槛把控上线风险，附可复用数据样例。',
+    links: [
+      { label: '症状诊断手册', slug: 'method/symptom-playbook' },
+      { label: '仿真与历史回放', slug: 'method/simulation-replay' },
+      { label: '脱敏数据样例库', slug: 'examples' },
+    ],
+  },
+  {
+    code: '06',
+    title: '术语表与参考图例',
+    desc: '约束四分类体系、半导体 CIM/RTD 缩略语词典与公开学术/行业参考资料索引。',
+    links: [
+      { label: '约束四分类图例', slug: 'legend/constraint-types' },
+      { label: 'CIM / RTD 术语表', slug: 'legend/glossary' },
+      { label: '公开参考来源', slug: 'legend/sources' },
+    ],
+  },
+];
+---
+
+<BaseLayout title="首页" description={siteConfig.description} currentSlug="" sidebar={false}>
+  <main class="min-w-0 flex-1 pb-12" data-pagefind-body>
+    <!-- Hero 区 -->
+    <section class="cleanroom-grid relative -mx-4 border-b border-[var(--border)] px-4 py-14 sm:py-18 lg:-mx-6 lg:px-6">
+      <div class="mx-auto grid max-w-[82rem] items-center gap-10 lg:grid-cols-12">
+        <div class="lg:col-span-7">
+          <div class="inline-flex items-center gap-2 rounded-full border border-[var(--primary-border)] bg-[var(--primary-soft)] px-3 py-1 font-mono text-xs font-medium text-[var(--primary)]">
+            <span class="h-1.5 w-1.5 rounded-full bg-[var(--primary)]"></span>
+            SEMICONDUCTOR FAB CIM · 8&quot; / 12&quot; FRONT-END
+          </div>
+
+          <h1 class="mt-5 text-4xl font-bold tracking-tight text-[var(--fg)] sm:text-5xl">
+            RTD 派工图志
+            <span class="mt-1.5 block bg-gradient-to-r from-[var(--primary)] to-[var(--accent)] bg-clip-text text-2xl font-semibold text-transparent sm:text-3xl">
+              半导体晶圆厂实时派工工程知识图谱
+            </span>
+          </h1>
+
+          <p class="mt-5 max-w-2xl text-base leading-relaxed text-[var(--fg-secondary)]">
+            不是算法名词表，也不是厂商宣传稿。站在 12 寸/8 寸前道 Fab 一线 CIM / IE 视角，系统拆解
+            <strong class="font-semibold text-[var(--fg)]">「一层工艺事实 × 两层派工规则 × 六大跨区闭环」</strong>
+            ——回答现场最核心的工程问题：某个 Lot 为什么该上这台机？哪些约束会把排程推翻？
+          </p>
+
+          <div class="mt-7 flex flex-wrap items-center gap-3">
+            <a
+              href={withBase('zones')}
+              class="inline-flex items-center gap-2 rounded-lg bg-[var(--primary)] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[var(--primary-hover)] dark:text-slate-950"
+            >
+              进入区域图谱
+              <span aria-hidden="true">→</span>
+            </a>
+            <a
+              href="#simulator"
+              class="inline-flex items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-5 py-2.5 text-sm font-semibold text-[var(--fg)] shadow-[var(--shadow-sm)] transition hover:border-[var(--primary-border)] hover:text-[var(--primary)]"
+            >
+              体验派工沙盒
+            </a>
+            <a
+              href={withBase('method/symptom-playbook')}
+              class="inline-flex items-center gap-1.5 px-3 py-2.5 text-sm font-medium text-[var(--fg-muted)] transition hover:text-[var(--primary)]"
+            >
+              症状诊断手册 →
+            </a>
+          </div>
+
+          <!-- 量化规模条 -->
+          <div class="mt-9 grid max-w-xl grid-cols-2 gap-4 border-t border-[var(--border)] pt-6 sm:grid-cols-4">
+            <div>
+              <div class="font-mono text-2xl font-bold text-[var(--fg)]">9</div>
+              <div class="text-xs text-[var(--fg-muted)]">前道工艺区域分幅</div>
+            </div>
+            <div>
+              <div class="font-mono text-2xl font-bold text-[var(--fg)]">85+</div>
+              <div class="text-xs text-[var(--fg-muted)]">结构化工程文档</div>
+            </div>
+            <div>
+              <div class="font-mono text-2xl font-bold text-[var(--primary)]">L0–L5</div>
+              <div class="text-xs text-[var(--fg-muted)]">派工技术演进谱系</div>
+            </div>
+            <div>
+              <div class="font-mono text-2xl font-bold text-[var(--accent)]">6 大块</div>
+              <div class="text-xs text-[var(--fg-muted)]">完整 CIM 知识闭环</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右侧矢量示意图：RTD 实时决策管道拓扑 -->
+        <div class="lg:col-span-5" data-pagefind-ignore>
+          <div class="rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)] p-5 shadow-[var(--shadow-lg)]">
+            <div class="mb-3 flex items-center justify-between border-b border-[var(--border)] pb-2.5 font-mono text-[11px] text-[var(--fg-muted)]">
+              <span>RTD REAL-TIME DISPATCH PIPELINE</span>
+              <span class="text-[var(--ok)]">● LIVE LOGIC</span>
+            </div>
+            <svg viewBox="0 0 420 290" class="w-full" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="RTD 实时派工决策管道示意图">
+              <!-- 背景虚线框 -->
+              <rect x="8" y="8" width="404" height="274" rx="12" stroke="currentColor" stroke-opacity="0.08" stroke-dasharray="4 4" />
+
+              <!-- 上游输入层 -->
+              <rect x="24" y="24" width="114" height="44" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+              <text x="81" y="43" text-anchor="middle" fill="var(--fg)" font-size="11" font-weight="700" font-family="monospace">MES / WIP</text>
+              <text x="81" y="58" text-anchor="middle" fill="var(--fg-muted)" font-size="9">Lot · Q-Time · Route</text>
+
+              <rect x="153" y="24" width="114" height="44" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+              <text x="210" y="43" text-anchor="middle" fill="var(--fg)" font-size="11" font-weight="700" font-family="monospace">EAP / Tool</text>
+              <text x="210" y="58" text-anchor="middle" fill="var(--fg-muted)" font-size="9">Chamber · PM · RPT</text>
+
+              <rect x="282" y="24" width="114" height="44" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+              <text x="339" y="43" text-anchor="middle" fill="var(--fg)" font-size="11" font-weight="700" font-family="monospace">MCS / AMHS</text>
+              <text x="339" y="58" text-anchor="middle" fill="var(--fg-muted)" font-size="9">OHT ETA · Reticle</text>
+
+              <!-- 汇聚箭头 -->
+              <path d="M81 68v18h129v12M210 68v30M339 68v18H210" stroke="var(--primary)" stroke-opacity="0.55" stroke-width="1.5" />
+              <polygon points="210,102 205,94 215,94" fill="var(--primary)" />
+
+              <!-- RTD 引擎核心三阶段 -->
+              <rect x="24" y="106" width="372" height="92" rx="10" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="1.4" />
+              <text x="38" y="124" fill="var(--primary)" font-size="10" font-weight="700" font-family="monospace">RTD DISPATCH ENGINE</text>
+
+              <rect x="38" y="134" width="102" height="50" rx="7" fill="var(--bg-elevated)" stroke="var(--primary-border)" />
+              <text x="89" y="154" text-anchor="middle" fill="var(--fg)" font-size="11" font-weight="700" font-family="monospace">1. Filter</text>
+              <text x="89" y="170" text-anchor="middle" fill="var(--fg-muted)" font-size="9">资格 · 污染 · 硬约束</text>
+
+              <path d="M140 159h16" stroke="var(--primary)" stroke-width="1.5" />
+              <polygon points="159,159 152,155 152,163" fill="var(--primary)" />
+
+              <rect x="159" y="134" width="102" height="50" rx="7" fill="var(--bg-elevated)" stroke="var(--primary-border)" />
+              <text x="210" y="154" text-anchor="middle" fill="var(--fg)" font-size="11" font-weight="700" font-family="monospace">2. Score</text>
+              <text x="210" y="170" text-anchor="middle" fill="var(--fg-muted)" font-size="9">Q-Time · CR · Setup</text>
+
+              <path d="M261 159h16" stroke="var(--primary)" stroke-width="1.5" />
+              <polygon points="280,159 273,155 273,163" fill="var(--primary)" />
+
+              <rect x="280" y="134" width="102" height="50" rx="7" fill="var(--bg-elevated)" stroke="var(--accent-border)" />
+              <text x="331" y="154" text-anchor="middle" fill="var(--accent)" font-size="11" font-weight="700" font-family="monospace">3. Stabilize</text>
+              <text x="331" y="170" text-anchor="middle" fill="var(--fg-muted)" font-size="9">冻结期 · 防抖 · 锁定</text>
+
+              <!-- 输出箭头 -->
+              <path d="M210 198v22" stroke="var(--ok)" stroke-width="1.5" />
+              <polygon points="210,224 205,216 215,216" fill="var(--ok)" />
+
+              <!-- 决策输出层 -->
+              <rect x="24" y="226" width="176" height="42" rx="8" fill="var(--bg-subtle)" stroke="var(--ok)" stroke-opacity="0.55" />
+              <text x="112" y="244" text-anchor="middle" fill="var(--fg)" font-size="10.5" font-weight="700">Dispatch Command</text>
+              <text x="112" y="258" text-anchor="middle" fill="var(--fg-muted)" font-size="9">Lot→Chamber + Pre-position</text>
+
+              <rect x="220" y="226" width="176" height="42" rx="8" fill="var(--bg-subtle)" stroke="var(--accent-border)" />
+              <text x="308" y="244" text-anchor="middle" fill="var(--fg)" font-size="10.5" font-weight="700">Explainable Trace</text>
+              <text x="308" y="258" text-anchor="middle" fill="var(--fg-muted)" font-size="9">规则命中日志 · 历史回放</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 板块一：Fab 9 大工艺区交互式图谱 -->
+    <section class="mx-auto max-w-[82rem] pt-16">
+      <div class="mb-7 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <div class="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--primary)]">
+            01 · ZONE ATLAS
+          </div>
+          <h2 class="mt-1 text-2xl font-bold tracking-tight text-[var(--fg)] sm:text-3xl">
+            Fab 工艺区域派工图谱
+          </h2>
+          <p class="mt-2 max-w-2xl text-sm text-[var(--fg-muted)]">
+            按约束特征筛选前道 9 大工艺区，直达各区约束建模、规则骨架与避坑档案。
+          </p>
+        </div>
+        <a href={withBase('zones')} class="text-sm font-semibold text-[var(--primary)] hover:underline">
+          查看完整区域流传关系 →
+        </a>
+      </div>
+
+      <ZoneAtlasFilter client:visible base={BASE} />
+    </section>
+
+    <!-- 板块二：交互式 RTD 派工规则沙盒 -->
+    <section id="simulator" class="mx-auto max-w-[82rem] scroll-mt-24 pt-20">
+      <div class="mb-7 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <div class="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--accent)]">
+            02 · INTERACTIVE SANDBOX
+          </div>
+          <h2 class="mt-1 text-2xl font-bold tracking-tight text-[var(--fg)] sm:text-3xl">
+            RTD 派工规则交互沙盒
+          </h2>
+          <p class="mt-2 max-w-2xl text-sm text-[var(--fg-muted)]">
+            切换不同派工策略，实时观察同一批光刻队列的排程顺序、Q-Time 违规风险、Reticle 换罩损耗与有效稼动率如何博弈。
+          </p>
+        </div>
+        <a href={withBase('topics/metric-conflict')} class="text-sm font-semibold text-[var(--primary)] hover:underline">
+          阅读指标冲突链专题 →
+        </a>
+      </div>
+
+      <DispatchSimulator client:visible />
+    </section>
+
+    <!-- 板块三：交互式 CIM 架构边界 -->
+    <section class="mx-auto max-w-[82rem] pt-20">
+      <div class="mb-7 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <div class="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--primary)]">
+            03 · CIM ARCHITECTURE
+          </div>
+          <h2 class="mt-1 text-2xl font-bold tracking-tight text-[var(--fg)] sm:text-3xl">
+            CIM 全景与 RTD 系统边界
+          </h2>
+          <p class="mt-2 max-w-2xl text-sm text-[var(--fg-muted)]">
+            点击下方任意系统层级，查看其时间尺度、核心职责、与 RTD 的接口契约及产线常见坑点。
+          </p>
+        </div>
+        <a href={withBase('method/system-architecture')} class="text-sm font-semibold text-[var(--primary)] hover:underline">
+          查看完整接口与数据模型 →
+        </a>
+      </div>
+
+      <CimArchitecture client:visible base={BASE} />
+    </section>
+
+    <!-- 板块四：六大核心知识板块 Bento Grid -->
+    <section class="mx-auto max-w-[82rem] pt-20">
+      <div class="mb-7">
+        <div class="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--primary)]">
+          04 · KNOWLEDGE PANORAMA
+        </div>
+        <h2 class="mt-1 text-2xl font-bold tracking-tight text-[var(--fg)] sm:text-3xl">
+          六大工程知识板块
+        </h2>
+        <p class="mt-2 max-w-2xl text-sm text-[var(--fg-muted)]">
+          从 Fab 制造执行体系全景出发，横向贯穿规则算法、跨区专题、仿真回放与脱敏样例。
+        </p>
+      </div>
+
+      <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        {
+          PILLARS.map((p) => (
+            <div class="flex flex-col justify-between rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] p-5 shadow-[var(--shadow-sm)] transition hover:border-[var(--primary-border)] hover:shadow-[var(--shadow-md)]">
+              <div>
+                <div class="font-mono text-xs font-bold text-[var(--primary)]">MODULE {p.code}</div>
+                <h3 class="mt-2 text-base font-bold text-[var(--fg)]">{p.title}</h3>
+                <p class="mt-2 text-xs leading-relaxed text-[var(--fg-secondary)]">{p.desc}</p>
+              </div>
+              <ul class="mt-4 space-y-1.5 border-t border-[var(--border)] pt-3 text-xs">
+                {p.links.map((l) => (
+                  <li>
+                    <a
+                      href={withBase(l.slug)}
+                      class="group inline-flex items-center gap-1.5 font-medium text-[var(--fg-secondary)] transition hover:text-[var(--primary)]"
+                    >
+                      <span class="text-[var(--primary)] opacity-60 transition-transform group-hover:translate-x-0.5">→</span>
+                      <span>{l.label}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <!-- 公开数据边界说明 -->
+    <section class="mx-auto max-w-[82rem] pt-16">
+      <div class="rounded-xl border border-[var(--accent-border)] bg-[var(--accent-soft)] px-5 py-4 text-xs leading-relaxed text-[var(--fg-secondary)]">
+        <strong class="font-semibold text-[var(--fg)]">公开来源与数据边界声明：</strong>
+        本图志仅收录公开学术文献、行业公开案例与一线工程抽象推演，不含任何具体晶圆厂的产线数据、良率、产能与商业报价；文中出现的改善量级与沙盒参数仅用于机制演示，不构成项目承诺值。
+      </div>
+    </section>
+  </main>
+</BaseLayout>

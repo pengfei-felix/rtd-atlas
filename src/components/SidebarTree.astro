@@ -1,0 +1,84 @@
+---
+import type { NavItem } from '../config/nav';
+import { withBase, containsSlug } from '../lib/paths';
+
+interface Props {
+  items: NavItem[];
+  currentSlug: string;
+  depth?: number;
+}
+const { items, currentSlug, depth = 0 } = Astro.props;
+---
+
+<ul class:list={['space-y-0.5', depth > 0 && 'ml-2.5 mt-1 border-l border-[var(--border)] pl-2.5']}>
+  {
+    items.map((item) => {
+      const active = item.slug === currentSlug;
+      if (item.items?.length) {
+        const open = containsSlug(item, currentSlug);
+        return (
+          <li class:list={[depth === 0 && 'pt-1.5 first:pt-0']}>
+            <details open={open} class="group">
+              <summary class="flex cursor-pointer list-none items-center justify-between rounded-md px-2.5 py-1.5 text-[0.84rem] transition hover:bg-[var(--bg-subtle)] [&::-webkit-details-marker]:hidden">
+                {item.slug !== undefined ? (
+                  <a
+                    href={withBase(item.slug)}
+                    class:list={[
+                      'flex-1 truncate',
+                      active
+                        ? 'font-semibold text-[var(--primary)]'
+                        : depth === 0
+                          ? 'font-semibold text-[var(--fg)]'
+                          : 'font-medium text-[var(--fg-secondary)] hover:text-[var(--fg)]',
+                    ]}
+                    aria-current={active ? 'page' : undefined}
+                  >
+                    {item.label}
+                  </a>
+                ) : (
+                  <span
+                    class:list={[
+                      'flex-1 truncate',
+                      depth === 0 ? 'font-semibold text-[var(--fg)]' : 'font-medium text-[var(--fg-secondary)]',
+                    ]}
+                  >
+                    {item.label}
+                  </span>
+                )}
+                <svg
+                  class="ml-1.5 shrink-0 text-[var(--fg-muted)] transition-transform duration-150 group-open:rotate-90"
+                  width="13"
+                  height="13"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  aria-hidden="true"
+                >
+                  <path d="m9 6 6 6-6 6" />
+                </svg>
+              </summary>
+              <Astro.self items={item.items} currentSlug={currentSlug} depth={depth + 1} />
+            </details>
+          </li>
+        );
+      }
+      return (
+        <li>
+          <a
+            href={withBase(item.slug ?? '')}
+            class:list={[
+              'relative block truncate rounded-md px-2.5 py-1.5 text-[0.83rem] transition-all duration-150',
+              active
+                ? 'bg-[var(--primary-soft)] font-medium text-[var(--primary)] before:absolute before:left-0 before:top-1.5 before:bottom-1.5 before:w-0.5 before:rounded-full before:bg-[var(--primary)]'
+                : 'text-[var(--fg-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--fg)]',
+            ]}
+            aria-current={active ? 'page' : undefined}
+          >
+            {item.label}
+          </a>
+        </li>
+      );
+    })
+  }
+</ul>

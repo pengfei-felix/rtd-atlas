@@ -1,0 +1,49 @@
+name: 内容纠错 / 勘误
+description: 反馈某篇知识文章中的工艺事实、约束建模、口径偏差、错别字或坏链
+title: "[纠错] "
+labels: ["content-fix"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢纠错！请尽量给出具体页面位置和依据（公开文献、标准定义或可验证的工程现象），避免包含具体产线的保密数据。
+  - type: input
+    id: page-url
+    attributes:
+      label: 页面链接
+      placeholder: https://<username>.github.io/rtd-atlas/...
+    validations:
+      required: false
+  - type: input
+    id: source-file
+    attributes:
+      label: 对应源文件
+      placeholder: docs/litho/01-八重约束.md
+    validations:
+      required: false
+  - type: dropdown
+    id: issue-type
+    attributes:
+      label: 问题类型
+      options:
+        - 工艺事实 / 物理机制偏差
+        - 派工约束 / 规则逻辑问题
+        - 数据字段 / 指标口径问题
+        - 链接失效 / 排版 / 错别字
+        - 其他
+    validations:
+      required: true
+  - type: textarea
+    id: current-text
+    attributes:
+      label: 原文摘录与问题说明
+      description: 贴出有问题的段落或表述，并说明哪里不准确
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: 建议修改方向 / 参考来源
+      description: 如有公开文献、SEMI 标准或工程推演依据，欢迎补充
+    validations:
+      required: false

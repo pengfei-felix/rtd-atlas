@@ -1,0 +1,43 @@
+{
+  "name": "rtd-atlas",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "RTD 派工图志 —— 半导体 Fab 实时派工（RTD / APS）区域派工档案，Astro 纯静态站点",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro check && astro build && pagefind --site dist",
+    "build:fast": "astro build && pagefind --site dist",
+    "preview": "astro preview",
+    "check": "astro check",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/markdown-remark": "^7.4.0",
+    "@astrojs/mdx": "^8.2.0",
+    "@astrojs/react": "^7.1.10",
+    "@iconify-json/mdi": "^1.2.3",
+    "@iconify-json/octicon": "^1.2.41",
+    "@iconify/utils": "^3.1.8",
+    "@tailwindcss/typography": "^0.5.20",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.5.1",
+    "hast-util-to-string": "^3.0.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "rehype-autolink-headings": "^7.1.0",
+    "remark-directive": "^4.0.0",
+    "tailwindcss": "^4.3.5",
+    "unist-util-visit": "^5.2.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/hast": "^3.0.5",
+    "@types/mdast": "^4.0.4",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "pagefind": "^1.6.0",
+    "typescript": "^6.0.3"
+  }
+}

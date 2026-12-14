@@ -1,0 +1,79 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Toc from '../components/Toc.astro';
+import PageFooter from '../components/PageFooter.astro';
+import { docSlug, findInNav, withBase, firstSlug } from '../lib/paths';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('docs');
+  return entries
+    .filter((entry) => entry.id !== 'index')
+    .map((entry) => ({
+      params: { slug: docSlug(entry.id) },
+      props: { entry },
+    }));
+}
+
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+const currentSlug = entry.id === 'index' ? '' : entry.id;
+const { current, prev, next } = findInNav(entry.id);
+const breadcrumbs = current?.trail ?? [];
+---
+
+<BaseLayout title={entry.data.title} description={entry.data.description} currentSlug={currentSlug}>
+  <main class="min-w-0 flex-1 py-8 lg:px-6 lg:py-10" data-pagefind-body>
+    <div class="mx-auto max-w-[49rem]">
+      {
+        breadcrumbs.length > 1 && (
+          <nav
+            aria-label="面包屑导航"
+            class="mb-5 flex flex-wrap items-center gap-1.5 text-xs text-[var(--fg-muted)]"
+            data-pagefind-ignore
+          >
+            <a href={withBase('')} class="transition hover:text-[var(--primary)]">首页</a>
+            {breadcrumbs.map((item, idx) => {
+              const isLast = idx === breadcrumbs.length - 1;
+              const target = item.slug ?? firstSlug(item);
+              return (
+                <>
+                  <span aria-hidden="true" class="opacity-45">/</span>
+                  {isLast || target === undefined ? (
+                    <span class={isLast ? 'font-medium text-[var(--fg)]' : ''}>{item.label}</span>
+                  ) : (
+                    <a href={withBase(target)} class="transition hover:text-[var(--primary)]">
+                      {item.label}
+                    </a>
+                  )}
+                </>
+              );
+            })}
+          </nav>
+        )
+      }
+
+      <article class="atlas-prose prose prose-slate max-w-none dark:prose-invert">
+        <Content />
+      </article>
+
+      <PageFooter
+        title={entry.data.title}
+        filePath={entry.filePath}
+        editable={entry.data.editable}
+        prev={prev}
+        next={next}
+      />
+    </div>
+  </main>
+
+  <aside
+    class="hidden w-56 shrink-0 py-10 xl:block"
+    aria-label="页面大纲"
+    data-pagefind-ignore
+  >
+    <div class="sticky top-[7.5rem] max-h-[calc(100vh-8.5rem)] overflow-y-auto">
+      <Toc headings={headings} />
+    </div>
+  </aside>
+</BaseLayout>

@@ -1,5 +1,16 @@
 # 更新记录
 
+## 2026-11-12
+
+### Litho 首页功能清单改为六组 21 项
+
+- `docs/litho/index.md` 的「2 专有派工功能」由 12 项平铺四列表改为六组：Equipment Matching（5）、Reticle Management（6）、Process Constraint（3）、Time Constraint（2）、Dispatch Optimization（4）、Dispatch Execution（1），合计 21 项。
+- 分组顺序即决策顺序：先匹配机台与 Track（可行性），再管光罩（辅助资源），再过工艺 / 时间两道红线，最后排序与下发。顶部加六行分组总览表，每组带锚点，`### 2.1`–`### 2.6` 与六组一一对应。
+- 原 12 条按新口径归位，不另起一套说法：`Reticle Status Check` → Reticle Qualification；`Litho R2R Check` → APC / R2R Check；`Domapath` → Process Validation；`垂直机限` → Machine Dedication；`Reticle 机限 / 高低温切换` → Tool Qualification；`Temperature Train` / `Chuck 排货` → Setup Optimization；`群组 Loading 均衡` → Group Load Balancing；`设定 Lot Size` → Lot Sequence Optimization；`Reticle Change Cost` → Reticle Change Optimization；`Reticle List` → Reticle List Management；`Reticle Train` 保留原名。
+- 新清单里原 12 条未覆盖的项（Tool Qualification 的能力矩阵、Layer Matching、Track Matching、Track–Scanner Coordination、Reticle Availability / Reservation、PED / Q-time Management、Lot Priority、Dispatch Execution）补写描述，第四列仍回指本页工艺块的派工特点名，对不上号的显式标注，不硬套。
+- `docs/index.md` 区域规模 `9 区 / 53 项` → `9 区 / 62 项`。
+- **校验**：`mkdocs build --strict` 通过；脚本核对六组条数 5+6+3+2+4+1=21、分组总览与各小节一致；全站锚点无断链。
+
 ## 2026-11-05
 
 ### 总首页退回「地图页」

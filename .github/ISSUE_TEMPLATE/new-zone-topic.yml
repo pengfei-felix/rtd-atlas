@@ -1,0 +1,52 @@
+name: 新增工艺区 / 跨幅专题建议
+description: 提议补充新的工艺区域分幅、通用规则、跨幅专题、方法论或脱敏样例
+title: "[建议] "
+labels: ["enhancement", "content-proposal"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        欢迎提议新的内容图幅！请结合具体现场痛点与约束结构说明，不收泛泛科普或厂商宣传口径。
+  - type: dropdown
+    id: category
+    attributes:
+      label: 所属层级
+      options:
+        - 区域分幅（单区派工档案）
+        - 工艺基础
+        - 通用规则层（G1–G4）
+        - 跨幅专题
+        - 方法论 / 症状诊断
+        - 脱敏样例（JSON / CSV / 日志）
+    validations:
+      required: true
+  - type: input
+    id: topic-title
+    attributes:
+      label: 建议标题 / 主题名称
+      placeholder: 例如：EPI 外延派工约束 / Reticle 寿命预测与预锁定
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: 核心现场症状与矛盾
+      description: 机台为什么等？Lot 为什么堵？哪些约束会把排程推翻？
+    validations:
+      required: true
+  - type: textarea
+    id: outline
+    attributes:
+      label: 建议拆解要点（约束、字段、指标）
+      placeholder: |
+        - 约束粒度：tool / chamber / batch / resource
+        - 关键字段：...
+        - 验证指标：...
+    validations:
+      required: false
+  - type: checkboxes
+    id: willingness
+    attributes:
+      label: 参与意愿
+      options:
+        - label: 我愿意认领并提交 PR 编写初稿
