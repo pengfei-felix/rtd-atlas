@@ -1,57 +1,155 @@
 ---
-title: Setup Family 与换线矩阵
+title: Setup Family、换线矩阵与派工策略
 ---
 
-# Implant Setup Family 与换线矩阵
+# Implant Setup Family、换线矩阵与派工策略
 
 <div class="keyline" markdown>
 
-**Implant 的产能损失主要藏在换线里。** species、energy、dose、tilt、contamination 任一维度变化，都会改变 beam tune 和确认成本；所以 Implant 派工本质是序列相关 setup 问题。
+**Implant 调度在运筹学上属于“带非对称序列相关换型、稀疏机台准入与串行成批（Serial-Batch, s-batch）约束的非等同并行机问题”。** 与扩散炉多批同进同出的并行成批（p-batch）不同，IMP 通过让同家族批次**依次连续**通过同一机台，摊薄高昂的跨物种气源切换成本。
 
 </div>
 
-## Setup Family 怎么分
+## 1 顺序相关换型时间（Sequence-Dependent Setup）四级拆解
 
-| 维度 | 例子 | 调度含义 |
+IMP 的换型耗时取决于前序机台状态 `i` 与目标批次需求 `j` 的物理跨度，且具有显著非对称性（`s(i→j) ≠ s(j→i)`）。综合设备原厂技术报告、公开晶圆厂仿真基准与 WSC 2017 实证研究，IMP 换型可划分为四个层级：
+
+| 换型层级 | 典型触发条件 | 耗时量级与文献口径 | 底层物理与工程动作 | 对 RTD 派工的直接含义 |
+|---|---|---|---|---|
+| **Level 0：零换型（Zero Setup / Cascade）** | 相同 Species、相同 Energy / Dose / Tilt / Twist（同 Recipe 或兼容参数） | **0 分钟**，且保持单片级联流水线不中断 | 无需调束；下一批晶圆在 Load Port 预装并并行进入 Load Lock 接续注入 | **最高产能态**：RTD 首选目标，尽量避免打断在制级联 |
+| **Level 1：小换型（Minor Setup / Beam Tuning）** | 相同 Species 气源，切换 Energy、Dose、电荷态（如 `+` 切 `++`）或工作模式（Drift 切 Decel） | Applied Materials 2025 报告：现代机台同物种快切 **< 3 分钟**；跨大能量段、变电荷态或老旧机型更长（需本厂实测标定） | 调整加减速电压、分析磁铁与准直磁铁电流及扫描波形，经法拉第杯自动调束（Auto-Tune）验证均匀性与角度 | **可控损耗**：适合在同物种 Campaign 内灵活切换，但对 3–5 分钟 MC 短批仍应尽量聚合 |
+| **Level 2：大换型（Major Setup / Species Change）** | 切换掺杂物种与气源（如 PH₃ → BF₃，或气源切固态蒸发炉） | 公开晶圆厂仿真基准典型值约 **20–30 分钟**（semiconfab 基准 30 min；WSC 2001 仿真 20 min）；叠加 Ar 清洗、蒸发炉升降温或控片验证时显著更长，常等于甚至超过单批加工时间 | 切断旧气源并抽气吹扫、通入惰性气体（常为 **Ar**）清腔满规定时长、重建新物种电弧等离子体、全束线调束，必要时跑暖机片/控片 | **核心产能黑洞**：单次切换可吞噬 5–8 批 MC 产出，必须靠最小连跑批数/最小时长摊薄 |
+| **Level 3：禁切 / 重度交叉污染清洗（Forbidden / Heavy Clean）** | 高交叉污染风险切换（如污染敏感层与异型重金属/重叠质量物种直切） | **硬禁止直切**，或需插入超长 Ar 清洗、润腔陪片乃至触发换源 PM | 防控残留杂质再电离污染（金属 `< 10⁹–10¹⁰ atoms/cm²`）及拉/压应力异质沉积膜交替剥落致颗粒超标 | **硬约束（Hard Constraint）**：Setup Matrix 标记 `Not Allowed`；次严重组合标记 `Not Desired` 施加重罚 |
+
+> [!NOTE] 证据边界：没有“全行业通用物种切换分钟表”
+> 各晶圆厂的工艺清洁度红线、自动调束成熟度与控片频率属于内部工艺机密。上线 RTD 前，必须基于本厂 MES/EAP 历史 `SETUP` 日志按 **“前物种 × 后物种 × 机型”** 做实证统计，并随设备老化与工艺迭代定期回灌校准。
+
+## 2 Setup Family 划分与非对称 From-To 矩阵
+
+Family 不等于 Recipe；它是面向调度的聚类键，典型复合状态为 `(Species, GasSource, ChargeState, EnergyBand)`，再叠加产品污染敏感度：
+
+| 聚类维度 | 典型例子 | 调度含义 |
 |---|---|---|
-| Species / Dopant | B / P / As | 影响 source、污染和束流稳定 |
-| Energy band | low / medium / high | 影响 beamline 调整 |
-| Dose band | low / high dose | 影响确认和稳定时间 |
-| Angle / Tilt | tilt group | 影响机械与 recipe 稳定 |
-| Product sensitivity | critical / normal | 决定能否接受切换后首批 |
+| **Species / Gas Source** | B⁺ (BF₃) / P⁺ (PH₃) / As⁺ (AsH₃) / Ge⁺ / 固态源 | 决定是否触发 Level 2 气源切换、Ar 清腔与交叉污染红线 |
+| **Energy Band & Charge State** | USJ (<10 keV Decel) / MC (10–300 keV) / 多电荷态 `++` / HE (>1 MeV) | 决定束线重调耗时与机台准入能力 |
+| **Dose Band & Outgassing** | 低剂量机械受限 vs 高剂量束流受限 / 厚胶放气层 | 影响实际 WPH、放气降流风险与确认片需求 |
+| **Angle / Tilt & Twist** | 单步 0°/7° vs Quad/Octa 大倾角 | 决定机械索引开销与角度闭环精度要求 |
+| **Product Sensitivity** | 关键洁净层（CIS/栅极）vs 常规层 | 决定能否接受跨物种切换或 PM 后的首批运行 |
 
-Family 不等于 recipe。Family 是为调度服务的聚类：**同 family 连跑代价低，跨 family 切换代价高。**
+### 非对称 From-To 换线矩阵（示意，具体时长需本厂标定）
 
-## From-To 换线矩阵
-
-| from / to | B-low | B-high | P-low | As-high |
+| from \ to | B-low | B-high | P-low | As-high |
 |---|---:|---:|---:|---:|
-| B-low | 0 | 12 min | 35 min | clean + tune |
-| B-high | 8 min | 0 | 40 min | clean + tune |
-| P-low | 30 min | 35 min | 0 | 25 min |
-| As-high | forbidden | clean + tune | 20 min | 0 |
+| **B-low** | 0（级联） | 3–12 min | 30–35 min | Ar clean + tune |
+| **B-high** | 3–8 min | 0（级联） | 35–40 min | Ar clean + tune |
+| **P-low** | 30 min | 35 min | 0（级联） | 25 min |
+| **As-high** | **Not Allowed** | Ar clean + tune | 20 min | 0（级联） |
 
-矩阵要表达非对称性。`A → B` 和 `B → A` 不一定一样。
+**级联中断检测（Cascade Break Cost）**：在单片式级联机台（如 SMT2020 所刻画的 IMP 机群）上，候选批次若与当前在制批次满足零换型，有效切换代价为 `0`；一旦触发换型，级联流水线被迫排空中断，真实切换损失必须叠加当前在制批次的**级联排空剩余时间**：
 
-## Campaign 边界
+```text
+effective_setup_loss = I_setup × (t_cascade_rem + s_{i,j})
+```
 
-| 边界 | 建议 |
-|---|---|
-| 最大连续时长 | 防止普通批饥饿 |
-| 最大等待 | 防止为了少换线无限等 |
-| Q-time 打断 | yellow 可评估，red 硬打断 |
-| Hot Lot 打断 | 需计算影响面，不无条件插入 |
-| 确认片需求 | 若打断后需重新确认，要计入代价 |
+## 3 WSC 2017 工业级物种专属约束字典
 
-## 指标
+Winkler & Sprenger（WSC 2017 Paper 311）基于德国德累斯顿先进晶圆厂部署的真实 IMP 调度器，提炼出五类核心物种级约束，可直接作为 RTD 数据建模字典：
 
-- setup share；
-- beam tune time；
-- same-family run length；
-- campaign interruption；
-- confirmation wafer count；
-- high-priority wait by family。
+| 约束类型 | 硬/软属性 | 工程定义与现场作用 |
+|---|---|---|
+| **硬禁切（`Species changes from → to not allowed`）** | 硬约束（P0 过滤） | 当前加载物种 A 时，绝对禁止直接切至物种 B（防控高交叉污染事故） |
+| **软规避（`Species changes from → to not desired`）** | 软约束（高额惩罚） | 工艺允许但会加速离子源劣化或带来良率风险，仅在极端急单下允许触发 |
+| **最长 / 最短物种运行时长（`Max / Min Species Runtime`）** | 最长=硬约束；最短=软约束 | 最短运行时长避免刚付出高昂气源切换代价便过早切走；最长运行时长达工艺上限后强制换物种或清腔（对应厂商 `Train Limit`） |
+| **卸载后惰性清洗时长（`Inert Time After Unloading`）** | 硬约束 | 卸载旧物种后必须通入惰性气体（常为 **Ar**）清腔满规定时长才能加载新物种；机台闲置时亦通入 Ar 以暂停当前物种的运行时长计时 |
+| **物种重预约冷却时长（`Species Re-reservation Time`）** | 硬/软防抖约束 | 物种卸载后须间隔最短冷却时间方可再次预约同一物种，防止调度器在两个物种间高频振荡 |
+
+## 4 四大经典工程派工机制
+
+### ① 分级换型规避与防饥饿（Case-Differentiating + `max. WaitTime`）
+
+最易落地且现场可解释性最强的基线架构（WSC 2017）：
+
+```text
+1. 在通过 P0 准入与硬禁切过滤的候选批中，优先选与当前机台 Recipe 完全一致（Level 0）且优先级最高者；
+2. 若无，选与当前机台 Species 一致（Level 1 Minor Setup）且优先级最高者；
+3. 若无，选任意允许切换（Level 2 Major Setup）且优先级最高者；
+4. 若均无合格批次，机台保持空闲（Idle）。
+```
+
+**防饥饿陷阱与权衡**：纯换型规避会让高频物种（B/P/As）源源不断续跑，导致低频冷门物种（In/Sb/Ge）无限饥饿。工程上须配置**最大允许等待时间阈值 `max. WaitTime`**（文献仿真测试常见 24 h / 48 h / 120 h，具体按本厂 CT 目标标定）——超阈值的批次被强行提权至与“零换型批次”同等竞争层级以打破锁定。但 WSC 2017 实证警示：**过度压低 `max. WaitTime` 虽能削平极端长尾等待，却会因引入额外换型而推高中位等待时间**。
+
+### ② 同条件连续派工与串行成批（Campaign / s-Batch / `SDA-F`）
+
+从批规模维度摊薄 20–30+ min 物种切换成本。参考 SMT2020 与 2025 年串行成批约束规划研究，RTD 为每个物种家族 `f` 设定：
+
+- **最小连跑批数 `l_f`（或 `Min Species Runtime`）**：证明一次气源切换具备经济性的下限；
+- **最大连跑批数 `u_f`（或 `Max Species Runtime` / `Train Limit`）**：受气源余量、源劣化或工艺上限约束的硬顶。
+
+更进阶的家族调度思想——如 Chern & Liu（IEEE TSM 2003）提出的 **`SDA-F`** 与 **`LS-F`**（原以光刻换罩为背景，可直接迁移至序列相关换型工站）——将同换型条件的 WIP 聚合为家族队列，依据家族内最小松弛度（Least Slack）配合阈值控制决定下一个切入的目标家族，在显著压降换型的同时兼顾交付节拍。
+
+### ③ 静态专机化 vs. 动态专机化（Static vs. Dynamic Dedication）
+
+- **静态专机化**：把机台永久绑定至单一物种或关键洁净层，物理消除物种切换与交叉污染，但遇产品组合（Product Mix）波动时极易出现“专机排长队、别机空转”的严重负载失衡，推高资本开支。
+- **动态专机 / 临时锁定（Dynamic Dedication）**：结合日/周级 WIP 物种结构预测动态调整弹性机台的配方绑定（如 2025 年前沿研究在 SMT2020 上结合图神经网络/强化学习优化动态 `dedication`），并在实时派工层叠加 **“先派专机、后派全能机（Least-Flexible Tool First）”** 原则，将稀缺的多气源全能机留给冷门物种与突发插单。
+
+## 5 多目标冲突权衡：当“省 Setup”遭遇“Hot Lot / 交期 / Q-time”
+
+当正在跑长 Campaign 的注入机遇到异物种 Hot Lot 或临期 Q-time 批次时，工程界有三类递进式决策框架：
+
+### ① 加权多因子代价函数（WSC 2017 工业 RTD 经典形式）
+
+机台每次选取代价值 `Cost` 最小的候选批次：
+
+```text
+Cost = a · Rank
+     + b · I_setup × (t_cascade_rem + s_{i,j})
+     + c · I_sp_chg
+     + d · I_undesired
+     + e · t_rem_min_sp
+     − f · t_wait
+```
+
+- `Rank`：综合 CR / EDD 交期排名与 Hot Lot 优先级；
+- 中间四项：依次对“打断级联的换型总耗时”“跨物种切换”“不期望切换（`not desired`）”“未跑满最小物种运行时间”施加正向惩罚；
+- `−f · t_wait`：随等待时间持续抵消换型惩罚，天然防饥饿并平滑吸收软约束。
+
+### ② 指数衰减复合规则（ATCS / ATCSR）
+
+在同时优化加权延迟（TWT）与序列相关换型的场景下，Lee & Pinedo (1997) 提出的 ATCS 及 Pfund、Fowler、Mason 扩展的 **ATCSR（Apparent Tardiness Cost with Setups and Ready Times）** 是公认标杆（见 Chiang & Fu, 2012）。标准加权形式同时乘以 `w_i / p_i`，其核心指数衰减因子为：
+
+```text
+Z_i = exp( −max(d_i − R_i − t, 0) / (k1 · p̄) )
+    × exp( −s_{l,i} / (k2 · s̄) )
+    × exp( −max(r_i − t, 0) / (k3 · p̄) )
+```
+
+其中 `d_i` 为交期、`R_i` 为剩余加工时间、`s_{l,i}` 为序列相关换型时间、`r_i − t` 为前瞻到达等待时间，`k1, k2, k3` 为标定系数。**工程智慧在于非线性切换**：WIP 交期普遍宽松时，第一项差异微弱，第二项强力主导“零换型/短换型优先”；一旦某批次逼近交期（松弛度趋近 0）或叠加高 Hot 权重，紧迫度因子急剧抬升，果断压倒换型惩罚触发抢占。
+
+### ③ 滚动时域全局调度器（Rolling-Horizon CP / MIP）
+
+局部 RTD 规则存在“短视（看不见几分钟后即将从光刻出站的同物种 WIP）”与“单机孤岛（无法跨机群选全局损失最小的机台承接急单）”两大短板。头部 300 mm 厂正推动在 IMP 瓶颈群组引入周期性重算（每隔 `m` 分钟）的 CP/MIP 滚动时域调度器。
+
+> [!IMPORTANT] WSC 2017 仿真实证的核心结论（落地必读）
+> 1. **优势区间**：全局调度器在**总换型次数**与途经 IMP 批次的**全厂周期时间（DPML）**上显著优于分级派工与加权派工；
+> 2. **物理天花板**：在**总物种切换次数**上，全局调度器与简单派工规则并无显著差异（物种切换总量更多受产品组合与 WIP 到达节拍硬约束）；且纳入真实 IMP 约束后，机台产出较无约束理想派工下降约 **3%**；
+> 3. **前瞻失真陷阱**：若调度重算间隔较长（如 `m = 30 min`）却仅采用“前道一步加工 + 运输”的简易来料预测，反而会因预测失真导致吞吐量下滑——必须配套更高频刷新或快进仿真前瞻预测。
+
+### 五类派工 / 调度策略横向对比
+
+| 派工 / 调度策略 | 核心决策机制 | 工程优势（Pros） | 局限与踩坑风险（Cons） | 最适用 Fab 场景 |
+|---|---|---|---|---|
+| **分级换型规避（Case-Differentiating + Max Wait）** | 同 Recipe > 同 Species > 允许切换；超时强制提权 | 逻辑透明、毫秒级响应、易解释；显著压降日常换型 | 单机孤岛、无前瞻；调小 `max. WaitTime` 会推高中位等待 | 中低负载成熟制程、RTD 初期上线基线 |
+| **家族 / 连续派工（Campaign / s-Batch / `SDA-F`）** | 最小连跑批数 `l_f` / 最小时长，按家族松弛度切换 | 充分摊薄 20–30+ min 物种切换，拉升瓶颈利用率 | 对突发 Hot Lot 与短 Q-time 钝感；`l_f` 过高拉大等待方差 | 高产量/低混线（HV/LM）存储厂、MC 机械受限机群 |
+| **加权多因子 / ATCSR 复合规则** | 融合交期松弛度、Hot 权重、Setup 矩阵、软禁切与等待时间 | 平滑权衡 OEE 与 OTD；支持软禁切惩罚；天然防饥饿 | 权重系数（`a…f` 或 `k1, k2, k3`）对产品 mix 敏感，需持续重标定 | 高混线代工厂（Foundry LV/HM），精细管控 CR/EDD |
+| **静态 / 动态专机化（Static / Dynamic Dedication）** | 长期或滚动周期将机台绑定至特定物种/配方群 | 物理消除物种换型与交叉污染，良率与颗粒最稳 | 静态专机易负载失衡且 CAPEX 高；动态专机依赖准确 WIP 预测 | CIS 与先进逻辑关键洁净层、大型 Mega-Fab |
+| **滚动时域全局调度器（Rolling-Horizon CP/MIP）** | 结合上游 WIP 前瞻预测，周期性全局优化全机群排程 | 总换型次数与全厂 CT 最优；可协同硬 Q-time、控片到期与辅助资源 | 系统集成与维护门槛高；长刷新周期配弱前瞻会导致产出反降 | 高度自动化 300 mm 先进厂 IMP 瓶颈群组 |
+
+### Hot Lot 与 Q-time 实战三条护栏
+
+1. **源头控量**：将 Hot Lot 比例严格控制在投片总量的 **2%–3%** 左右（SMT2020 标准模型设为 **2.5%**），杜绝滥发急单导致全区换型抖动；
+2. **同物种优先承接**：紧急单到达时优先匹配已加载同物种的机台接续运行，能不切源就不切源；
+3. **影响面评估与确认片计价**：Hot Lot 打断在制 Campaign 时，必须把级联排空损失 + 切换耗时 + 恢复原物种时的二次切换与确认片耗时一并计入代价，绝不无条件插入。
 
 ---
 
-相关：[污染隔离与高能力机](02-污染隔离与高能力机.md) · [求解器与算法选型](../method/solver-playbook.md)
+相关：[异构机群、污染隔离与高能力机保护](02-污染隔离与高能力机.md) · [注入后窗口、运营指标与避坑清单](03-注入后窗口与避坑.md) · [经典派工规则与故意空等](../method/dispatch-rules.md) · [求解器与算法选型](../method/solver-playbook.md)

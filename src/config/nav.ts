@@ -117,16 +117,24 @@ export const nav: NavItem[] = [
         slug: "implant",
         items: [
           {
-            label: "Setup Family",
+            label: "Setup Family 与派工策略",
             slug: "implant/01-setup-family"
           },
           {
-            label: "污染隔离与高能力机",
+            label: "异构机群与污染隔离",
             slug: "implant/02-污染隔离与高能力机"
           },
           {
-            label: "注入后窗口与避坑",
+            label: "注入后窗口、KPI 与避坑",
             slug: "implant/03-注入后窗口与避坑"
+          },
+          {
+            label: "异常工况与耗材联动",
+            slug: "implant/04-异常工况与耗材联动"
+          },
+          {
+            label: "权威参考与文献索引",
+            slug: "implant/05-权威参考与文献索引"
           }
         ]
       },

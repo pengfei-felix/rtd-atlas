@@ -20,7 +20,7 @@ title: 区域总览
     <div class="flow-arrow">→</div>
     <div class="flow-step"><strong>Etch</strong><span class="zf-meta">Lot→Chamber</span></div>
     <div class="flow-arrow">→</div>
-    <div class="flow-step"><strong>Implant</strong><span class="zf-meta">Lot/Batch→Tool</span></div>
+    <div class="flow-step"><strong>Implant</strong><span class="zf-meta">Lot/s-Batch→Tool</span></div>
     <div class="flow-arrow">→</div>
     <div class="flow-step"><strong>Diffusion</strong><span class="zf-meta">组炉→Tool</span></div>
     <div class="flow-arrow">→</div>
@@ -83,9 +83,9 @@ title: 区域总览
 
     <span class="zf-tag">掺杂</span>
 
-    **派工角色：换线成本主导的区。** 气体、能量、剂量三维切换，单次 setup 可能超过一批的加工时间。优化目标从"减少空转"变成"减少切换"。
+    **派工角色：高重入、强异构与换型成本主导的复合瓶颈区。** 单片可重入多达 60 次，HC/MC/HE 三大机群难以互替；跨物种气源切换可达 20–30+ 分钟，常超单批加工时间，且受交叉污染硬禁切、离子源寿命与厚胶放气降流制约。
 
-    **工艺：** 把硼、磷、砷等离子加速打进硅片表面，改变导电类型和电阻率。阱、源漏、阈值调整都靠它。
+    **工艺：** 把硼、磷、砷等掺杂离子或 Ge/Si 改性离子加速植入晶圆，构建阱区、Vt、Halo、源漏及 PAI 结构；现代 300 mm 主流为单片级联（s-batch）。
 
     <span class="badge badge--done">1.0</span>
 
