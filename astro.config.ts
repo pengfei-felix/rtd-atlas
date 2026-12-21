@@ -6,6 +6,8 @@ import react from '@astrojs/react';
 import mdx from '@astrojs/mdx';
 import tailwindcss from '@tailwindcss/vite';
 import rehypeAutolinkHeadings from 'rehype-autolink-headings';
+import remarkMath from 'remark-math';
+import rehypeKatex from 'rehype-katex';
 import remarkAtlas from './src/plugins/remark-atlas';
 import rehypeAtlas from './src/plugins/rehype-atlas';
 import { siteConfig } from './src/site.config';
@@ -33,8 +35,9 @@ export default defineConfig({
   build: { format: 'directory' },
   integrations: [react(), mdx()],
   markdown: {
-    remarkPlugins: [[remarkAtlas, pluginOpts]],
+    remarkPlugins: [remarkMath, [remarkAtlas, pluginOpts]],
     rehypePlugins: [
+      rehypeKatex,
       [rehypeAtlas, pluginOpts],
       [
         rehypeAutolinkHeadings,

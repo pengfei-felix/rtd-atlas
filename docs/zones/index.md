@@ -60,7 +60,7 @@ title: 区域总览
     <span class="badge badge--done">1.0</span>
 
     [:octicons-arrow-right-24: 进入分幅](../litho/index.md)<br>
-    [:octicons-arrow-right-24: 工艺基础](../basics/index.md#litho)
+    [:octicons-arrow-right-24: 工艺基础（独立页）](../basics/litho.md)
 
 -   :material-layers-triple:{ .lg .middle } __Etch 刻蚀__
 
@@ -75,7 +75,7 @@ title: 区域总览
     <span class="badge badge--done">1.0</span>
 
     [:octicons-arrow-right-24: 进入分幅](../etch/index.md)<br>
-    [:octicons-arrow-right-24: 工艺基础](../basics/index.md#etch)
+    [:octicons-arrow-right-24: 工艺基础（独立页）](../basics/etch.md)
 
 -   :material-atom:{ .lg .middle } __Implant 离子注入__
 
@@ -90,7 +90,7 @@ title: 区域总览
     <span class="badge badge--done">1.0</span>
 
     [:octicons-arrow-right-24: 进入分幅](../implant/index.md)<br>
-    [:octicons-arrow-right-24: 工艺基础](../basics/index.md#implant)
+    [:octicons-arrow-right-24: 工艺基础（独立页）](../basics/implant.md)
 
 -   :material-thermometer:{ .lg .middle } __Diffusion 扩散__
 
@@ -105,7 +105,7 @@ title: 区域总览
     <span class="badge badge--done">1.0</span>
 
     [:octicons-arrow-right-24: 进入分幅](../diffusion/index.md)<br>
-    [:octicons-arrow-right-24: 工艺基础](../basics/index.md#diffusion)
+    [:octicons-arrow-right-24: 工艺基础（独立页）](../basics/diffusion.md)
 
 -   :material-layers-plus:{ .lg .middle } __TF 薄膜__
 
@@ -117,10 +117,10 @@ title: 区域总览
 
     **工艺：** PVD、CVD、ALD 在晶圆表面长金属或介质膜。导电层、阻挡层、绝缘层、硬掩膜都从这里来。
 
-    <span class="badge badge--wip">0.1</span>
+    <span class="badge badge--done">1.0</span>
 
     [:octicons-arrow-right-24: 进入分幅](../tf/index.md)<br>
-    [:octicons-arrow-right-24: 工艺基础](../basics/index.md#tf)
+    [:octicons-arrow-right-24: 工艺基础（独立页）](../basics/tf.md)
 
 -   :material-circle-half-full:{ .lg .middle } __CMP 研磨__
 
@@ -135,7 +135,7 @@ title: 区域总览
     <span class="badge badge--done">1.0</span>
 
     [:octicons-arrow-right-24: 进入分幅](../cmp/index.md)<br>
-    [:octicons-arrow-right-24: 工艺基础](../basics/index.md#cmp)
+    [:octicons-arrow-right-24: 工艺基础（独立页）](../basics/cmp.md)
 
 -   :material-water:{ .lg .middle } __Clean / Wet 清洗__
 
@@ -147,10 +147,10 @@ title: 区域总览
 
     **工艺：** 用酸碱药液、超纯水、有机溶剂去掉颗粒、金属离子、有机残留和自然氧化层。几乎每道关键工序前后都要洗一次。
 
-    <span class="badge badge--wip">0.1</span>
+    <span class="badge badge--done">1.0</span>
 
     [:octicons-arrow-right-24: 进入分幅](../clean/index.md)<br>
-    [:octicons-arrow-right-24: 工艺基础](../basics/index.md#clean)
+    [:octicons-arrow-right-24: 工艺基础（独立页）](../basics/clean.md)
 
 -   :material-ruler-square:{ .lg .middle } __Metrology 量测__
 
@@ -162,10 +162,10 @@ title: 区域总览
 
     **工艺：** 测膜厚、线宽、套刻精度、缺陷密度。不改变晶圆，只读取状态。
 
-    <span class="badge badge--wip">0.1</span>
+    <span class="badge badge--done">1.0</span>
 
     [:octicons-arrow-right-24: 进入分幅](../metrology/index.md)<br>
-    [:octicons-arrow-right-24: 工艺基础](../basics/index.md#metrology)
+    [:octicons-arrow-right-24: 工艺基础（独立页）](../basics/metrology.md)
 
 -   :material-swap-horizontal-bold:{ .lg .middle } __Sorter / Stocker__
 
@@ -177,9 +177,9 @@ title: 区域总览
 
     **工艺：** 换载具、合批拆批、暂存。不加工晶圆，只改变"哪片在哪个载具里、载具在哪个位置"。
 
-    <span class="badge badge--wip">0.1</span>
+    <span class="badge badge--done">1.0</span>
 
     [:octicons-arrow-right-24: 进入分幅](../sorter/index.md)<br>
-    [:octicons-arrow-right-24: 工艺基础](../basics/index.md#sorter)
+    [:octicons-arrow-right-24: 工艺基础（独立页）](../basics/sorter.md)
 
 </div>

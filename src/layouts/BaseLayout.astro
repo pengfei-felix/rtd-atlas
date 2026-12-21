@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import 'katex/dist/katex.min.css';
 import Header from '../components/Header.astro';
 import SidebarTree from '../components/SidebarTree.astro';
 import { withBase, nav, siteConfig } from '../lib/paths';
@@ -170,7 +171,7 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : un
           acceptNode(node) {
             const p = node.parentElement;
             if (!p) return NodeFilter.FILTER_REJECT;
-            if (p.closest('a, code, pre, h1, h2, h3, h4, .glossary-term, .admonition-title')) return NodeFilter.FILTER_REJECT;
+            if (p.closest('a, code, pre, h1, h2, h3, h4, .glossary-term, .admonition-title, .katex, svg')) return NodeFilter.FILTER_REJECT;
             return re.test(node.textContent || '') ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP;
           },
         });

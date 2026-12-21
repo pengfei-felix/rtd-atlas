@@ -28,6 +28,8 @@ const docs = defineCollection({
     description: z.string().optional(),
     /** 设为 false 则不在页面底部显示编辑/纠错链接 */
     editable: z.boolean().default(true),
+    /** 可选：挂载在正文内的交互式实验室 ID（rtd-core / litho / etch / diffusion / implant / tf / cmp / clean / metrology / sorter） */
+    lab: z.string().optional(),
   }),
 });
 

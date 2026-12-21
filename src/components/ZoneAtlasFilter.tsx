@@ -76,7 +76,7 @@ const ZONES: ZoneCardData[] = [
     granularity: 'Lot → Chamber',
     summary: 'Chamber Dedication、靶材分段寿命、膜厚/应力 R2R 反馈与返工回路协同派工。',
     tags: ['Chamber', 'Dedication', 'R2R'],
-    status: '0.1',
+    status: '1.0',
     slug: 'tf',
     basicsAnchor: 'tf',
   },
@@ -102,7 +102,7 @@ const ZONES: ZoneCardData[] = [
     granularity: 'Batch / Lot → Bath',
     summary: '不是孤立一站，而是进炉前/刻蚀后/研磨后的关键节点；Bath 药液寿命与出口限流决定下游 Q-Time 生死。',
     tags: ['Q-Time', 'Batch', 'Pollution'],
-    status: '0.1',
+    status: '1.0',
     slug: 'clean',
     basicsAnchor: 'clean',
   },
@@ -115,7 +115,7 @@ const ZONES: ZoneCardData[] = [
     granularity: 'Lot → Tool',
     summary: '动态采样规则、长 Recipe 产能陷阱与数据紧急度排序，直接影响下游 Litho/CMP 闭环放行。',
     tags: ['R2R', 'Bottleneck'],
-    status: '0.1',
+    status: '1.0',
     slug: 'metrology',
     basicsAnchor: 'metrology',
   },
@@ -128,7 +128,7 @@ const ZONES: ZoneCardData[] = [
     granularity: 'FOUP / Slot → Port',
     summary: '不在晶圆加工主线上，却决定“哪片在哪个载具里”；FOUP 池枯竭或污染分区失控会直接让机台空转。',
     tags: ['Carrier', 'Pollution'],
-    status: '0.1',
+    status: '1.0',
     slug: 'sorter',
     basicsAnchor: 'sorter',
   },
@@ -232,10 +232,10 @@ export default function ZoneAtlasFilter({ base }: Props) {
                   进入区域档案 <span className="transition-transform group-hover:translate-x-0.5">→</span>
                 </a>
                 <a
-                  href={`${base}basics/#${z.basicsAnchor}`}
-                  className="text-[var(--fg-muted)] transition hover:text-[var(--fg)]"
+                  href={join(`basics/${z.basicsAnchor}`)}
+                  className="text-[var(--fg-muted)] transition hover:text-[var(--primary)]"
                 >
-                  工艺基础
+                  工艺基础 →
                 </a>
               </div>
             </div>

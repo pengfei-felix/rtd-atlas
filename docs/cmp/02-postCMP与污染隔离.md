@@ -1,50 +1,95 @@
 ---
-title: Post-CMP 与污染隔离
+title: Post-CMP 接续、污染隔离与异常治理
+description: CMP 区域三道湿态与防氧化 Q-time 红线、上游投料门控与破除量测站黑洞、Cu/Non-Cu 绝对隔离、防闲置超时 Dummy 控制、Re-Polish 定向路由与 Fab 一线避坑清单。
 ---
 
-# Post-CMP 与污染隔离
+# Post-CMP 接续、污染隔离与异常治理
 
-## Post-CMP 接续
+<div class="keyline" markdown>
 
-CMP 完成后通常需要 clean、metrology 或下一层接续。派工前必须看下游。
+**CMP 的高风险不仅在抛光盘上，更在“上机前的化学边界”与“出片后的时间边界”。** 一次跨金属污染可令整线停机数天，一次忽视下游拥堵的盲目放行可令整批铜互连在量测站悄然氧化报废，而低负荷下的错误均衡派工则会把高价浆料与硅片白白烧在闲置暖机上。 <span class="badge badge--done">1.0</span>
 
-| 接续 | 风险 | RTD 策略 |
-|---|---|---|
-| post-CMP clean | 污染 / 氧化 | track-in 前预约 clean |
-| metrology | R2R 反馈滞后 | 避免制造反馈断层 |
-| next process | Q-time 后窗 | 检查走廊容量 |
-| AMHS move | 搬送长尾 | ETA 入 score |
-
-## 污染隔离
-
-| 类型 | 处理 |
-|---|---|
-| Cu / non-Cu | 硬隔离 |
-| slurry family | 切换需要 flush / clean |
-| pad / brush 状态 | 不合格硬过滤 |
-| re-polish | 单独路径和风险权重 |
-
-## 稳定 Run 保护
-
-Stable run 被频繁插入会破坏 R2R 连续性。
-
-| 打断来源 | 处理 |
-|---|---|
-| Hot Lot | 计算参数重置和反馈断层代价 |
-| Q-time | 红区可打断，黄区需评估 |
-| Pad warning | 限制继续跑关键层 |
-| Metrology delay | 暂缓高风险 Lot |
-
-## 避坑清单
-
-| 坑 | 后果 | 修正 |
-|---|---|---|
-| 只看 tool available | pad / head 风险不可见 | 资源状态分层 |
-| R2R 与 RTD 分离 | 参数上下文被打断 | feedback freshness 入 score |
-| post-CMP 不预约 | 出片后堵塞 | downstream reservation |
-| re-polish 当普通重工 | 厚度风险失真 | rework model 单独建 |
-| slurry 不进模型 | 缺料造成 idle | 消耗型资源建模 |
+</div>
 
 ---
 
-相关：[Pad 状态与 R2R 反馈](01-pad与R2R.md) · [AMHS/MCS 联动](../topics/amhs-mcs-coupling.md)
+## 1 三道 Post-CMP 湿态与防氧化 Q-time 红线
+
+CMP 后道接续存在三道层层递进的时间窗红线，RTD 绝不能把 CMP 当成独立孤岛来排程：
+
+| 时间窗层级 | 覆盖区段与典型窗口 | 物理化学失效机理 | RTD / CIM 核心协同策略 |
+| :--- | :--- | :--- | :--- |
+| **第一道：湿态防干涸** | 离盘 → 机台内 DIW 冲洗（**秒级**）；非联机二次清洗（**30–60 min**） | 浆料磨粒与化学盐干涸后颗粒附着力飙升一个数量级；暴露金属剧烈腐蚀 | 联机 Dry-In/Dry-Out 靠机台硬节拍保护；非联机二次清洗必须在 CMP Track-In 前**强制预约下游清洗机位** |
+| **第二道：裸铜防氧化** | Post-Cu CMP → 下游 CVD Cap（SiCN/SiN，**小时级**，典型 $< 24\text{ h}$ 视钝化工艺） | 裸露铜面生长自然氧化层，叠加电化学微电池与环境 VOC 诱发**铜点蚀、缺铜空洞与铜晶须（Dendrites）**，劣化 EM 可靠性 | **上游投料门控（Start Gating）** + 下游 CVD 产能预约 + 跨站 QTCR 提权 |
+| **第三道：3D 混合键合** | 超精密 Cu/介质 CMP → 低温混合键合（极严短窗） | 表面微氧化直接恶化低温 Cu-Cu 键合界面电阻与空洞率 | 端到端全链路预留，AMHS 搬送 ETA 纳入打分，禁止中途积压 |
+
+### 1.1 为什么只做下游提权必然爆雷：Start Gating 与“量测站黑洞”
+
+许多初建 RTD 的晶圆厂仅在下游 CVD Cap 机台配置“临近 Q-time 超时提权（Priority Boost）”，但在产能波动时依然频频超时，根因有二：
+1. **缺少上游投料门控（Start Gating）**：若下游 CVD Cap 机台群正在大修或严重堵车，上游 Cu-CMP 仍照常开跑，Lot 一出片便注定超时。成熟 RTD 必须在 Cu-CMP **Track-In 前校验下游预测可用窗口（Downstream Available Capacity）**，下游接不住时宁可在 CMP 入口拦住（未抛光前无铜氧化计时），也绝不盲目放行；
+2. **忽视“量测站黑洞”**：工程团队常在 Cu-CMP 与 CVD Cap 之间插入膜厚或缺陷抽检站，却未把量测站的排队与机时扣减出 Q-time 预算，也未在量测区给紧 Q-time 批次最高抢占权——结果大量铜片在量测区排队数小时悄然超时触发 Hold 甚至报废。**治理铁律**：凡带紧 Q-time 标签的抽检批，在量测站享受仅次于紧急工程验证的最高插队权，且量测预测耗时必须计入 `Start Gating` 的总预算。
+
+---
+
+## 2 Cu / Non-Cu 绝对污染隔离与微型机台群治理
+
+### 2.1 四层硬隔离矩阵
+
+| 隔离维度 | 物理与化学红线 | MES / RTD 拦截级别 |
+| :--- | :--- | :--- |
+| **Cu vs Non-Cu（FEOL）** | 铜在硅中室温极速扩散形成深能级陷阱，致致命漏电；表面铜离子红线 $< 1\times 10^{10}\text{ atoms/cm}^2$ | **物理 + MES + FOUP 载具三重绝对硬隔离**，严禁任何临时 Override |
+| **W ($\text{Fe}^{3+}$) vs Oxide** | 钨浆料含 $\text{Fe(NO}_3)_3$ 及强酸（pH 2–4），与碱性介质（pH 10–11）绝对不相容 | SDS 管路物理绑定 + MES 配方族硬过滤 |
+| **磨粒体系隔离** | $\text{CeO}_2$（STI 正电难洗）、$\text{Al}_2\text{O}_3$、胶体 $\text{SiO}_2$ 不可混用 | 专机专用；换浆料/垫供应商需 4–8 周乃至 3–6 个月重验 |
+| **联机清洗与刷子状态** | Cu 用柠檬酸+BTA、Oxide 用稀 SC1、STI 用酸性螯合；PVA 滚刷脏污致环形划伤 | 刷子超寿或化学液不匹配时硬拦截 |
+
+### 2.2 破解微型机台群（Mini Tool Groups）的“变异池化丧失”
+严苛隔离将全厂数十台 CMP 撕裂为十余个仅 **2–4 台的微型专机群**（如 RMG、STI-$\text{CeO}_2$、W-CMP、Cu M1–Mx）。根据 WSC 2024 对机台群可用率变异的仿真研究，并行机台数 $m$ 缩至 5 台以下时，可用率变异系数急剧放大，一旦局部负荷突破 85% 即触发 **X-Factor 曲棍球棒飙升**（75% 利用率 X-Factor $\approx 4$，90% 即飙至 $\approx 10$）。
+
+三项工程对策缓解碎片化冲击：
+- **同化学族主/备交叉认证（Cross-Qualification）**：在不跨金属污染前提下（如不同层级 TEOS/ILD 或同体系 Cu 互连），预先认证“主用池 + 溢出备份池”，防微型子群单机宕机死锁；
+- **同配方 Campaign 聚合减换型**：不同配方涉及稀释比切换、清洗液置换与验证可耗损 **30 min – 4 h**；RTD 通过同配方连跑奖励将混流到达聚合为连续 Campaign（行业案例可将换型可用率损失从 **10% 压至 3%–4%**）；
+- **上游 12 小时滚动到达预测**：对接 Fab-Wide APS 视图，防止上游高吞吐 CVD/ECP 集中爆发式投料冲垮仅 2–3 台的微型 CMP 子群。
+
+---
+
+## 3 闲置超时（Idle Timeout）与 Dummy 暖机损耗控制
+
+CMP 是高度忌惮间歇停顿的湿法动态平衡系统。闲置超过临界时间窗（典型 **~15 分钟**，视工艺而定）后，垫面降温、微凸体回复、残浆结晶，被迫执行 **5–10 片 Dummy Wafer** 暖机润垫才能消除 First-Wafer Effect；换垫 Break-In 更需消耗 **5–20 片 Dummy**。
+
+RTD 必须部署三项反饥饿与降 Dummy 策略：
+1. **Idle-Timeout 倒计时拉动（Pull-Forward Dispatching）**：当运行态机台在当前 Lot 完工前预测下游队列为空，或已进入 Idle 且距超时仅余安全裕度（如 5 min）时，RTD 注入极高紧迫权重，优先将同配方待派 Lot 提前拉至 3–4 个 Load Port 实现无缝背靠背（Back-to-Back）连续流；
+2. **低 WIP 下的“集中连跑 + 主动休眠”**：当子群 WIP 阶段性不足时，**严禁做雨露均沾的绝对负载均衡**（4 台机轮流跑 1 批停 25 分钟 = 4 台机全部循环触发 Idle Timeout 烧 Dummy）。正确策略是将全部 WIP 集中喂给 2 台活跃机台保持零间断连续流，其余 2 台主动切入计划性无产出待机/湿润保护（Planned No-Product Time），待 WIP 回升再一次性唤醒；
+3. **OHT / AMHS 联动预置验证片**：换垫 PM 尾声由 MES 自动触发天车（OHT）将洁净度预检合格的 Dummy/Qual FOUP 预置到 Load Port，压缩 4–12 h 复机等待。
+
+---
+
+## 4 稳定 Run 保护、Re-Polish 定向路由与异常快速隔离
+
+### 4.1 稳定 Run 保护与插单代价比对
+
+| 打断来源 | RTD 评估与处置逻辑 |
+| :--- | :--- |
+| **Hot Lot 急单** | 计算打断当前同配方 Campaign 的换型损失、R2R 线程上下文切换与后续稳态重建代价；非极端交期危机优先等待当前 Lot 完工或导流至同族备用机 |
+| **Q-time 批次** | 红区允许抢占打断并优先放行；黄区结合剩余余量与当前连跑残余批数权衡 |
+| **Pad Warning / Metrology Delay** | 即使处于稳定连跑中，一旦触发 Pad Warning 或量测滞后超限，立即截断关键层连跑防批量报废 |
+
+### 4.2 欠抛 Re-Polish 单独建模与过抛异常快速隔离（Excursion Containment）
+- **补抛返工（Re-Polish）严禁当普通 Lot 混派**：欠抛晶圆剩余膜厚极薄、极易在二次抛光中瞬间过抛报废。RTD 必须为 Re-Polish 建立独立路径模型，**定向路由至低 MRR、配置高精度原位涡流/光学 EPD 且处于 Pad Stable 段的指定稳定机台**，严禁派往高去除率快机或降级机；
+- **阻断滞后检出的雪崩效应**：以每小时产出 1 批（25 片）计，若下游缺陷检出滞后 4 小时、人工跨系统排查再耗时 10 小时，不可逆过抛或划伤将累计波及 **14 批共 350 片晶圆**。CIM 必须将 FDC 实时异常（扭矩突变、在线 LPC 飙升、膜片漏压）、缺陷共性分析与 MES **自动锁机（Tool_Hold）+ 可疑在途批次自动扣留（Auto-Hold）** 毫秒级打通。
+
+---
+
+## 5 CMP 派工与工程避坑清单
+
+| 高频踩坑点 | 引发的严重后果 | 架构级修正方案 |
+| :--- | :--- | :--- |
+| **只看 Tool `UP/IDLE`，不看子模块** | 单盘/单头故障或 Pad 到期不可见，派了跑不了或中途断片 | 接入 SEMI E116 分层状态（Tool → Platen/Head/Cleaner）与多耗材联合校验 |
+| **R2R 与 RTD 两张皮** | 量测堵车仍盲目连跑，或换垫后错误 Carry All 导致首批正片过抛 | Feedback Freshness 入 RTD 校验；换垫强制执行 Partial State Reset |
+| **Post-CMP 只做下游提权不做上游门控** | 下游 CVD 宕机仍照常抛光，出片即死；铜片在量测站排队超时氧化 | 上游实施 Start Gating 校验下游容量；量测站赋予 Q-time 批次最高抢占权 |
+| **低 WIP 时追求“机台绝对负载均衡”** | 全群机台轮流触碰 ~15 min Idle Timeout，Dummy 与浆料消耗翻倍 | 低负荷自动切换“集中连跑 + 主动休眠”模式 |
+| **Re-Polish 当普通重工混派全群** | 剩余超薄残膜在高 MRR 机台或无高精度 EPD 机台上瞬间过抛报废 | 单独建立 Re-Polish 路由与风险权重，锁定低 MRR 高精度 EPD 稳定专机 |
+| **POU 过滤器等压降报警才更换** | 截留的磨粒团聚体在高压下突发穿透，瞬间引发全批宏观划伤爆发 | 纳入定时/片数预防性耗材计数器，随 CBM 打包 PM 提前强制更换 |
+
+---
+
+相关：[CMP 研磨区派工档案](index.md) · [Pad 状态、耗材耦合与 R2R 反馈](01-pad与R2R.md) · [CMP 化学机械抛光工艺基础](../basics/cmp.md) · [AMHS/MCS 联动](../topics/amhs-mcs-coupling.md)

@@ -117,24 +117,28 @@ export const nav: NavItem[] = [
         slug: "implant",
         items: [
           {
-            label: "Setup Family 与派工策略",
-            slug: "implant/01-setup-family"
+            label: "七重约束与数据模型",
+            slug: "implant/01-约束体系与数据模型"
+          },
+          {
+            label: "换型优化与派工算法",
+            slug: "implant/02-换型优化与派工算法"
           },
           {
             label: "异构机群与污染隔离",
-            slug: "implant/02-污染隔离与高能力机"
+            slug: "implant/03-异构机群与污染隔离"
           },
           {
-            label: "注入后窗口、KPI 与避坑",
-            slug: "implant/03-注入后窗口与避坑"
+            label: "异常工况与耗材闭环",
+            slug: "implant/04-异常工况与耗材闭环"
           },
           {
-            label: "异常工况与耗材联动",
-            slug: "implant/04-异常工况与耗材联动"
+            label: "前后窗口、KPI 与落地",
+            slug: "implant/05-前后窗口与落地路线"
           },
           {
             label: "权威参考与文献索引",
-            slug: "implant/05-权威参考与文献索引"
+            slug: "implant/06-权威参考与文献索引"
           }
         ]
       },
@@ -204,7 +208,49 @@ export const nav: NavItem[] = [
   },
   {
     label: "工艺基础",
-    slug: "basics"
+    slug: "basics",
+    items: [
+      {
+        label: "工艺基础总览",
+        slug: "basics"
+      },
+      {
+        label: "Litho 光刻工艺",
+        slug: "basics/litho"
+      },
+      {
+        label: "Etch 刻蚀工艺",
+        slug: "basics/etch"
+      },
+      {
+        label: "Diffusion 扩散与热处理",
+        slug: "basics/diffusion"
+      },
+      {
+        label: "Implant 离子注入工艺",
+        slug: "basics/implant"
+      },
+      {
+        label: "Thin Film 薄膜沉积工艺",
+        slug: "basics/tf"
+      },
+      {
+        label: "CMP 化学机械抛光工艺",
+        slug: "basics/cmp"
+      },
+      {
+        label: "Clean / Wet 湿法清洗",
+        slug: "basics/clean"
+      },
+      {
+        label: "Metrology 量测与检测",
+        slug: "basics/metrology"
+      },
+      {
+        label: "Sorter 分选与载具流转",
+        slug: "basics/sorter"
+      }
+    ]
   },
   {
     label: "通用规则",

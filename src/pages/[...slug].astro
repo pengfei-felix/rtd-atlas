@@ -3,6 +3,7 @@ import { getCollection, render } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Toc from '../components/Toc.astro';
 import PageFooter from '../components/PageFooter.astro';
+import ZoneLabHost from '../components/labs/ZoneLabHost.tsx';
 import { docSlug, findInNav, withBase, firstSlug } from '../lib/paths';
 
 export async function getStaticPaths() {
@@ -50,6 +51,14 @@ const breadcrumbs = current?.trail ?? [];
               );
             })}
           </nav>
+        )
+      }
+
+      {
+        entry.data.lab && (
+          <div class="mb-8" data-pagefind-ignore>
+            <ZoneLabHost lab={entry.data.lab} client:visible />
+          </div>
         )
       }
 
