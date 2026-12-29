@@ -26,7 +26,8 @@ title: 术语表
 | **AMHS / ARHS** | Automated Material / Reticle Handling System | 自动物料搬运系统 / 自动光罩搬运系统 |
 | **OHT** | Overhead Hoist Transport | 天车，AMHS 的主流形态 |
 | **Stocker / OHB** | Automated Stocker / Overhead Buffer | 自动立库 / 空中暂存位，用于存放 FOUP / Pod |
-| **FOUP / FOSB** | Front Opening Unified Pod / Shipping Box | 12 寸前开式晶圆传载盒（厂内流转）/ 出货盒 |
+| **FOUP / FOSB / EFEM / OHB** | Front Opening Unified Pod / Shipping Box / Equipment Front End Module / Overhead Buffer | 12 寸厂内传载盒 / 出货盒 / 设备前端装卸模块 / 空中暂存缓冲位 |
+| **PPID / RMS / MCS / EDA / EPT** | Process Program ID / Recipe Mgmt / Material Control / Equipment Data Acquisition (E120–E134) / Equipment Performance Tracking (E116) | 工艺程序号 / 配方管理 / 物料控制 / 高速设备数据采集 / 设备性能追踪 |
 | **BRS** | Bare Reticle Storage | 裸罩库，存放未装 Pod 的光罩 |
 
 ## 派工概念
@@ -41,7 +42,7 @@ title: 术语表
 | **Dedication** | 机台专属性。某些层必须在固定机台加工，以控制一致性 |
 | **Changeover / Setup** | 换线整定。从一种产品/配方切到另一种所需的时间 |
 | **Sequence-dependent Setup** | 序列相关整定。换线时间取决于前后两种配方的组合，不是常数 |
-| **Batching / SRB** | 组批 / 顺序规则组批（Sequential Rule-Based Batching）。把多个兼容 Lot 合并成一批同时加工（炉管、湿法槽等常用） |
+| **SRB（双重语义辨析！）** | ① Sequential Rule-Based Batching（顺序规则组批）；② **Single-Run Batch / Sub-batch 或 Start-Rate Balancing** | ⚠️ **多义缩写**：本图志在扩散/清洗组批语境下指“顺序规则组批”，在部分厂级排程文献中亦指投料/批次控制，引用时须带上下文限定 |
 | **PPID** | Process Program ID | 设备实际执行的工艺程序编号，是机台资格与配方校验的最小执行标识 |
 | **NPW** | Non-Product Wafer | 非生产片（控片、陪片、测试片、暖机片等），需管安全库存与回收 |
 | **CSN** | Constraint / Condition Check（MES 约束校验） | 派工前对工艺路线、机台或批次附加限制的强校验环节 |
@@ -85,6 +86,20 @@ title: 术语表
 | **Transport Move** | 搬送 Move。AMHS/OHT 搬运次数（含 FOUP Move 与 Reticle Move），与 Production Move 严格区分 |
 | **Throughput** | 吞吐量。单位时间产出，通常以 Good Wafer/天计，需明确区分 Gross 与 Good |
 | **On-time Delivery** | 准时交付率，加急批管理的主指标 |
+
+## 工艺、良率与设备维护高频缩略语（v3.0 增补）
+
+| 术语 | 全称 | 派工与工程含义 |
+|---|---|---|
+| **Starlight** | KLA Starlight（光罩检测系统） | 光罩缺陷与颗粒检测能力，直接约束 Litho 掩模检查周期与可用率 |
+| **Pad Lift Time** | 研磨垫更换/唤醒等待时间 | CMP 换 Pad 后至可稳定加工生产批之间的耗材恢复窗 |
+| **CDW / GOI / FML** | Critical Dimension Window / Gate Oxide Integrity / Front-end Metal Layer（或 Failure Mode List） | 关键尺寸窗口 / 栅氧完整性（核心 Q-time 敏感指标）/ 关键层或失效模式清单 |
+| **CAR / PED** | Chemically Amplified Resist / Post-Exposure Delay | 化学放大光刻胶 / 曝光后延迟（决定 Litho 涂胶→曝光→烘烤硬 Q-time 物理根因） |
+| **SAW / MBS / DBH** | Surface Acoustic Wave / Minimum Batch Size / Dynamic Batch Heuristic | 声表面波 / 最小组批阈值（如炉管凑批底线）/ 动态组批启发式 |
+| **VM** | Virtual Metrology | 虚拟量测，依托机台传感器预测膜厚/CD，缩短 R2R 反馈滞后 |
+| **W@R** | Wafer at Risk | 风险晶圆数（异常检测未闭环前下游潜在报废/返工暴露量） |
+| **KLARF** | KLA Results File | 行业通用的晶圆缺陷检测结果标准数据格式 |
+| **MTBC / RFh / WAC** | Mean Time Between Cleans / RF Hours / Waferless Auto Clean | 两次清洗平均间隔 / 刻蚀射频累计工作小时 / 无晶圆自动清腔（决定 Chamber PM 窗口与退化过滤） |
 
 ---
 

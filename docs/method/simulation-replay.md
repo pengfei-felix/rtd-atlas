@@ -109,6 +109,28 @@ for event in historical_events_by_time:
 | 人工 override | 影子推荐被人工频繁否决时，不上线 |
 | 指标稳定性 | 至少按班次、产品族、区域分层看 |
 
+## 主流 DES 仿真引擎对比与 SBO vs Real-time DT
+
+### 1. 五大主流离散事件仿真（DES）引擎选型
+
+| 引擎 | 商业/开源 | 半导体原生建模能力 | 优势与典型定位 | 局限 |
+|---|---|---|---|---|
+| **AutoSched AP** | 商业（AMAT） | **极强（行业事实标杆）** | 与 APF RTD 同源共享规则库，原生内置光刻/炉管/重入/Q-time/AMHS 语义 | 授权昂贵，绑定商业生态 |
+| **Plant Simulation** | 商业（Siemens） | 强（集成 Opcenter） | 吞吐、物流、3D 布局与产线级瓶颈分析底蕴深厚 | 前道光罩/Timelink 深度规则需二次定制 |
+| **AnyLogic** | 商业 | 中高 | **DES + Agent-Based + System Dynamics 混合建模**，Java 生态易接外部求解器/AI | 大规模全厂高并发运行速度慢于专用 C++ 引擎 |
+| **FlexSim** | 商业 | 中 | 3D 可视化极佳，适合 AMHS/Stocker/厂房布局与管理层汇报演示 | 复杂晶圆派工规则抽象能力偏弱 |
+| **PySCFabSim** | 开源（Python） | 强（基于 **SMT2020**） | 原生读取 SMT2020 数据集，极易对接 Gym/RL/OR-Tools 进行算法基准复现 <span class="ev ev--a">A 文献/SEMI</span> | 不直接用于大型量产厂生产级闭环 |
+
+### 2. 离线仿真优化（SBO）vs 在线实时数字孪生（Real-time DT）
+
+| 维度 | **离线 SBO（Simulation-Based Optimization）** | **在线 Real-time DT（Digital Twin）** |
+|---|---|---|
+| **数据输入** | 历史事件流 + 统计分布抽样（如宕机 MTBF/MTTR） | 实时 MES/EAP/MCS/FDC 流式状态快照（秒级同步） |
+| **典型目标** | 标定 WIP Cap、规则权重、批处理等待阈值 $\Delta t$、扩容评估 | 未来 1–4 小时瓶颈拥堵/Q-time 风险前瞻预警、在线方案快筛 |
+| **时效与容错** | 分钟–小时级，允许蒙特卡洛多次重复实验 | 秒–分钟级，强依赖同步保真度与断流降级机制 |
+
+> **端到端开源复现指南**：参见新建专题 [SMT2020 与 PySCFabSim 开源复现](simulation-replay-deep/04-SMT2020与开源复现.md)。
+
 ## 最小落地路线
 
 1. 先建一周事件流，覆盖 Lot、Tool、Resource、Q-time、AMHS 关键状态。

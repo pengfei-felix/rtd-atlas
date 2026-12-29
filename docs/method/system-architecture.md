@@ -134,10 +134,42 @@ RTD ───────Decision log / capacity feedback──▶ APS / Data Pl
 | MES 显示 available，EAP 显示 down | 以 EAP 设备实时状态为准，MES 状态标记滞后 |
 | AMHS 显示 FOUP 在途，MES 显示仍在 stocker | 以 AMHS 位置和 ETA 为准，禁止重复搬送 |
 | SPC 已 inhibit，MES hold 未下发 | 以质量风险为硬约束，生成待同步告警 |
-| APS 预约资源，RTD 发现资源不可用 | RTD 覆盖并回传 RESOURCE_MISSING |
+| APS 预约资源，RTD 发现资源不可用 | RTD 覆盖并回传 `RESOURCE_NOT_READY` |
 | 工程表限制与系统资格冲突 | 保守过滤，要求数据治理闭环 |
 
 RTD 不能在冲突状态下静默选择一个来源。每次冲突都应有来源、时间戳和处理结果。
+
+## Giga-Fab 高并发分片锁、背压防雪崩与 MCS 事务补偿
+
+12 寸 Giga-Fab（1,000+ 机台、数千并发 Lot）在高峰期与异常恢复期面临三大分布式工程深水区：
+
+### 1. 分片锁与防死锁（Lease & Deadlock Prevention）
+- **区域/机台群分片**：按 `area + tool_group` 做内存分片（Area-Sharded），确保同一机台与 Load Port 的派工串行化；
+- **跨资源锁定全序化**：当派工同时锁定 `Tool + LoadPort + Reticle + Carrier` 时，**强制按资源类型全序（字典序 `type:id`）加锁**，从数学上消除循环等待死锁；
+- **租约自动失效（TTL Lease）**：所有预锁携带 `lease_expire_at`（如搬运 ETA + 安全裕度），超时未收到 MCS/EAP 确认即自动释放，防止僵尸锁饿死机台。
+
+### 2. 断网恢复事件风暴背压与防雪崩（Backpressure）
+当 MES/EAP/MCS 网络闪断后恢复时，积压的数万条状态事件会瞬间涌入 RTD，极易击穿内存计算或触发无意义的重复派工：
+- **Coalescing（最新态合并）**：对同一实体的高频状态事件（如同一机台 5 秒内的连续心跳/进度）仅保留最新版本，跳过中间过时态；
+- **优先级队列与背压限流**：`TOOL_DOWN` / `HOLD` / `QTIME_CRITICAL` 走高优通道，`KPI/进度更新` 走低优缓冲；积压超过阈值时暂停非紧急 `PRE_POSITION` 预搬计算；
+- **重连全量对账闸门（Reconciliation Gate）**：恢复期先冻结外发派工指令，与 MES/MCS 完成快照差异比对后再按机台群灰度放开。
+
+### 3. MCS 拒单事务补偿（Saga）与主备状态对账
+RTD 下发搬运或预留后，MCS 可能因 OHT 轨道满、Stocker 端口忙或载具状态冲突拒单（NACK）：
+- **显式补偿动作**：立刻执行 `rollback_policy`——释放 RTD 侧 `Tool/Reticle` 锁 → 标记该 Lot/路径短期退避（Backoff TTL）→ 触发同机台下一候选重新决策，杜绝“死循环重发同一条被拒单”；
+- **定期主备状态对账（Active-Standby Reconciliation）**：每隔固定周期对 MES（账面 Lot/Hold）、EAP（物理机台/腔室）、MCS（在途载具位置）做三方哈希校验，差异率超阈自动告警并降级保守过滤。
+
+### 4. SEMI E120–E134（EDA / Interface A）与 SEMI E187 网络安全边界
+- **SEMI E120–E134（CEM / E125 设备元数据 / E132 认证授权 / E134 数据收集计划）** <span class="ev ev--a">A 文献/SEMI</span>：RTD 通过受控的只读订阅接入 FDC/EDA 特征流，严禁绕过 EAP 直接向机台发控制指令；
+- **SEMI E187 网络安全基线** <span class="ev ev--a">A 文献/SEMI</span>：Fab OT 控机网（EAP/Equipment）与 IT/RTD 分析网之间须强制部署 DMZ/单向网关、最小权限账号、签名校验与审计日志，确保即使 RTD/AI 模块遭入侵或异常，也无法越权破坏机台安全互锁。
+
+## 三大商业架构机理拆解 <span class="ev ev--b">B 原厂规格</span>
+
+| 架构范式 | 代表厂商 | 核心机理与工程取舍 |
+|---|---|---|
+| **规则引擎 + 同构高速仿真** | Applied Materials（APF RTD + AutoSched AP） | 生产 RTD 与离线 DES 仿真**共享同一套规则库与报表定义**，消除“仿真写一套、上线写另一套”的保真度鸿沟；以成熟 L2/L3 规则打底，支持 Python ML 扩展 |
+| **Scope × Magnitude 灰度接管** | Flexciton（FWS + TS） | 以 `Scope`（接管哪几台机/哪些层）× `Magnitude`（允许 MILP 覆盖原规则的幅度/时间窗）二维旋钮实现受控灰度接管，大幅降低工程师对黑盒优化的抵触 |
+| **实时数字孪生 + Subfab 节能** | INFICON（FPS DT / Scheduler） | 以实时工厂数字孪生为数据中枢解耦底层 MES，统一驱动多区协同排程，并延伸至真空泵/尾气处理（Subfab）按工艺空闲状态降功率节能 |
 
 ## 高可用主备切换与容灾设计（HA Active-Standby Failover）
 

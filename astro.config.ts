@@ -51,7 +51,8 @@ export default defineConfig({
     ],
     shikiConfig: {
       themes: { light: 'github-light', dark: 'github-dark' },
-      wrap: true,
+      // 禁用强制自动折行，确保 ASCII 架构图、矩阵与规则伪代码严格对齐并通过横向滚动浏览
+      wrap: false,
     },
   },
   vite: {

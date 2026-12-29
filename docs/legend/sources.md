@@ -31,16 +31,33 @@ title: 参考来源
 | 指标冲突 | Little's Law、Factory Physics、生产系统理论 |
 | 工程能力判断 | 公开白皮书、公开案例、会议材料、专利 |
 
-## 证据等级规范
+## 四级证据等级规范（v3.0 全站徽章口径）
 
-为避免将“经验起点值”或“特定厂做法”误读为普遍定律，全站结论按四类证据等级区分：
+为避免将“经验起点值”或“特定厂做法”误读为普遍定律，全站结论统一使用四级彩色徽章标注：
 
-| 证据等级 | 含义 | 使用边界 |
+| 徽章 | 等级 | 含义 | 使用边界 |
+|---|---|---|---|
+| <span class="ev ev--a">A 文献/SEMI</span> | **A 级** | 同行评议学术论文（IEEE TSM / WSC / IJPR）、经典专著（*Factory Physics*）、SEMI 国际标准（E10/E40/E79/E82/E84/E87/E88/E90/E94/E116/E120–E134/E187） | 保留原文背景与口径；实验收益仅作量级参考 |
+| <span class="ev ev--b">B 原厂规格</span> | **B 级** | 商业 RTD/APS 公开白皮书、产品手册与专利中抽象出的工程能力（如 AMAT APF / IBM SiView / INFICON FPS / Flexciton / Siemens Opcenter） | 反映典型行业实现，不代表唯一标准或采购推荐 |
+| <span class="ev ev--c">C 案例/估算</span> | **C 级** | 公开工业案例披露、行业会议估算、跨厂共性规律总结（如人工遵从度 45%–85%、DPML 0.8–1.5 天/层） | 需结合本厂工艺节点（8"/12"）、产品 mix 审视适用范围 |
+| <span class="ev ev--d">D 厂内标定</span> | **D 级** | 冷启动经验起点值（如冻结窗 10–20 min、改派门槛 1.2–1.5×、公共缓冲 10%–15%、预留命中率 70%、干预率 >15% 警戒） | **仅作冷启动参考**，上线前必须用本厂历史基线重新标定 |
+
+## 国际核心学者与顶会/期刊图谱
+
+| 方向 | 代表学者 / 基准团队 | 核心阵地 |
 |---|---|---|
-| **公开文献 / 案例** | 学术论文（如 IEEE TSM、WSC、FSMJ）、专著（如 Factory Physics）、公开工业案例 | 保留原文背景与口径，改善数字仅作量级参考 |
-| **厂商功能 / 方案** | 商业 RTD/APS 公开文档与专利中抽象出的工程能力 | 反映典型行业实现，不代表唯一标准或采购推荐 |
-| **工程经验** | 源自一线 CIM/IE 现场共性规律的归纳总结 | 需结合本厂工艺节点（8"/12"）、产品 mix 审视适用范围 |
-| **本厂标定起点值** | 如“人工干预率 >15% 警戒”“预留命中率 70%”“公共缓冲 10%~15%”“冻结窗 10~20 分钟”等数值 | 仅作为项目冷启动的经验起点，上线前必须用本厂历史基线重新标定 |
+| **Factory Physics 与波动控制** | Wallace J. Hopp, Mark L. Spearman | *Factory Physics*（经典教材） |
+| **半导体建模、仿真与基准（SMT2020）** | Lars Mönch, John W. Fowler, Scott Mason, Denny Kopp | Winter Simulation Conference (WSC), *IEEE Transactions on Semiconductor Manufacturing* (IEEE TSM), *Simulation-Based Optimization of Semiconductor Manufacturing Systems* |
+| **光刻双资源、Timelink 与批处理调度** | Stéphane Dauzère-Pérès, Claude Yugma, Jakey Blue, Reha Uzsoy | *IEEE TSM*, *International Journal of Production Research* (IJPR), *Computers & Operations Research* |
+| **强化学习与图网络动态派工** | Pierre Tassel, Martin Gebser, Konstantin Schekotihin (PySCFabSim) | NeurIPS/ICAPS Workshops, WSC, *Journal of Intelligent Manufacturing* |
+
+## 0 → 6 → 18 个月进阶学习路线图
+
+| 阶段 | 时间 | 核心目标与必读锚点 | 交付验收物 |
+|---|---|---|---|
+| **起步期** | **0 → 2 个月** | 通读 *Factory Physics* 前 6 章、SEMI E10/E79/E87/E94、本图志 `common` + `method/constraints` + `data-model` | 能画清本厂一条核心产线的 P0–P4 漏斗与四类资源表 |
+| **工程期** | **2 → 6 个月** | 吃透 Q-time 走廊、辅助资源流转、稳定性治理（冻结窗/迟滞/Override），跑通 SMT2020 + PySCFabSim 基线 | 完成一个瓶颈区的历史回放与 Why-Not 决策日志对齐 |
+| **深水期** | **6 → 18 个月** | 掌握 CP-SAT / MILP 双资源与炉管批处理建模、Giga-Fab 高并发分片锁与背压容灾、P0 安全掩码 Hybrid AI-OR | 主导局部 L3/L4 灰度接管，推动同等负载下运行曲线左移 |
 
 ## 引用口径
 

@@ -1,14 +1,20 @@
 ---
-title: Implant 离子注入工艺基础
-description: 半导体前道离子注入（Ion Implantation, IMP）工艺原理、WPH 第一性物理模型、HC/MC/HE 机台谱系、硬件劣化机理及其向 RTD 调度约束的完整映射。
-lab: implant
+title: "Implant 离子注入工艺基础"
+description: "半导体前道离子注入（Ion Implantation, IMP）工艺原理、Child-Langmuir 与 WPH 第一性物理模型、HC/MC/HE 机台谱系、Cryo/Hot 卡盘温控与固态蒸发炉特性、硬件劣化机理及其向 RTD 调度约束的完整映射。"
+doc_type: "zone_process"
+maturity: "stable"
+version: "3.0"
+evidence_tier: "mixed"
+calibration_required: true
+wafer_scope: "300mm 全自动为主（兼顾 200mm 差异）"
+semi_standards: ["E10", "E79", "E87", "E90", "E94"]
 ---
 
-# Implant 离子注入工艺基础
+# 00 · Implant 离子注入工艺基础
 
 <div class="keyline" markdown>
 
-**离子注入（Ion Implantation, IMP）是用高压电场将特定带电离子加速、经磁场按荷质比精准筛选后，以可控深度与剂量植入晶圆晶格的前道核心工艺。** 相比早期高温热扩散，它能在低温下独立精确控制掺杂浓度分布（结深与剂量），是现代 CMOS、存储、CIS 与 SiC 功率器件构建电学结构与材料改性的基石。 <span class="badge badge--done">1.0</span>
+**离子注入（Ion Implantation, IMP）是用高压电场将特定带电离子加速、经磁场按荷质比精准筛选后，以可控深度、角度与剂量植入晶圆晶格的前道核心工艺。** 相比传统高温热扩散，它能在受控卡盘温度（-100 °C 低温至 650 °C 高温）下独立精确控制三维掺杂分布与晶格非晶化状态，是现代 CMOS、3D 存储、CIS 与 SiC 功率器件构建电学结构与材料改性的基石。 <span class="badge badge--done">3.0</span>
 
 </div>
 
@@ -24,100 +30,94 @@ lab: implant
     <span class="spec-sub">横跨 5 个数量级，物理切分三大机群</span>
   </div>
   <div class="spec-card">
-    <span class="spec-label">注入剂量跨度</span>
-    <span class="spec-val">10¹⁰ – 10¹⁶ /cm²</span>
-    <span class="spec-sub">单批耗时从 3.6 min 到 40+ min</span>
+    <span class="spec-label">卡盘温控跨度</span>
+    <span class="spec-val">-100 °C – 650 °C</span>
+    <span class="spec-sub">Cryo 超浅非晶化 ↔ RT ↔ Hot/SiC 热注入</span>
   </div>
   <div class="spec-card">
-    <span class="spec-label">跨物种换型 vs 加工</span>
-    <span class="spec-val">20–30+ vs 3.6–8 min</span>
-    <span class="spec-sub">换气常超单批纯加工时间</span>
+    <span class="spec-label">换型 vs 单批加工</span>
+    <span class="spec-val">20–180 vs 3.6–8 min</span>
+    <span class="spec-sub">换气 20–30m · 蒸发炉/卡盘变温达 1–3h</span>
   </div>
 </div>
 
 > [!TIP] 对应派工分幅
-> 本页聚焦 **IMP 工艺物理、设备架构与异常机理**；如需直接查看 CIM/RTD 约束建模、换型算法、污染硬过滤与落地路线，请前往 **[Implant 区派工档案](../implant/index.md)**。
+> 本页作为 `00 · 工艺物理与机台机理` 底座，聚焦 **IMP 器件整合位置、Child–Langmuir 与 WPH 物理方程、HC/MC/HE 与温控硬件架构及劣化机理**；如需直接查看 CIM/RTD 七重约束 Schema、换型/温控/链式注入算法、污染硬过滤与落地路线，请前往 **[Implant 区派工档案](../implant/index.md)**。
 
 ---
 
 ## 1 工艺定位与器件作用
 
-在半导体前道制造（FEOL）中，离子注入利用高压电场加速带电离子并将其精准植入硅或碳化硅（SiC）晶格内部，承担两类核心器件任务：
+在半导体前道制造（FEOL）中，离子注入利用高压静电场或射频加速带电离子并将其精准植入硅或碳化硅（SiC）晶格内部，承担两类核心任务：
 
-- **电学掺杂（Dopant Implant）**：构建阱区（Well）、沟道阈值调节（Vt Adjust）、轻掺杂漏极（LDD/Extension）、晕环/口袋注入（Halo/Pocket）以及源漏区（Source/Drain, S/D）等电学结构。主流物种包括 **P 型掺杂剂**（$\text{B}^+$、$\text{BF}_2^+$、$\text{In}^+$、硼氢团簇 $\text{B}_n\text{H}_x^+$ 及 SiC 用 $\text{Al}^+$）与 **N 型掺杂剂**（$\text{P}^+$、$\text{As}^+$、$\text{Sb}^+$）。
-- **非掺杂材料改性（Materials Modification）**：利用 $\text{Ge}^+$、$\text{Si}^+$、$\text{O}^+$、$\text{Ar}^+$ 等非掺杂离子实施预非晶化注入（PAI，抑制沟道效应与硼瞬态增强扩散）、应力工程或缺陷工程。设备行业综述指出，在许多现代产线运作中，非掺杂改性注入的工序数量甚至已经超过了传统硅电学掺杂。
+- **电学掺杂（Dopant Implant）**：构建深/浅阱区（Well）、沟道阈值电压调节（Vt Adjust）、轻掺杂漏极延伸区（LDD/Extension）、防穿通晕环/口袋注入（Halo/Pocket）、多晶硅栅掺杂及源漏接触区（Source/Drain, S/D）。主流物种包括 **P 型掺杂剂**（$\text{B}^+$、$\text{BF}_2^+$、$\text{In}^+$、硼氢团簇 $\text{B}_{10}\text{H}_{14}^+ / \text{B}_{18}\text{H}_{22}^+$ 及 SiC 用 $\text{Al}^+$）与 **N 型掺杂剂**（$\text{P}^+$、$\text{As}^+$、$\text{Sb}^+$）。
+- **非掺杂材料改性（Materials Modification）**：利用 $\text{Ge}^+$、$\text{Si}^+$、$\text{C}^+$、$\text{N}^+$、$\text{O}^+$、$\text{Ar}^+$ 等离子实施预非晶化注入（PAI，抑制沟道拖尾与硼瞬态增强扩散 TED）、碳共注入抑制扩散、接触孔硅化物非晶化、应力工程或刻蚀选择比改性。设备行业综述指出，**在先进 FinFET / GAA 逻辑与 3D 存储节点产线中**，非掺杂材料改性注入的工步数量甚至已超过传统硅电学掺杂 <span class="ev ev--a">A 文献/SEMI</span>。
 
-据 Applied Materials 公开技术资料，一颗带嵌入式存储器的现代 CMOS 芯片可重入 IMP 多达 **60 次**。这意味着同一批次晶圆（Lot）会在制造周期内反复进出注入区，使 IMP 成为与光刻（Litho）并列的高频重入枢纽。
+据 Applied Materials 公开技术报告，一颗带嵌入式存储器的现代 CMOS 芯片可重入 IMP 多达 **~60 次** <span class="ev ev--b">B 原厂规格</span>，且同一层光刻掩膜下常串联执行 2–4 步不同能量/角度的**链式注入（Chain Implant）**，使 IMP 成为与光刻并列的高频重入枢纽。
 
 ---
 
-## 2 站内工序流与上下游微循环
+## 2 站内工序流与真实 CMOS FEOL 微循环 {#process-flow}
 
-从产线工艺流（Process Flow）的工程衔接来看，IMP 处于典型的 **「光刻 → 离子注入 → 去胶清洗 → 快速热退火」** 微循环中，前后道工序的物理状态直接向 IMP 传导调度约束：
+在标准 CMOS 前道工艺整合序列中，阱区与阈值调节注入均**隔着薄牺牲屏氧（Sacrificial / Screen Oxide，抑制表面金属污染与轴向沟道效应）在栅氧生长之前完成**（绝不会在生长完 1–2 nm 裸露超薄栅氧后再去涂胶注入，超薄栅氧出炉必须立即由 Poly-Si 或 HKMG 封盖保护）。IMP 处于典型的 **「屏氧/光刻显影 →（多步链式）离子注入 → 灰化去胶与湿法清洗 → 快速热退火激活」** 微循环中：
 
 <div class="flowloop">
   <div class="flowline">
-    <div class="flow-step"><strong>Litho 光刻</strong><span class="zf-meta">0.5–2 µm 掩膜胶</span></div>
+    <div class="flow-step"><strong>Litho / 屏氧</strong><span class="zf-meta">0.5–2 µm 掩膜胶</span></div>
     <div class="flow-arrow">→</div>
-    <div class="flow-step"><strong>IMP 注入</strong><span class="zf-meta">换气/调束/扫描</span></div>
+    <div class="flow-step"><strong>IMP（含 Chain）</strong><span class="zf-meta">换源/温控/调束/扫描</span></div>
     <div class="flow-arrow">→</div>
-    <div class="flow-step"><strong>Ash/Strip & Clean</strong><span class="zf-meta">去 ~100 nm 碳化壳</span></div>
+    <div class="flow-step"><strong>Ash/Strip &amp; Clean</strong><span class="zf-meta">剥 ~100 nm 碳化胶壳</span></div>
     <div class="flow-arrow">→</div>
-    <div class="flow-step"><strong>RTA / Anneal</strong><span class="zf-meta">900–1,050 °C 激活</span></div>
+    <div class="flow-step"><strong>RTA / MSA 退火</strong><span class="zf-meta">900–1,050 °C 激活</span></div>
   </div>
-  <div class="flowloop-return">上游胶厚/烘烤决定靶室放气负载 · 下游去胶/退火与超薄栅氧（ISSG）传导紧迫 Q-time</div>
+  <div class="flowloop-return">上游胶厚/烘烤与显影后驻留决定放气与图形精度 · 下游去胶清洗与 Spike RTA 传导后向 Q-time 窗口</div>
 </div>
 
-### 站内典型工序节拍
-1. **装载与抽真空（Load & Pump Down）**：FOUP 上机台 Load Port，晶圆经 Load Lock 进入高真空靶室（现代 300 mm 单片机台采用双通道并行传片实现级联隐藏）；
-2. **气源切换与清腔（Gas Change & Inert Purge）**：若目标物种与前序不同，切断旧特气、抽气吹扫并通入惰性气体（常为 **Ar**）清腔满规定时长；
-3. **束流引出与自动调束（Beam Extraction & Auto-Tune）**：离子源起弧电离，经质量分析磁铁按荷质比选束，调整加减速电压、准直磁铁与扫描波形，通过法拉第杯校验束流均匀性与角度；
-4. **机械/静电扫描注入（Scanning Implant）**：按配方设定能量、剂量、倾角（Tilt）与多步扭角（Twist）完成全片扫描；
-5. **剂量积分与压力补偿（Dosimetry & Pcomp）**：实时积分法拉第杯束流并结合靶室气压修正剂量，达标后停束；
-6. **卸载出片（Unload）**：破真空出片回 FOUP，进入去胶、清洗或退火流程。
+### 2.1 站内六步物理节拍
+1. **装载与双通道抽真空（Load & Pump Down）**：FOUP 落位 Load Port，晶圆经双 Load Lock 交替进入高真空靶室（实现同配方批次级联无缝隐藏）；
+2. **源/温切换与惰性清腔（Source/Temp Setup & Inert Purge）**：跨气态物种须切断旧特气并通 **Ar** 清腔；切固态蒸发炉（$\text{In}/\text{Sb}/\text{Al}$）或切换卡盘温区（Cryo -100 °C ↔ RT ↔ Hot 500 °C）则需长达 **1–3 小时** 的热稳定与除气；
+3. **起弧引出与自动调束（Beam Extraction & Auto-Tune）**：离子源电离后经质量分析磁铁按荷质比 $M/q$ 选束，调节加减速电场、能量纯度滤波（EPM）与扫描波形，经法拉第杯闭环校验束流均匀性与入射平行度；
+4. **静电/机械二维扫描注入（2D Scanning Implant）**：静电卡盘（ESC）按设定卡盘温度、倾角（Tilt）与分步扭角（Quad/Octa Twist）往复扫描；
+5. **剂量积分与气压补偿（Dosimetry & Pcomp）**：实时积分法拉第杯电荷并耦合靶室真空计修正电荷交换中性化误差，达标即刻关闸停束；
+6. **卸载流转（Unload）**：若属单光罩 **Chain Implant** 则继续执行同机下一配方或直转下一注入机群；末步完成后送去胶清洗与退火。
 
-### 上下游物理衔接
-- **上游（Litho / Clean）**：绝大多数选择性注入以图形化光刻胶（常规厚度 **0.5–2 µm**）作为阻挡掩膜。高能或高剂量离子束轰击光刻胶时，会引发剧烈的**光刻胶放气（Photoresist Outgassing）**与胶层收缩，并使表层碳化形成约 **100 nm** 厚的硬化结壳（Crust）——Litho 的胶厚与烘烤（Hard Bake）工艺直接决定了 IMP 靶室的真空负载。
-- **下游（Strip / Clean / RTA）**：高剂量形成的碳化硬化壳显著拖慢等离子体去胶速率，迫使批次出站后路由至专用去胶与化学清洗路径；随后，由于刚注入的离子大多处于晶格间隙并伴随晶格非晶化损伤，晶圆必须进入 **900–1,050 °C** 高温退火（如 Spike RTA）修复晶格并电学激活。
-- **表面敏感层前窗**：当 IMP 前后紧邻超薄栅氧（如 ISSG，排队窗可短至 **10 分钟以内**）、等离子体氮化或硅化物等表面敏感工序时，工艺部门会施加强制 Q-time 约束，防止自然氧化或表面污染引发返工甚至报废。
+### 2.2 上下游物理衔接与时间窗根源
+- **上游前窗（Pre-Implant Window）**：
+  1. **光刻显影后防胶形变窗（Post-Develop Litho → IMP）**：图形化光刻胶（0.5–2 µm）长时间暴露洁净室环境会吸湿膨胀或发生微图形弛豫，改变大倾角 Halo/Pocket 注入的三维栅侧壁阴影边界并加剧靶室放气，产线常设数小时至 12–24 h 受控前窗 <span class="ev ev--d">D 厂内标定</span>；
+  2. **无胶全片注入前洁净窗（Pre-Clean / Screen Oxide → Blanket IMP）**：隔薄屏氧或湿洗后裸片注入须防范表面颗粒沉降与自然水膜吸附；
+- **步间链式窗（Chain Implant Window）**：单掩膜串联多步注入中，首步高能量/中剂量轰击已使胶表交联放气，若中间步骤断链久等极易诱发胶裂（Blistering/Popping）与颗粒脱落；
+- **下游后窗（Post-Implant → Strip/Clean → RTA）**：高剂量（$>10^{15}\text{ cm}^{-2}$）轰击令光刻胶表层氢耗尽碳化，结成约 **100 nm** 高密度硬化壳（Crust），久置吸潮或交联加深将极难剥净；且注入态晶圆含高密度点缺陷簇，须受控进入 **900–1,050 °C Spike RTA / MSA** 修复晶格并抑制瞬态增强扩散（TED）。
 
 ---
 
-## 3 核心工艺参数与第一性产能模型
+## 3 核心工艺参数与第一性产能模型 {#wph-physics}
 
-对 CIM/RTD 工程师而言，Recipe 中的五大工艺参数并非孤立的物理指标，而是直接锁定**单片加工时间（WPH）**与**机台准入矩阵（Tool Eligibility）**的底层约束源：
-
-| 核心参数 | 典型物理跨度 | 底层物理规律与边界 | 对产能与设备准入的直接影响 |
+| 核心参数 | 典型物理跨度 | 底层物理规律与硬件耦合 | 对 WPH 与机台准入的决定性影响 |
 | :--- | :--- | :--- | :--- |
-| **离子种类（Species）** | P 型（$\text{B}^+/\text{BF}_2^+/\text{In}^+/\text{Al}^+$）、N 型（$\text{P}^+/\text{As}^+/\text{Sb}^+$）、改性（$\text{Ge}^+/\text{Si}^+/\text{O}^+/\text{Ar}^+$） | 依赖特气（$\text{BF}_3/\text{AsH}_3/\text{PH}_3/\text{GeF}_4/\text{SiF}_4/\text{B}_2\text{H}_6$）或固态蒸发炉；气柜挂载端口有限；含氟气体腐蚀钨源 | 锁定机台物种准入边界；驱动跨物种 20–30+ min 大换型与交叉污染禁切 |
-| **注入能量（Energy）** | 超浅结（USJ）~100 eV 至 CIS 深阱 15 MeV（跨 5 个数量级） | **低能墙（<10 keV）**：受空间电荷排斥（Child-Langmuir 极限）束流骤降；**高能墙（>200 keV）**：常规空气绝缘失效 | 物理切分出 HC / MC / HE 三大难互替机群；低能需 Accel-Decel 减速或团簇离子，高价态产额骤降 |
-| **剂量（Dose）** | $10^{10}\text{–}10^{16}\text{ ions/cm}^2$（SOI 层转移可达 $10^{18}$） | 决定需植入晶圆的总电荷量，与束流共同决定纯束流注入时间 | 低剂量落入**机械受限区**（3.6–8 min/批），高剂量落入**束流受限区**（20–40+ min/批） |
-| **束流（Beam Current）** | µA 级（兆伏多价态）至 >40 mA（先进大束流） | 低能受空间电荷限制，高能受多价态产额限制，厚胶受放气真空互锁自动降流 | 束流每腰斩一次，Dose-Limited 配方单批耗时直接翻倍 |
-| **倾角 / 扭角（Tilt / Twist）** | Tilt $0^\circ\text{–}60^\circ$（FinFET/3D 要求闭环精度 $0.1^\circ\text{–}1^\circ$）；Twist 常见 Quad（4×90°）或 Octa（8×45°） | Tilt 抑制沟道效应或做斜向口袋注入；多步 Twist 消除三维栅极侧壁阴影 | 每次旋转叠加机械索引开销并触发单步最小扫描时间，可隐性削减约 1/3 WPH |
+| **离子源形态（Gas vs. Vaporizer）** | 气态特气（$\text{BF}_3/\text{B}_2\text{H}_6/\text{PH}_3/\text{AsH}_3/\text{GeF}_4$）；固态蒸发炉（$\text{InCl}_3/\text{Sb}/\text{Al}$） | 气柜端口有限且含氟气体诱发钨-卤素循环；固态源须坩埚精确控温升华 | 气态跨物种换型 **20–30+ min**；气态切固态蒸发炉升降温稳定需 **60–120 min** <span class="ev ev--b">B 原厂规格</span> |
+| **注入能量（Energy）** | 超浅结 ~100 eV 至 CIS 深光电二极管 15 MeV（5 个数量级） | **<10 keV 低能空间电荷墙**（Child–Langmuir 定律）；**>200 keV 空气高压绝缘墙** | 物理切分 HC / MC / HE 三大难互替机群；超低能靠 Accel-Decel 或团簇离子，超高能靠多价态/RF LINAC |
+| **注入剂量（Dose）** | $10^{10}\text{–}10^{16}\text{ ions/cm}^2$ | 总植入电荷量正比于 $D/I_{\text{beam}}$ | 低剂量落入**机械受限区**（3.6–8 min/批），高剂量落入**束流受限区**（18–42+ min/批） |
+| **卡盘温度（Chuck Temp）** | **Cryo**（-60 至 -100 °C）、**RT**（室温）、**Hot**（150–650 °C） | 低温冻结自退火获锐利非晶/晶态界面（FinFET/GAA S/D）；高温原位修复晶格（减少接触电阻或 SiC 激活） | 专用冷/热 ESC 硬件昂贵稀缺；**跨温区（Cryo ↔ RT ↔ Hot）热整定与除气长达 1–3 小时** <span class="ev ev--b">B 原厂规格</span> |
+| **倾角 / 扭角（Tilt / Twist）** | Tilt $0^\circ\text{–}60^\circ$（精度 $0.1^\circ\text{–}1^\circ$）；Twist Quad（4×90°）/ Octa（8×45°） | Tilt 抑制轴向沟道或斜向打入栅底；分步 Twist 匀化三维 Fin/Gate 侧壁阴影 | 每次 Twist 叠加机械旋转开销与单步最小扫描数，隐性削减约 **1/3** 有效 WPH |
 
-### 3.1 两道能量物理高墙
+### 3.1 两道能量物理高墙与单位量纲
 
-1. **低能端空间电荷墙（Child-Langmuir Law，<10 keV）**：离子源可引出的最大束流密度随引出电压 $V$ 呈 $3/2$ 次方急剧跌落：
+1. **低能端空间电荷墙（Child–Langmuir Law，<10 keV）** <span class="ev ev--a">A 文献/SEMI</span>：平行板近似下，离子源引出间隙可传输的空间电荷限制最大束流密度 $J_{\max}$（**物理单位：$\text{mA/cm}^2$**）随引出电压 $V$ 的 $3/2$ 次方急剧塌缩：
 
-$$J_{\max} = 1.72 \left(\frac{Q}{A}\right)^{1/2} V^{3/2} d^{-2}$$
+$$J_{\max}\ [\text{mA/cm}^2] = 1.72 \left(\frac{Q}{A}\right)^{1/2} V^{3/2} d^{-2}$$
 
-式中 $Q$ 为离子电荷态，$A$ 为离子质量（AMU），$V$ 为引出电压（kV），$d$ 为引出间隙（cm）。为在 1–3 keV 维持量产 WPH，大束流机台必须采用**加速-减速模式（Accel-Decel Mode）**（例如先以 33 keV 高能引出传输，临近晶圆前减速至 3 keV，并依靠能量纯度模块 EPM 滤除高能中性粒子），或采用分子/团簇离子（如 $\text{BF}_2^+$、$\text{B}_{10}\text{H}_x^+$，在单次电荷下交付倍增硼原子束流）。
+式中 $Q$ 为离子电荷态（无量纲，如单价为 $1$），$A$ 为离子相对原子质量（AMU），$V$ 为引出电压（$\text{kV}$），$d$ 为引出极间隙距离（$\text{cm}$）。为在 0.2–3 keV 超浅结维持量产束流，HC 机台必须采用**加速-减速模式（Accel-Decel，如 30 keV 引出传输、靶前减速至 1–3 keV 并借 EPM 偏转滤除高能中性原子）**，或注入重分子量团簇（如 $\text{B}_{18}\text{H}_{22}^+$，使单颗分子携带 18 倍硼原子且单核等效能量降为 $1/18$）。
 
-2. **高能端绝缘与价态墙（>200 keV）**：超过 200 keV 后，常规空气介质已难以在洁净室合理尺寸内隔离单价高压。中束流机台依赖**多电荷态（Multi-Charge State）**（如 $\text{P}^{++}$、$\text{P}^{+++}$、$\text{Al}^{++}$）倍增能量，但高价态产额骤降（文献报告铝离子束中 $\text{Al}^+$ 最大可达 1 mA，$\text{Al}^{2+}$ 骤降至 400 eµA，更高电荷态更跌至 10 eµA 量级）；超过 1 MeV 的深层注入则必须转向**射频直线加速器（RF LINAC）**或 $\text{SF}_6$ 气体绝缘架构。
+2. **高能端绝缘与多电荷态产额墙（>200 keV）** <span class="ev ev--a">A 文献/SEMI</span>：>200 keV 后常压空气间隙已难以紧凑绝缘单价直流高压。MC 机台借**多电荷态**（$\text{P}^{++}/\text{P}^{+++}$）倍增动能，但电离室高价态产额呈断崖衰减（如铝束流实测 $\text{Al}^+ \sim 1\text{ mA}$ → $\text{Al}^{2+} \sim 400\text{ e}\mu\text{A}$ → $\ge 3+$ 跌至 $10\text{ e}\mu\text{A}$ 量级）；>1 MeV 深层注入必须依赖**射频直线加速器（RF LINAC）**或 $\text{SF}_6$ 高压绝缘仓。
 
-### 3.2 300 mm 单片机台第一性 WPH 方程
+### 3.2 300 mm 单片机台第一性 WPH 方程与周期拆解
 
-对于现代 300 mm 单片式离子注入机（晶圆面积 $706.86\text{ cm}^2$，计入边缘及法拉第杯典型 $1.65\times$ 过扫描，有效扫描面积 $A_{\text{scan}} \approx 1,166.32\text{ cm}^2$），单片纯束流时间 $t_{\text{beam}}$、单片总周期 $t_{\text{total}}$ 与小时产能 $\text{WPH}$ 遵循：
+对 300 mm 晶圆（几何面积 $706.86\text{ cm}^2$，计入法拉第杯与边缘均匀性典型 $1.65\times$ 过扫描后有效扫描面积 $A_{\text{scan}} \approx 1,166.32\text{ cm}^2$），单片纯束流耗时 $t_{\text{beam}}$（s）、单片总周期 $t_{\text{total}}$（s）与产能 $\text{WPH}$ 满足：
 
-$$t_{\text{beam}} = \frac{D \cdot A_{\text{scan}} \cdot q \cdot e}{I_{\text{beam}}}$$
+$$t_{\text{beam}} = \frac{D \cdot A_{\text{scan}} \cdot q \cdot e}{I_{\text{beam}}}, \qquad t_{\text{total}} = t_{\text{mech}} + n_{\text{twist}} \cdot \max\!\left(\frac{t_{\text{beam}}}{n_{\text{twist}}},\; t_{\text{min\_pass}}\right) + (n_{\text{twist}} - 1) \cdot t_{\text{twist}}, \qquad \text{WPH} = \frac{3600}{t_{\text{total}}}$$
 
-$$t_{\text{total}} = t_{\text{mech}} + n_{\text{twist}} \cdot \max\!\left(\frac{t_{\text{beam}}}{n_{\text{twist}}},\; t_{\text{min\_pass}}\right) + (n_{\text{twist}} - 1) \cdot t_{\text{twist}}$$
-
-$$\text{WPH} = \frac{3600}{t_{\text{total}}}$$
-
-其中 $D$ 为剂量（$\text{ions/cm}^2$），$q$ 为电荷态，$e = 1.602 \times 10^{-19}\text{ C}$ 为元电荷，$I_{\text{beam}}$ 为电束流（A），$t_{\text{mech}}$ 为机械传片与对准基线（对应主流 500 WPH 机械上限约 7.2 s），$n_{\text{twist}}$ 为扭角分步数，$t_{\text{twist}}$ 为单次旋转索引时间，$t_{\text{min\_pass}}$ 为保证面内剂量均匀性的单步最小扫描时间。
-
-### 3.3 Mechanical-Limited vs. Dose-Limited 量化分解
+其中 $e = 1.602 \times 10^{-19}\text{ C}$，$I_{\text{beam}}$ 为电束流（$\text{A}$），$t_{\text{mech}} \approx 7.2\text{ s}$（对应 500 WPH 机械极限 <span class="ev ev--b">B 原厂规格</span>），$t_{\text{min\_pass}}$ 为单步均匀性最小往复扫描下限。
 
 <figure class="atlas-figure">
 <svg viewBox="0 0 760 285" role="img" aria-label="300mm 单片离子注入机机械受限与束流受限区间单批耗时分解图">
@@ -132,7 +132,7 @@ $$\text{WPH} = \frac{3600}{t_{\text{total}}}$$
     </style>
   </defs>
   <text x="16" y="22" class="f-title">300 mm 单片注入机（25 片/批）周期拆解：机械受限 vs. 束流受限 vs. 跨物种换型基准</text>
-  <text x="16" y="39" class="f-sub">按 500 WPH 机械基线与第一性方程核算示例（上线需以本厂 Recipe 实测标定）</text>
+  <text x="16" y="39" class="f-sub">按 500 WPH 机械基线与第一性方程核算（上线须按本厂 EAP Recipe 实测分位数标定）</text>
   <rect x="460" y="13" width="11" height="11" rx="2" fill="var(--primary)" />
   <text x="476" y="22" class="f-sub">纯束流注入耗时</text>
   <rect x="568" y="13" width="11" height="11" rx="2" fill="var(--accent)" />
@@ -146,7 +146,7 @@ $$\text{WPH} = \frac{3600}{t_{\text{total}}}$$
   </g>
   <line x1="531" y1="52" x2="531" y2="256" stroke="var(--danger)" stroke-width="1.6" stroke-dasharray="5,3" />
   <rect x="458" y="46" width="146" height="17" rx="4" fill="var(--bg-elevated)" stroke="var(--danger)" stroke-width="1" />
-  <text x="531" y="58" text-anchor="middle" class="f-badge" fill="var(--danger)">跨物种换型基准 ~30 min</text>
+  <text x="531" y="58" text-anchor="middle" class="f-badge" fill="var(--danger)">气态跨物种换型 ~30 min</text>
   <text x="185" y="84" text-anchor="end" class="f-lbl">Vt Adjust (MC 单步)</text>
   <rect x="195" y="70" width="9" height="20" rx="2" fill="var(--primary)" />
   <rect x="204" y="70" width="31" height="20" rx="2" fill="var(--accent)" />
@@ -182,28 +182,20 @@ $$\text{WPH} = \frac{3600}{t_{\text{total}}}$$
   <text x="531" y="272" text-anchor="middle" class="f-axis">30 min</text>
   <text x="643" y="272" text-anchor="middle" class="f-axis">40 min</text>
 </svg>
-<figcaption>图 1 · 300 mm 单片式注入机典型配方周期分解：中束流（MC）存在极强“换型放大器”效应，而超低能与厚胶放气降流则引发剧烈的束流受限与动态周期漂移。</figcaption>
+<figcaption>图 1 · 300 mm 单片式注入机典型配方周期分解：中束流（MC）存在极强“换型放大器”效应（若遇 60–180 min 卡盘变温或固态蒸发炉切换更等价损失 15–30 批产出），而超低能与厚胶放气降流则引发剧烈周期膨胀。</figcaption>
 </figure>
-
-这一分解直接揭示了三条关键工程规律：
-1. **中束流（MC）存在极强的“换型放大器”效应**：在 Vt Adjust（3.6 min/批）或 Well（5.3 min/批）等机械受限配方下，一次 30 min 跨物种换气等价于白白损失 **5–8 批**晶圆的产出；
-2. **多步扭角隐性吞噬机械产能**：Quad $\text{BF}_2^+$ Halo 纯束流时间（4.67 s/片）虽短于单步 Well（5.61 s/片），但 4 次旋转索引与最小扫描步数把非束流开销翻倍至 14.53 s/片，产能直接削减约三分之一；
-3. **超低能与放气降流导致剧烈周期膨胀**：1 keV $\text{B}^+$ 核算产能跌至 43.9 WPH（对照 Nissin CLARIS 团簇注入在等效 2 keV / $5\times 10^{15}\text{ B/cm}^2$ 实测约 30 WPH）；大剂量 $\text{As}^+$ 遇厚胶放气从 25 mA 降流至 10 mA 时，单批耗时从 18.6 min 飙升至 41.9 min。
 
 ---
 
-## 4 主流设备分类与机台谱系
-
-由于能量与剂量横跨五至六个数量级，没有任何单一加速器设计能在全区间兼顾高束流、高压绝缘、能量纯度与经济性。现代晶圆厂因此将 IMP 划分为**大束流（HC）**、**中束流（MC）**与**高能（HE）**三大硬件异构机群：
+## 4 主流设备谱系（HC / MC / HE）与温控特化子群 {#equipment}
 
 | 对比维度 | 大束流（High Current, HC） | 中束流（Medium Current, MC） | 高能（High Energy, HE） |
 | :--- | :--- | :--- | :--- |
-| **典型能量范围** | 超低能（~100 eV–1 keV 减速模式）至 60–80 keV；中能扩展型（如 Purion H200）覆盖 10–230 keV | ~2 keV 至 300 keV（单价 `+`）/ 600 keV（二价 `++`），多电荷态最高可达 1 MeV | >200 keV 至 >1 MeV；Axcelis RF LINAC 覆盖 40 keV–4.5/5.25/8 MeV，双 LINAC 达 15 MeV |
-| **典型剂量范围** | $10^{13}\text{–}10^{16}\text{ ions/cm}^2$（高剂量主战场） | $10^{11}\text{–}10^{14}\text{ ions/cm}^2$（精密中低剂量） | $10^{10}\text{–}10^{13}\text{ ions/cm}^2$（深层低中剂量） |
-| **典型束流特征** | 常规可达 ~30 mA，先进机型与高效源可超 40 mA | 10 µA 至 ~2 mA（数 mA 量级） | 视电荷态与机型而定，兆伏级束流偏低（µA 至亚 mA 级）；RF LINAC 提升高能传输效率 |
-| **核心工艺应用** | Source/Drain（S/D）、LDD/Extension、Poly Gate 掺杂、PAI 非晶化及材料改性 | Well（阱区）、Vt Adjust、Halo/Pocket 大倾角注入、SiC 高温注入（高达 650 °C） | 逆向深阱（Deep Well）、CIS 深光电二极管、3D NAND 及功率器件 |
-| **代表厂商与机型** | **AMAT**：VIISta Trident / XP、VIISta HCP<br>**Axcelis**：Purion H / H 80 / Dragon / H200<br>**Nissin**：CLARIS（团簇离子 USJ 专机） | **AMAT**：VIISta 900XP、VIISta 900 3D<br>**Axcelis**：Purion M（含 SiC 热注入版）<br>**Nissin**：EXCEED 系列（EXCEED3000AH / 9600A） | **Axcelis**：Purion XE / EXE / VXE / XEmax<br>**AMAT**：VIISta 3000XP（可兼作 MC 备份）、VIISta HEXP<br>**SEN**：S-UHE（超高压单片 CIS 专机） |
-| **产能与物理瓶颈** | 原厂机械上限 500 WPH，量产多为 **Dose-Limited**；瓶颈在于低能束流塌缩、放气降流与大电流源损耗 | 原厂机械上限 450–500 WPH，绝大多数为 **Mechanical-Limited**；**物种与配方换型**是最大 OEE 黑洞 | 原厂靶室极限可达 500 WPH；多级加速调束复杂、厚胶放气风险高，且设备昂贵台数少 |
+| **典型能量范围** | ~100 eV–80 keV；扩展型（如 Purion H200）达 230 keV <span class="ev ev--b">B 原厂规格</span> | ~2 keV–300 keV（`+`）/ 600 keV（`++`），三价最高 ~900 keV–1 MeV | >200 keV 至 8–15 MeV（RF LINAC 多腔串联谐振加速） |
+| **典型剂量与束流** | $10^{13}\text{–}10^{16}\text{ cm}^{-2}$；常规 ~30 mA，高效源 >40 mA | $10^{11}\text{–}10^{14}\text{ cm}^{-2}$；10 µA–2 mA | $10^{10}\text{–}10^{13}\text{ cm}^{-2}$；µA 至亚 mA 级 |
+| **温控与特化变体** | 广泛选配 **Cryo ESC（-60 至 -100 °C）** 与 **Hot ESC（150–500 °C）** 服务 FinFET/GAA S/D 及 PAI | 高精度多角度（±0.1°）+ 固态蒸发炉（In/Sb）；**SiC 版支持 500–650 °C 高温卡盘** | 强低温泵抗厚胶高能放气；CIS 深光电二极管超低金属污染专机 |
+| **代表厂商与机型** | **AMAT**：VIISta Trident / HCP<br>**Axcelis**：Purion H / Dragon / H200<br>**Nissin**：CLARIS（团簇 USJ） <span class="ev ev--b">B 原厂规格</span> | **AMAT**：VIISta 900XP / 900 3D<br>**Axcelis**：Purion M（含 SiC 版）<br>**Nissin**：EXCEED3000AH / 9600A | **Axcelis**：Purion XE / EXE / VXE / XEmax<br>**AMAT**：VIISta 3000XP / HEXP<br>**SEN**：S-UHE |
+| **调度核心矛盾** | **Dose-Limited** 为主；离子源高功率腐蚀快、Cryo/Hot 卡盘跨温热整定耗时极长（1–3 h） | **Mechanical-Limited**（450–500 WPH 上限）；气源/蒸发炉切换是头号 OEE 黑洞 | 全厂台数极少的高资本稀缺资源，须严防被普通低能配方降级占满 |
 
 <figure class="atlas-figure">
 <svg viewBox="0 0 760 320" role="img" aria-label="对数坐标能量与剂量下的 HC、MC、HE 三大离子注入机台工作窗口图">
@@ -236,16 +228,16 @@ $$\text{WPH} = \frac{3600}{t_{\text{total}}}$$
   <line x1="487" y1="58" x2="487" y2="268" stroke="var(--danger)" stroke-width="1.2" stroke-dasharray="4,3" />
   <text x="491" y="72" class="w-sub" fill="var(--danger)">200 keV 空气绝缘边界</text>
   <rect x="96" y="64" width="344" height="99" rx="6" fill="var(--primary)" fill-opacity="0.16" stroke="var(--primary)" stroke-width="1.8" />
-  <text x="110" y="88" class="w-zone" fill="var(--primary)">HC · 大束流（High Current）</text>
+  <text x="110" y="88" class="w-zone" fill="var(--primary)">HC · 大束流（含 Cryo / Hot 卡盘）</text>
   <text x="110" y="106" class="w-note">S/D、LDD、Poly Gate、USJ、PAI 改性</text>
   <text x="110" y="123" class="w-sub">Accel-Decel + EPM / 团簇离子 · 常规 ~30–40+ mA</text>
   <rect x="245" y="128" width="300" height="105" rx="6" fill="var(--accent)" fill-opacity="0.16" stroke="var(--accent)" stroke-width="1.8" />
-  <text x="259" y="152" class="w-zone" fill="var(--accent)">MC · 中束流（Medium Current）</text>
-  <text x="259" y="170" class="w-note">Well、Vt Adjust、Quad/Octa Halo、SiC 热注入</text>
+  <text x="259" y="152" class="w-zone" fill="var(--accent)">MC · 中束流（含 Vaporizer / SiC 热版）</text>
+  <text x="259" y="170" class="w-note">Well、Vt Adjust、Quad/Octa Halo、Chain 多步</text>
   <text x="259" y="187" class="w-sub">多电荷态（+/++/+++） · 10 µA–2 mA · 换型最敏感</text>
   <rect x="487" y="163" width="225" height="100" rx="6" fill="var(--ok)" fill-opacity="0.16" stroke="var(--ok)" stroke-width="1.8" />
   <text x="500" y="187" class="w-zone" fill="var(--ok)">HE · 高能（High Energy）</text>
-  <text x="500" y="205" class="w-note">深阱、CIS 光电二极管、3D NAND</text>
+  <text x="500" y="205" class="w-note">逆向深阱、CIS 光电二极管、3D NAND</text>
   <text x="500" y="222" class="w-sub">RF LINAC / SF₆ 绝缘 · 稀缺高价机群</text>
   <text x="342" y="143" text-anchor="middle" class="w-sub" fill="var(--fg)">HC/MC 局部重叠</text>
   <text x="516" y="248" text-anchor="middle" class="w-sub" fill="var(--fg)">MC/HE 备份区</text>
@@ -264,22 +256,12 @@ $$\text{WPH} = \frac{3600}{t_{\text{total}}}$$
   <text x="693" y="286" text-anchor="middle" class="w-axis">10 MeV</text>
   <text x="403" y="306" text-anchor="middle" class="w-sub">注入能量 Energy（eV / keV / MeV，对数坐标）</text>
 </svg>
-<figcaption>图 2 · HC / MC / HE 三大机台群的物理领地：虽然存在局部跨界备份重叠区（如 AMAT 3000XP/900XP、Axcelis Purion H/M），但在量产厂仍受角度精度、滤波结构与认证成本约束，不可随意互替。</figcaption>
+<figcaption>图 2 · HC / MC / HE 三大机群物理领地：现代 300 mm 全面采用单片静电卡盘级联（Single-Wafer Cascading）取代存在锥角效应（Cone-Angle）且需补挡片配重的 200 mm 圆盘批处理机（Batch Wheel）。</figcaption>
 </figure>
-
-### 靶室代际演进：从 Batch 圆盘式到 Single-Wafer 单片级联
-
-| 对比维度 | 早期批处理圆盘式（Batch Wheel，如旧款 Paradigm XE / PI9500xR） | 现代 300 mm 单片式（Single-Wafer / Serial） |
-| :--- | :--- | :--- |
-| **物理扫描架构** | 旋转冷却转盘同时装载多片晶圆；单点瞬时束流占空比极低（如 Paradigm XE 中心约 7.3%，利于散热减伤） | ~1 kHz 静电/电磁扫描点束（或带状束）+ 准直磁铁 + 静电卡盘（ESC）机械扫描 |
-| **核心工艺差异** | 旋转产生**锥角效应（Cone-Angle Effect）**破坏入射角一致性；小批量工程片或急单需填装大量**挡片（Dummy）**维持动平衡 | 支持高精度闭环多角度（$0.1^\circ\text{–}1^\circ$）与真 $0^\circ$ 注入；无需为小批填满挡片 |
-| **级联能力** | 无单片级联，按整盘进出（类似 p-batch） | **支持级联处理（Cascading）**：双传片通道 + 多 Load Port 让同配方前后批并行装卸，传片耗时藏于连续流水中 |
 
 ---
 
-## 5 关键硬件子系统与物理劣化机理
-
-解剖离子注入机内部的四大核心子系统，就能看清几乎每一条现场红线、PM 周期与交叉污染禁令的物理源头：
+## 5 关键硬件子系统与物理劣化机理 {#5-关键硬件子系统与物理劣化机理}
 
 <figure class="atlas-figure">
 <svg viewBox="0 0 760 225" role="img" aria-label="离子注入机四大核心硬件子系统及其向 RTD 调度约束的物理映射架构图">
@@ -295,26 +277,26 @@ $$\text{WPH} = \frac{3600}{t_{\text{total}}}$$
   <text x="16" y="22" class="s-title">离子注入机四大硬件子系统 → 物理劣化机理 → RTD 调度约束映射</text>
   <g>
     <rect x="16" y="38" width="166" height="72" rx="7" fill="var(--bg-subtle)" stroke="var(--primary)" stroke-width="1.5" />
-    <text x="26" y="57" class="s-box-t">1. 离子源（IHC）</text>
-    <text x="26" y="74" class="s-box-d">特气柜端口有限；含氟气体</text>
-    <text x="26" y="90" class="s-box-d">引发钨-卤素循环腐蚀阴极</text>
+    <text x="26" y="57" class="s-box-t">1. 离子源与蒸发炉</text>
+    <text x="26" y="74" class="s-box-d">含氟气体钨-卤素腐蚀阴极</text>
+    <text x="26" y="90" class="s-box-d">In/Sb 固态炉 1–2h 升降温</text>
     <path d="M182 74 L198 74" stroke="var(--fg-muted)" stroke-width="1.5" />
     <polygon points="198,70 205,74 198,78" fill="var(--fg-muted)" />
     <rect x="206" y="38" width="166" height="72" rx="7" fill="var(--bg-subtle)" stroke="var(--danger)" stroke-width="1.5" />
     <text x="216" y="57" class="s-box-t">2. 质量分析磁铁</text>
     <text x="216" y="74" class="s-box-d">按 M/q 选束；BF₂⁺/Mo⁺⁺</text>
-    <text x="216" y="90" class="s-box-d">质量重叠与腔壁记忆剥落</text>
+    <text x="216" y="90" class="s-box-d">质量重叠与腔壁应力膜剥落</text>
     <path d="M372 74 L388 74" stroke="var(--fg-muted)" stroke-width="1.5" />
     <polygon points="388,70 395,74 388,78" fill="var(--fg-muted)" />
     <rect x="396" y="38" width="166" height="72" rx="7" fill="var(--bg-subtle)" stroke="var(--accent)" stroke-width="1.5" />
-    <text x="406" y="57" class="s-box-t">3. 加速/减速与滤波</text>
-    <text x="406" y="74" class="s-box-d">EPM 滤中性粒子 / 多价态</text>
-    <text x="406" y="90" class="s-box-d">RF LINAC 与 Auto-Tune 调束</text>
+    <text x="406" y="57" class="s-box-t">3. 加减速与 EPM 滤波</text>
+    <text x="406" y="74" class="s-box-d">滤高能中性粒子 / 多价态</text>
+    <text x="406" y="90" class="s-box-d">RF LINAC 与 Auto-Tune</text>
     <path d="M562 74 L578 74" stroke="var(--fg-muted)" stroke-width="1.5" />
     <polygon points="578,70 585,74 578,78" fill="var(--fg-muted)" />
     <rect x="586" y="38" width="158" height="72" rx="7" fill="var(--bg-subtle)" stroke="var(--ok)" stroke-width="1.5" />
-    <text x="596" y="57" class="s-box-t">4. 单片级联靶室</text>
-    <text x="596" y="74" class="s-box-d">ESC 扫描 + 法拉第杯剂量</text>
+    <text x="596" y="57" class="s-box-t">4. 温控级联靶室</text>
+    <text x="596" y="74" class="s-box-d">Cryo(-100°C)/Hot(650°C)</text>
     <text x="596" y="90" class="s-box-d">厚胶放气至 10⁻⁴ Torr 降流</text>
   </g>
   <g stroke="var(--border-strong)" stroke-width="1.3" stroke-dasharray="3,2">
@@ -325,7 +307,7 @@ $$\text{WPH} = \frac{3600}{t_{\text{total}}}$$
   </g>
   <g>
     <rect x="16" y="138" width="166" height="72" rx="7" fill="var(--primary-soft)" stroke="var(--primary-border)" stroke-width="1" />
-    <text x="26" y="157" class="s-rtd-t">物种准入 + 源寿命软锁</text>
+    <text x="26" y="157" class="s-rtd-t">源寿命软锁 &amp; 固态成簇</text>
     <text x="26" y="174" class="s-rtd-d">Max Species Runtime</text>
     <text x="26" y="191" class="s-rtd-d">末期禁长批 / JAMP-wS</text>
     <rect x="206" y="138" width="166" height="72" rx="7" fill="var(--primary-soft)" stroke="var(--primary-border)" stroke-width="1" />
@@ -334,49 +316,35 @@ $$\text{WPH} = \frac{3600}{t_{\text{total}}}$$
     <text x="216" y="191" class="s-rtd-d">强制 Ar 清腔 + 润腔片</text>
     <rect x="396" y="138" width="166" height="72" rx="7" fill="var(--primary-soft)" stroke="var(--primary-border)" stroke-width="1" />
     <text x="406" y="157" class="s-rtd-t">非对称换型 &amp; 稀缺保护</text>
-    <text x="406" y="174" class="s-rtd-d">Minor(&lt;3m) vs Major(30m)</text>
-    <text x="406" y="191" class="s-rtd-d">HC/MC/HE 稀疏准入</text>
+    <text x="406" y="174" class="s-rtd-d">Minor(&lt;3m) vs Major(30m+)</text>
+    <text x="406" y="191" class="s-rtd-d">Chain 多步不断链保护</text>
     <rect x="586" y="138" width="158" height="72" rx="7" fill="var(--primary-soft)" stroke="var(--primary-border)" stroke-width="1" />
-    <text x="596" y="157" class="s-rtd-t">级联保护 + 动态 WPH</text>
-    <text x="596" y="174" class="s-rtd-d">打断级联排空计价</text>
+    <text x="596" y="157" class="s-rtd-t">温区 Campaign + 动态WPH</text>
+    <text x="596" y="174" class="s-rtd-d">Cryo/Hot 1–3h 热整定</text>
     <text x="596" y="191" class="s-rtd-d">厚胶降流实时完工修正</text>
   </g>
 </svg>
-<figcaption>图 3 · 注入机四大硬件子系统与 RTD 核心约束的一一对应关系：脱离硬件物理谈排程，必然产生不可执行或伤良率的派工决策。</figcaption>
+<figcaption>图 3 · 注入机四大硬件子系统与 RTD 核心约束的一一对应关系。</figcaption>
 </figure>
 
-### 5.1 离子源寿命与钨-卤素循环
-工业离子源经历了 `Freeman → Bernas → 间接加热阴极（IHC）` 的演进。据 Applied Materials 2025 年 ICIS 报告，现代 IHC 架构可将离子源寿命推升至 **>300 小时**，单机可用率设计目标达 **>95%**。然而通入含氟气源（$\text{BF}_3$、$\text{GeF}_4$、$\text{SiF}_4$）时，游离氟会刻蚀高温钨（W）电弧室壁并在更热表面重新沉积，引发**钨-卤素循环（Tungsten-Halogen Cycle）**，造成阴极击穿（Cathode Punch-through）、反射极生长及引出狭缝堵塞。即便混入 $\text{H}_2$ 辅助气缓解腐蚀，高束流与含氟配方仍会显著加快源劣化；中途击穿不仅造成 6–8 小时级 UDT，更会产生高价值的**半片剂量异常晶圆**。
-
-### 5.2 交叉污染的两类物理机制
-1. **直接质量重叠（Direct Mass Coincidence）**：典型如 $\text{BF}_2^+$（AMU = 48, 49）与二价钼 $\text{Mo}^{++}$（$M/q = 47.5, 48, 48.5, 49, 50$）直接重合，要求质量分辨率达 $M/\Delta M = 70$，且运行 $\text{BF}_2^+$ 时离子源必须避用钼部件；
-2. **腔壁记忆效应与沉积膜剥落**：前序残留元素被重新电离进入束流，或拉/压内应力迥异的沉积膜交替剥落致颗粒超标（例如 3 keV 磷注入形成强拉应力膜易剥落，而硼注入膜呈压应力），进而击穿金属污染 **`< 10⁹–10¹⁰ atoms/cm²`** 红线（TXRF/ICP-MS 检出限约 $10^8\text{ atoms/cm}^2$）。
-
-### 5.3 光刻胶放气与电荷交换中性化
-当高能（MeV）或大束流（数十 mA）轰击厚光刻胶时，胶层分解剧烈释放 $\text{H}_2$ 与碳氢挥发物，将靶室气压推高至 **$10^{-4}\text{ Torr}$ 量级**。高速带电离子与残余气体碰撞发生**电荷交换中性化（Charge Exchange & Beam Neutralization）**，变成中性原子继续植入晶圆，却无法被法拉第杯感应，导致系统误判剂量不足而过量注入（Dose Shift）。Lee, Tokoro & Cho（1996 IIT）经典实验证实：**只有将靶室气压压制在 $3.0\times 10^{-5}\text{ Torr}$ 以下，才不会检测到明显剂量漂移**。现代机台依赖强抽速低温泵与**压力补偿系统（Pcomp）**对抗放气，逼近互锁红线时则自动降流（Beam Current Derating）或引发束流闪断（Beam Glitch）。
-
-### 5.4 非生产晶圆（NPW）与品质验收
-- **控片（Monitor / Test Wafers）**：用于 PM 复机、重大物种切换与定期抽检，覆盖方块电阻（Rs）、免退火 ThermaWave 损伤重复性、19 nm 颗粒基线及金属污染监控（如 As 40 keV / $10^{16}/\text{cm}^2$ 标准监控配方）；
-- **暖机片 / 润腔片（Seasoning Wafers）**：消除 PM 或换源后的腔壁表面**润腔效应（Seasoning Effect）**，待束流与腔体沉积进入稳态后再切入正式产品；
-- **挡片（Dummy Wafers）**：主要用于存量批处理圆盘机填补空位维持动平衡。
+1. **IHC 离子源钨-卤素循环与固态蒸发炉热惯性**：现代间接加热阴极（IHC）离子源寿命虽推升至 **>300 小时**（单机目标可用率 **>95%** <span class="ev ev--b">B 原厂规格</span>，但全厂综合可用率受换源与故障制约在 SMT2020 基准中约为 **~80%** <span class="ev ev--a">A 文献/SEMI</span>）。通入含氟特气（$\text{BF}_3/\text{GeF}_4/\text{SiF}_4$）会引发**钨-卤素循环（Tungsten-Halogen Cycle）**刻蚀沉积电弧室，导致阴极击穿（6–8 h UDT + 半片剂量报废）；而 $\text{In}/\text{Sb}/\text{Al}$ 等固态源需坩埚加热升华，升降温与蒸汽压稳定耗时 **1–2 小时**。
+2. **两类交叉污染物理根源**：① **直接荷质比重合**——如 $\text{BF}_2^+$（AMU = 48, 49）与电弧室钼件二价离子 $\text{Mo}^{++}$（$M/q = 47.5\text{–}50$）直接重叠 <span class="ev ev--b">B 原厂规格</span>；② **腔壁记忆与异号应力膜剥落**——如低能磷沉积强拉应力膜与硼压应力膜交替时龟裂脱落，击穿前道金属污染 **`< 10⁹–10¹⁰ atoms/cm²`** 红线。
+3. **厚胶放气与电荷交换中性化**：高能/大束流轰击 0.5–2 µm 光刻胶释放大量 $\text{H}_2/\text{CH}_x$，若靶室气压突破 **$3.0\times 10^{-5}\text{ Torr}$** 无漂移上限（Lee et al., 1996 *IIT* <span class="ev ev--a">A 文献/SEMI</span>）升至 $10^{-4}\text{ Torr}$，高速离子将与残气发生电荷交换变成法拉第杯无法计量的中性原子导致过量注入；机台 Pcomp 逼近互锁极限时自动**降流（Beam Derating）**，使单批耗时翻倍。
+4. **Cryo / Hot 静电卡盘热整定与冷阱再生**：Cryo ESC（-100 °C）切回室温或高温前必须升温烘烤除水防凝露，运行一定时长还须执行冷阱除霜再生（Cryo Regeneration）；Hot ESC（300–650 °C）切回室温或低温则受高真空辐射散热极慢制约，单次跨温区切换耗时 **1–3 小时** <span class="ev ev--b">B 原厂规格</span>。
 
 ---
 
-## 6 工艺特征 → RTD 调度约束总映射
+## 6 工艺特征 → RTD 调度约束总映射（对齐 P0–P4 仲裁序列）
 
-下表将本页所有物理与设备特征精准翻译为 CIM/RTD 调度约束，可直接跳转对应派工分幅深入学习建模与算法：
-
-| 工艺 / 物理特征 | 转化出的 RTD 调度约束 | 约束性质 | 对应派工分幅 |
+| 工艺 / 物理特征 | 转化出的 RTD 调度约束 | P0–P4 仲裁层级 | 对应派工分幅 |
 | :--- | :--- | :--- | :--- |
-| 60 次重入 + MC 机械受限（3.6–8 min/批）vs 跨物种换气（20–30+ min） | 非对称序列相关换型矩阵 + s-batch 最小连跑批数 $l_f$ + 级联排空计价 | 策略优化 / 软约束 | [换型优化与派工算法](../implant/02-换型优化与派工算法.md) |
-| HC / MC / HE 硬件边界、气柜端口与角度/滤波差异 | 稀疏机台准入矩阵（非等同并行机）+ 稀缺高能力机保护（Least-Flexible First） | P0 硬过滤 + 保护策略 | [异构机群与污染隔离](../implant/03-异构机群与污染隔离.md) |
-| $\text{BF}_2^+/\text{Mo}^{++}$ 重叠、腔壁记忆与膜应力剥落 | 硬禁切（`Not Allowed`）、软规避（`Not Desired`）、强制 Ar 清腔时长 | P0 硬过滤 / 硬约束 | [约束体系与数据模型](../implant/01-约束体系与数据模型.md) · [异构机群与污染隔离](../implant/03-异构机群与污染隔离.md) |
-| IHC 钨-卤素循环腐蚀与末期半片报废风险 | `Max Species Runtime`（Train Limit）、源残余寿命软锁、JAMP-wS 合并 PM | 硬上限 + 状态联动 | [异常工况与耗材闭环](../implant/04-异常工况与耗材闭环.md) |
-| 厚胶放气（$3.0\times 10^{-5}\text{ Torr}$ 红线）与自动降流 | 认证限定强抽速/Pcomp 机台、厚胶降流实际 WPH 建模、EAP 实时束流修正完工预测 | 准入 + 动态产能 | [异常工况与耗材闭环](../implant/04-异常工况与耗材闭环.md) |
-| 单片级联流水线（Cascading） | 零换型优先续跑；打断级联时将剩余排空时间叠加进切换成本 | 策略计价 | [换型优化与派工算法](../implant/02-换型优化与派工算法.md) |
-| 超薄栅氧前窗（<10 min）与去胶/RTA 激活后窗 | 前后 Q-time 走廊入口限流、同物种就绪机预锁与下游产能预约 | 硬时间窗 / 跨站协同 | [前后窗口、指标与落地路线](../implant/05-前后窗口与落地路线.md) |
-| 控片软到期（超期 MES 锁配方）与润腔片工时 | 控片到期缓冲窗自然空隙穿插、NPW 工时回灌 APS 有效产能 | 辅助资源联动 | [异常工况与耗材闭环](../implant/04-异常工况与耗材闭环.md) |
+| HC/MC/HE 物理边界、气柜/蒸发炉挂载、Cryo/Hot 卡盘配置与 Pcomp 认证 | 稀疏机台准入矩阵（非等同并行机）硬校验 | **P0 硬约束过滤** | [01 · 约束体系与数据模型](../implant/01-约束体系与数据模型.md) · [03 · 异构机群与污染隔离](../implant/03-异构机群与污染隔离.md) |
+| $\text{BF}_2^+/\text{Mo}^{++}$ 重叠、腔壁记忆剥落与同物种最长连跑劣化 | `Not Allowed` 硬禁切、卸载后强制 Ar 清腔时长、`Max Species Runtime` 硬顶 | **P0 硬约束过滤** | [01 · 约束体系与数据模型](../implant/01-约束体系与数据模型.md) · [03 · 异构机群与污染隔离](../implant/03-异构机群与污染隔离.md) |
+| IHC 源末期击穿半片报废、前后道 Q-time（显影后胶窗/去胶退火窗）与 Chain 串联窗 | 源残余寿命末期禁长批软/硬锁；走廊入口限流与濒危 CQT 红区救窗、Chain 不断链预约 | **P0/P1 风险护栏** | [04 · 异常工况与耗材闭环](../implant/04-异常工况与耗材闭环.md) · [05 · 前后窗口与落地路线](../implant/05-前后窗口与落地路线.md) |
+| Super Hot / Hot Lot 打断 Campaign 引发双向换源 + 确认片巨额恢复代价 | 2%–3% 配额严控、优先匹配已加载同物种同温区机台、最小双向扰动选机 | **P2 受控战略急单** | [02 · 换型优化与派工算法](../implant/02-换型优化与派工算法.md) |
+| MC 单批 3.6–8m vs 换气 20–30m / 蒸发炉 1–2h / Cryo↔Hot 卡盘变温 1–3h | 多维非对称 Setup 矩阵 + 温区/物种两级 Campaign $(l_f, u_f)$ + 级联排空计价 + 稀缺机保护 + ATCSR / CP 滚动排程 | **P3 区域效率优化** | [02 · 换型优化与派工算法](../implant/02-换型优化与派工算法.md) · [03 · 异构机群与污染隔离](../implant/03-异构机群与污染隔离.md) |
+| 厚胶放气降流（耗时翻倍）、控片软到期锁配方与 FDC 电弧/闪断预警 | EAP 实时束流动态修正 ETA、控片自然换型空隙穿插、JAMP-wS 换源合并与 CBM/VM 闭环 | **跨系统实时闭环** | [04 · 异常工况与耗材闭环](../implant/04-异常工况与耗材闭环.md) |
 
 ---
 
-相关：[区域工艺基础总览](index.md) · [Implant 区派工档案](../implant/index.md) · [权威参考与文献索引](../implant/06-权威参考与文献索引.md)
+相关：[区域工艺基础总览](index.md) · [Implant 区派工档案](../implant/index.md) · [06 · Implant 权威参考与文献索引](../implant/06-权威参考与文献索引.md) · [约束模型](../method/constraints.md)

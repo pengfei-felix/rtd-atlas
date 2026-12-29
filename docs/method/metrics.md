@@ -29,10 +29,10 @@ RTD 指标治理必须建立在三条工厂物理学刚性定律之上，任何�
    片面为了拉高单站 Moves 而无节制释放投料，只会导致 WIP 堆积并等比例拉长 CT。
 2. **周期时间倍数（X-Factor）与单光罩层周期（DPML）**：
    $$X\text{-Factor} = \frac{CT}{RPT}, \qquad DPML = \frac{CT\text{（天）}}{N_{\text{mask}}}$$
-   先进逻辑制程晶圆厂的 X-Factor 通常位于 **3–4**（意味着晶圆在厂内 67%–75% 的时间纯消耗于队列等待）；行业 DPML 平均约 **1.0–1.5 天/层**，顶尖产线可压缩至 **0.8 天/层**（如 40–50 层光罩的 28nm 约 40 天，80–85 层的 7nm 约 80–85 天，无 EUV 的 100 层 5nm 约 100 天）。
+   先进逻辑制程晶圆厂的 X-Factor 通常位于 **3–4**（意味着晶圆在厂内 67%–75% 的时间纯消耗于队列等待） <span class="ev ev--a">A 文献/SEMI</span>；行业 DPML 平均约 **1.0–1.5 天/层**，顶尖产线可压缩至 **0.8 天/层** <span class="ev ev--c">C 案例/估算</span>（如 40–50 层光罩的 28nm 约 40 天，80–85 层的 7nm 约 80–85 天，无 EUV 的 100 层 5nm 约 100 天）。
 3. **金曼排队公式（Kingman's Formula）与运行曲线（Operating Curve）**：
    $$CT_q \approx \left(\frac{c_a^2 + c_e^2}{2}\right)\left(\frac{u}{1 - u}\right) t_e$$
-   其中 $u$ 为机台利用率，$t_e$ 为单批有效加工时间，$c_a, c_e$ 分别为到达间隔与加工时间的变异系数。由于 $\frac{u}{1-u}$ 项的非线性爆炸效应，当光刻等瓶颈利用率跨越 **85%–90%** 后，排队时间与 X-Factor 将急剧恶化。**评估 RTD 真正价值的黄金标准，是在同等负载下是否通过降低波动性 $(c_a, c_e)$ 将「利用率 vs. X-Factor 运行曲线」整体向左下方推移。**
+   其中 $u$ 为机台利用率，$t_e$ 为单批有效加工时间，$c_a, c_e$ 分别为到达间隔与加工时间的变异系数。由于 $\frac{u}{1-u}$ 项的非线性爆炸效应，当光刻等瓶颈利用率跨越 **85%–90%** 后 <span class="ev ev--a">A 文献/SEMI</span>（Hopp & Spearman, *Factory Physics*），排队时间与 X-Factor 将急剧恶化。**评估 RTD 真正价值的黄金标准，是在同等负载下是否通过降低波动性 $(c_a, c_e)$ 将「利用率 vs. X-Factor 运行曲线」整体向左下方推移。**
 
 ## 指标口径（可复算标准）
 
@@ -48,7 +48,7 @@ RTD 指标治理必须建立在三条工厂物理学刚性定律之上，任何�
 | **X-Factor** | $X\text{-Factor} = \frac{CT}{RPT}$（实际 CT ÷ 理论纯加工时间） | 适合跨产品归一化，衡量排队与等待倍率 |
 | **OTD（准时交付率）** | $\text{OTD} = \frac{N_{\text{on-time}}}{N_{\text{total}}}$（按时完工批数 ÷ 总完工批数） | 须同步观测拖期分布（如平均拖期、$L_{\max}$），防「放弃已拖期批保 OTD」 |
 | **WIP & WIP Balance** | 区域 / 工步 / 全厂在制数；线平衡偏差 $B_{\text{WIP}} = \frac{1}{K}\sum_{k=1}^{K}\frac{\lvert WIP_k - WIP_k^*\rvert}{WIP_k^*}$ | 粒度与统计时刻（如每小时快照）必须固定；配合 MIVP 监控饥饿/堆积极值 |
-| **Q-time Violation Rate** | $R_{\text{QT}} = \frac{N_{\text{violated}}}{N_{\text{entered}}}$（超窗批数或片数 ÷ 进入该窗口数） | 规定统计窗口、Lot/Wafer 口径及去重规则，按 Rework / Scrap 分级归因 |
+| **Q-time Violation Rate** | $R_{\text{QT}} = \frac{N_{\text{breached}}}{N_{\text{entered}}}$（`breached` 超窗批数或片数 ÷ 进入该窗口数） | 规定统计窗口、Lot/Wafer 口径及去重规则，按 Rework / Scrap 分级归因 |
 | **White Space** | $\frac{T_{\text{idle,available}}}{T_{\text{available}}}$（可生产但未生产时间 ÷ 设备可用时间） | 必须按根因拆：无料 / 无辅助资源 / 搬送延迟 / 等量测 / 无人 / 故意空等 |
 | **Setup Ratio / Loss** | $R_{\text{setup}} = \frac{T_{\text{setup}}}{T_{\text{available}}}$（总换线整定时间 ÷ 设备可用生产时间） | 区分计划内正常切换与异常打断切换 |
 | **Reservation Hit Rate** | $\frac{N_{\text{hit}}}{N_{\text{reserved}}}$（预约资源后按时成功上机的次数 ÷ 总预约次数） | 验证辅助资源与下游走廊前置预约有效性 |
@@ -70,13 +70,33 @@ CT = Processing（纯加工）
 
 | 指标 | 定义 | 用途 |
 |---|---|---|
-| **Plan Adherence / Operator Compliance** | 在容差窗内按 RTS/RTD 建议执行的决策占比（非 100% 无人化产线实证常在 45%–85%） | 衡量计划落地度，需避免追求 100% 僵化 |
+| **Plan Adherence / Operator Compliance** | 在容差窗内按 RTS/RTD 建议执行的决策占比（非 100% 无人化产线实证常在 45%–85% <span class="ev ev--c">C 案例/估算</span>） | 衡量计划落地度，需避免追求 100% 僵化 |
 | **Override Rate（人工干预率）** | 人工改派/插单/删单次数 ÷ 总派工决策次数 | 核心健康指标，长期偏高说明规则脱离现场 |
 | **Data Freshness（数据新鲜度）** | 事件发生（EAP/MES/AMHS）到 RTD 状态更新的延迟分布（P50/P99） | 状态过期会直接制造假性可执行解 |
 | **Decision Latency（决策延迟）** | 派工触发到输出结果的耗时（P95/P99） | 需在高峰产能下压测，确保亚秒级响应 |
 | **Fallback Rate（回退率）** | 求解器超时或无解回退至兜底规则的占比 | 衡量局部优化模块稳定性 |
 
 没有分母、没有窗口、没有取数源的指标，不进入验收。
+
+## 五条经典传导冲突链与归因树（合并原 `metric-conflict`）
+
+在进入量化矩阵前，先记住五条最常见的指标传导链：
+1. **吞吐 ↑ → WIP ↑ → CT ↑**：投料加密推高在制品，瓶颈能力未同步提升时 CT 被等比例拉长；
+2. **CT ↓ → Setup ↑**：小批量快跑压低单批等待，但打碎 campaign 推高换线损耗；
+3. **利用率 ↑ → 灵活性 ↓**：机台塞满后，异常和 Hot Lot 没有插入空间，抗扰动能力暴跌；
+4. **Hot Lot ↑ → 普通批风险 ↑**：加急批提速并非凭空产生，来自普通批等待时间转移；
+5. **资源前置 ↑ → Transport Move ↑**：提前搬 Reticle / Boat / Pad 减少白空间，但推高搬送次数与 AMHS 拥堵。
+
+```text
+主指标没改善（归因树）
+├─ 瓶颈没变：优化错区域
+├─ 瓶颈变了：收益被新瓶颈吃掉
+├─ WIP 不足：瓶颈饥饿
+├─ WIP 过高：排队时间抵消收益
+├─ setup 增加：小批量/频繁切换吃掉产能
+├─ 辅助资源不到位：机台等资源
+└─ Q-time / Hot Lot 插队：局部救火扰乱全局
+```
 
 ## 核心 KPI 帕累托冲突矩阵（Pareto Trade-offs）
 
@@ -178,7 +198,7 @@ CT = Processing（纯加工）
 | Yellow | 进入风险缓冲 | 提醒、升权、预约资源 |
 | Red | 触发硬风险 | 抢救、hold、人工介入 |
 
-下表为典型 12 寸量产厂的参考治理阈值（须按工艺节点、产品组合与爬坡/量产阶段动态标定，不可静态一刀切）：
+下表为典型 12 寸量产厂的参考治理阈值 <span class="ev ev--d">D 厂内标定</span>（须按工艺节点、产品组合与爬坡/量产阶段动态标定，不可静态一刀切）：
 
 | 治理维度 | 指标 | Green（稳态） | Yellow（预警干预） | Red（强拦截/升级） |
 |---|---|---|---|---|
@@ -207,4 +227,4 @@ CT = Processing（纯加工）
 
 ---
 
-相关：[指标冲突链](../topics/metric-conflict.md) · [规则库设计](rule-library.md) · [数据模型](data-model.md)
+相关：[Q-time 走廊](../topics/qtime-corridor.md) · [瓶颈判定](../zones/bottleneck.md) · [规则库设计](rule-library.md) · [数据模型](data-model.md)

@@ -1,87 +1,97 @@
 ---
-title: Sorter / Stocker
-description: 300mm 半导体晶圆厂 Sorter 与 Stocker 区域 CIM/RTD 实时派工档案：隐形交通枢纽定位、5 组 15 项专有派工功能谱系、协议级免倒片与分幅导航。
-lab: sorter
+title: "Sorter / Stocker 区派工档案"
+description: "300mm 半导体晶圆厂 Sorter 与 Stocker 区域 CIM/RTD/MCS 实时派工档案：多载具协同与立体库双核心定位、Stage 1–4 共 16 项专有派工功能谱系、协议级源头免倒片与三篇深度分幅导航。"
+doc_type: "zone_overview"
+maturity: "stable"
+version: "3.0"
+evidence_tier: "mixed"
+calibration_required: true
+wafer_scope: "300mm 全自动为主（兼顾 200mm 差异）"
+semi_standards: ["E10", "E40", "E47.1", "E82", "E84", "E87", "E88", "E90", "E94", "E116", "M13", "M31", "T7"]
+lab: "sorter"
 ---
 
 # Sorter / Stocker 区派工档案
 
 <div class="keyline" markdown>
 
-**Sorter / Stocker 是全厂唯一按“多载具协同 + 空间库位 + 污染分区”做联合决策的隐形交通枢纽。** 它回答的不是“这批料上哪台工艺机”，而是“哪几盒 FOUP 何时同步到港、进哪个端口、放哪个槽位、空盒从哪补、能不能和别的料同区”；载具断供或端口死锁，工艺机台再空也只能停机干等。 <span class="badge badge--done">1.0</span>
+**Sorter / Stocker 是全厂唯一以“多载具成套到达 + 立体空间库位（热/冷架与双 Crane 避碰）+ 载具级污染/充氮分区”做联合决策的隐形物流心脏。** 它回答的不是“这批料派哪台工艺机”，而是“源盒与空盒何时同步到港不死锁、Stocker 水位破 85% 往哪驱逐、哪只脏盒该进 34 分钟洗盒机、以及哪些倒片干脆能用 GEM300 协议直接消灭”。 <span class="badge badge--done">3.0</span>
 
 </div>
 
-> [!TIP] 前置工艺阅读
-> 本分幅聚焦 **多 FOUP 同步与 Load Port 死锁防治、FOUP 空盒水位与 Stocker 分区联动、Dummy/Monitor/SAW 配片闭环与协议级源头免倒片**。如需系统了解 Sorter 六大作业模式（Split/Merge、Randomize、Notch/Flip、OCR/SEMI T7、配片回收、$\text{N}_2$ Purge）、端拾器物理边界、主流 300mm OEM 平台（RORZE/Hirata/Brooks/RECIF/Sinfonia/TDK/Kensington）与 Cu/Non-Cu 隔离机理，请先阅读独立工艺页 👉 **[Sorter 晶圆分选与载具流转工艺基础](../basics/sorter.md)**。
+> [!TIP] 前置工艺阅读（消除跨页重复）
+> 本分幅专攻 **FOSB→FOUP 载具池水位与污染隔离、Stocker 双 Crane/热冷库位/满库防死锁调度、SEMI E84/E87/E94-1107 协同状态机及异常恢复闭环**。关于 8.5 kg（5.4 kg 空盒 + 3.1 kg 硅片）质量核算、六大作业模式、四类端拾器、M13/T7 光学读码、Entegris EBM 充氮防返潮及全球 OEM 平台谱系，统一收敛于底座篇 👉 **[00 · Sorter / Stocker 工艺基础](../basics/sorter.md)**。
 
-## 1 调度问题定位：为什么 Sorter 是全厂隐形交通枢纽
+---
 
-在 300mm 全自动晶圆厂中，常规工艺与量测站遵循“单盒 FOUP 原子进出”假设；而 Sorter 一举打破了这一假设，使每一次拆批（Split）、合批（Merge）、换盒与配片都成为**受有限 Load Port（2–4 口）、多载具异步 OHT 到达、分级空盒水位与刚性 Cu/Non-Cu 污染红线约束的强耦合协同调度问题**：
+## 1 调度问题形式化定位：Sorter 多盒同步 $\times$ Stocker 空间缓冲耦合
 
-| 核心矛盾维度 | 关键量化反差 | 忽略它的直接后果 |
+在 300 mm 全自动晶圆厂中，RTD 与 MCS（Material Control System）在 Sorter / Stocker 交界处面临五大强耦合结构矛盾：
+
+| 核心矛盾维度 | 关键量化反差与证据等级 | 忽略它的直接后果 |
 | :--- | :--- | :--- |
-| **多 FOUP 协同 vs 有限端口** | 1 拆 2 需 3 盒同在位，3 合 1 需 4 盒同在位；主流 Sorter 仅 2–4 个 Load Port | 沿用单盒 FIFO 派工，4 个源盒占满 LP1–LP4 进入 `TRANSFER BLOCKED`，无空口降落空盒，触发**全机循环等待死锁** |
-| **纯传输 vs 分选节拍断崖** | 纯传输标称 **300–550 WPH**，切入分选/OCR（对准 4–6.5 s）骤降至 **250 WPH**；拆 1–2 片时 E84/E87 装卸开销远超倒片 | 用单一最高 WPH 排程严重误判机时；大批连续占框会彻底堵死小批与先导片 |
-| **载具子池断供与假性 Idle** | 按 `(Cu/Non-Cu × N₂/普通)` 切分独立载具池；跨区清洗耗时 **34 min**（DMS M300） | 空 FOUP 回流不及时导致工艺机台“有片无框”，报表显示设备 Idle，真瓶颈却在载具池 |
-| **Cu/Non-Cu 与 $\text{N}_2$ 开盖红线** | 痕量铜扩散侵入 FEOL 即整批报废；预充氮 FOUP 开门瞬间即遭 FFU 潮湿气流卷吸返潮 | 污染等级绑错在 Lot 而非载具上，或无视 $\text{N}_2$ 气嘴与 $T_1\text{–}T_4$ 吹扫门限，直接酿成交叉污染 |
-| **扩产硬件 vs 协议源头免倒片** | 独立 Sorter 每次作业均衍生多趟 OHT 搬运；**SEMI E94-1107** 重定向可直接削减 **12.5%** AMHS 搬运量 | 排队一高就盲目买机台，忽略机台端 `S16F11` 精益随机化与 E94 重定向的十倍杠杆 |
+| **多 FOUP 成套协同 vs 2–4 个有限端口** | 1 拆 2 需 **3 盒**同在位，3 合 1 需 **4 盒**同在位；主流 Sorter 仅 2–4 个 Load Port | 单盒贪心派工使 4 个源盒占满 LP1–LP4 进入 `TRANSFER_BLOCKED`，无口降落空盒，触发**全机循环等待死锁** |
+| **Stocker 双 Crane 干涉与 >85% 满库死锁** | 双 Crane 同轨共享避碰区；库位占用破 **85%–90%** 后腾挪崩塌，达 100% 时触发 OHT 卸货与出库双向锁死 <span class="ev ev--d">D 厂内标定</span> | Stocker 检索延迟从 15 s 飙至分钟级，甚至倒灌堵死整条 Inter-bay / Lifter 空中主干道 |
+| **分级载具子池断供与 34 min 洗盒滞后** | 载具池按 `(Cu/Non-Cu × N₂/普通)` 刚性切分；自动洗盒机（DMS M300）水洗烘干周期约 **34 min** <span class="ev ev--b">B 原厂规格</span> | 空 FOUP 回流断档导致千万美元工艺机“有片无框”假性 Idle，或脏盒堆积堵死 Sorter 出料口 |
+| **纯传输(550) vs 分选(250 WPH) 断崖** | 纯换盒 **300–550 WPH**，带 Notch 对准（4–6.5 s）与 OCR 骤降至 **~250 WPH** <span class="ev ev--b">B 原厂规格</span>；拆 1–2 片由开关门开销主导 | 单一最高 WPH 排程严重低估工时；连续 25 片大单占框会彻底饿死先导片（SAW）与小批 |
+| **盲目扩买硬件 vs 协议级源头免倒片** | 独立 Sorter 每次倒片衍生 2–4 趟额外 OHT 搬运；**SEMI E94-1107** 重定向可直接削减测试片流 **12.5%** AMHS 搬运 <span class="ev ev--a">A 文献/SEMI</span> | 排队一长就盲目买 Sorter、占洁净室面积，忽视 `S16F11` 机台端洗牌与 E94 动态合盒的零成本高杠杆 |
 
-## 2 Sorter / Stocker 专有派工功能谱系（5 组 15 项）
+---
 
-厂商标准 RTD 清单在 Sorter / Stocker 区通常覆盖 8 项核心规则（Carrier Status Check、Loading Balance、大小批穿插、IDLE Time 优先、OHB Group 优先级、空目的机台兜底、Job Merge Seq、空 Carrier 调拨）。结合 300mm 先进 Fab 的防死锁、防污染与协议级源头消减实践，完整派工体系分为 **5 组 15 项**：
+## 2 Sorter / Stocker 专有派工功能谱系（Stage 1–4 共 16 项，严格对齐 P0–P4 仲裁漏斗）
 
-| 分组 | 条数 | 决策阶段 | 管什么 |
+> [!IMPORTANT] 标尺约定
+> 商业 RTD 标准模板在本区通常提供 8 项基础规则（载具状态检查、负载均衡、大小批穿插、Idle 优先、OHB 阶梯路由、无下站兜底、Job Merge、空盒调拨）。本档案完整融合 **Sorter 端口防死锁** 与 **Stocker 库内空间调度**，划分为 **Stage 1–4 四个功能阶段（共 16 项）**，括号内严格映射全站 **[P0–P4 派工仲裁序列](../common/index.md#p0p4-仲裁序列全站权威定义)**，绝不把 `P0–P3` 挪作分组号。
+
+| 功能阶段 | 条数 | 对应仲裁层级 | 核心职责边界 |
 | :--- | :---: | :--- | :--- |
-| [2.1 载具校验与端口防死锁](#deadlock) | 3 | P0 硬边界 | 源/目标载具与污染硬校验、E87 原子端口组预留与超时看门狗 |
-| [2.2 空盒水位与 Stocker 分区](#carrierpool) | 4 | P1 资源补给 | 分级空盒 LWM/HWM 水位、OHB/Stocker 阶梯入库与空盒跨区调拨 |
-| [2.3 路由分流与负载均衡](#balance) | 4 | P2 机台分配 | 独立 Sorter vs 集成 BWS 分流、Function 水位均衡、大小批穿插与 Idle 选机 |
-| [2.4 高优抢占与 AMHS 协同](#preempt) | 2 | P2 急单加速 | E90 单片边界安全抢占 + RTD/MCS 同步提权、OHT ETA 到达对齐 |
-| [2.5 协议级源头免倒片](#bypass) | 2 | P3 架构优化 | 机台端 `S16F11` 精益随机化与 SEMI E94-1107 `MtrlOutSpec` 重定向 |
+| **[Stage 1 · 载具污染硬校验与原子端口防死锁](#stage1)** | 3 | **P0 硬过滤** | 载具三维资质（Cu/Non-Cu + $\text{N}_2$ 升降气嘴）、E87 原子端口元组预留绑定、超时看门狗退避 |
+| **[Stage 2 · Stocker 满库防死锁、微环境救窗与急单双提权](#stage2)** | 4 | **P0/P1 护栏 + P2 急单** | **Stocker >85%–90% 满库周边驱逐（P0/P1）**、$\text{N}_2$ $T_1\text{–}T_4$ 返潮重吹救窗（P1）、E90 单片边界挂起 + RTD/MCS 双提权（P2）、OHT ETA 到达对齐 |
+| **[Stage 3 · 空盒池水位、Stocker 热冷架与 Sorter 均衡](#stage3)** | 6 | **P3 效率打分（P4 决胜）** | 分级空盒 LWM/HWM + 34m 洗盒联动、**Stocker 双 Crane 避碰与热/冷库位整理**、OHB 三阶就近路由、BWS/独立 Sorter 分流、大小批分档穿插、Longest Idle 选机 |
+| **[Stage 4 · 协议级源头免倒片与硬件异常账实恢复](#stage4)** | 3 | **架构优化与容灾闭环** | 机台端 `S16F11` 精益随机化、`SEMI E94-1107` 欠指定重定向合盒、四大硬件异常锁港重路由 + E90 账实对账 |
 
-### 2.1 载具校验与端口防死锁 {#deadlock}
+### Stage 1 · 载具污染硬校验与原子端口防死锁（对应 P0 硬过滤） {#stage1}
 
-| 功能 | 类型 | 工程描述 | 对应调度问题 |
+| 功能项 | 类型 | 工程描述 | 解决的现场痛点 |
 | :--- | :--- | :--- | :--- |
-| **Carrier Status & Contamination Check** | 校验 | 派工前同步校验 source/target lot 与 carrier 的三维状态（物理正常 × Cu/Non-Cu 与 $\text{N}_2$ 等级 × 位置可用），严禁跨级混装（厂商基线升级） | 杜绝“只看片不看框”导致无盒可装，及 Cu/Non-Cu 交叉污染硬事故 |
-| **Atomic Port-Tuple Reservation & Bind** | 校验 | 基于 **SEMI E87** Load Port Reservation & Bind，仅当任务所需全部载具均已锁定且能一次性锁定整组端口时才放行，4-Port 机常设 1 个受保护空盒口 | 彻底破坏循环等待条件，根治多源盒占满端口引发的 Load Port 死锁 |
-| **Deadlock Watchdog & NTB Eviction** | 接口 | 监控已到港 FOUP 的配对载具等待超时；超期即撤销 E87 访问并卸载至近机台缓存（NTB/OHB）或本 Bay Stocker | 防止跨 Bay OHT 拥堵导致单盒长时间占坑拖死整台 Sorter |
+| **3D Carrier & $\text{N}_2$ Nozzle Compatibility Check** | 校验 | P0 硬核验源/目标载具的 `(物理健康 × Cu/Non-Cu 污染绑定 × EBM 充氮壳体/可升降气嘴兼容)` 三维状态（厂商基线升级） | 根绝 Cu 载具混入前道 FEOL 整批报废，及固定气嘴顶撞普通无孔 FOUP 机械事故 |
+| **E87 Atomic Port-Tuple Reserve & Bind** | 校验 | 基于 **SEMI E87**，仅当任务所需全部源盒与配对空盒均已锁定且能一次性锁齐端口组时才准发车；4-Port 机常设 1 个空盒保护口 | 从根源斩断占有并等待（Hold-and-Wait），彻底消灭 4 源盒占满端口的循环死锁 |
+| **Port Sync Watchdog & NTB/OHB Eviction** | 接口 | 监控已落座 FOUP 等待配对盒的超时阈值；超期即下发 E87 `Access Cancel` 暂退至近机台缓存（NTB/OHB）腾出端口 | 防止跨楼层 Lifter 或远端 OHT 塞车导致单只盒子霸占 Sorter 端口半小时 |
 
-### 2.2 空盒水位与 Stocker 分区 {#carrierpool}
+### Stage 2 · Stocker 满库防死锁、微环境救窗与急单双提权（对应 P0/P1/P2） {#stage2}
 
-| 功能 | 类型 | 工程描述 | 对应调度问题 |
+| 功能项 | 类型 | 工程描述 | 解决的现场痛点 |
 | :--- | :--- | :--- | :--- |
-| **Tiered Empty Carrier LWM/HWM Control** | 策略 | 按 `(Cu/Non-Cu × N₂/普通)` 子池在 Sorter 邻近 Stocker/OHB 维护动态低/高水位（LWM/HWM），跌破 LWM 提前补盒、突破 HWM 及时外调 | 消除空盒断供引发的工艺机台假性 Idle，及空盒无处存放阻塞 Sorter 卸载 |
-| **Empty Carrier Inter-Stocker Transfer** | 接口 | 支持空 FOUP / FOSB 在跨楼层、跨区域 Stocker 与自动清洗站（34 min 周期）之间自动调拨（厂商基线项） | 打通全厂空盒回流闭环，将清洗时长与产能纳入跨区均衡成本 |
-| **OHB Group Priority Routing** | 策略 | 选定下一存储位置时严格按 `Dedicate OHB → Bay OHB → Default Stocker` 阶梯优选（厂商基线项） | 压缩下道工序的 OHT 取送距离与交接等待时间 |
-| **No-Next-Tool Fallback Storage** | 策略 | 当 Lot 无明确下站目标机台时，按当前机台对应 Dedicate OHB → Bay OHB → Default Stocker 兜底入库（厂商基线项） | 防止完工载具无处安放而长期挂死在机台 Load Port 上 |
+| **Stocker >85%–90% Full-Lock Proactive Eviction** | 校验/策略 | 实时监控各 Stocker 库位水位；越过 **85% HWM** 即限制非紧急入库并主动将冷架空盒/长 Hold 批驱逐至低水位库或跨区库 | 预防 100% 满库引发“OHT 卸不下货、库内出不去货”的双向满库死锁 |
+| **$\text{N}_2$ Purge $T_1\text{–}T_4$ & Corridor Freshness Rescue（P1）** | 策略 | 追踪充氮 FOUP 离线驻留计时 $T_2/T_3$；逼近水氧反渗红线或 Q-time 敏感阈值时升至 **P1** 优先送入充氮 Stocker 货架或带气嘴端口 | 防止敏感晶圆在非吹扫普架超期吸湿氧化或受 HF 壳体反吐污染 |
+| **E90 Wafer-Boundary Preempt & RTD/MCS Dual-Boost（P2）** | 策略/接口 | **P2 级** SAW 先导片与 Super Hot 拆合批仅在 **SEMI E90 单片安全落槽边界**挂起低优 Job，并对**源盒与配对空盒在 OHT 队列同步提权** | 杜绝运动中途急停碎硅片，根治“Sorter 已空口等急单、配对空盒却在慢速排队”的优先级反转 |
+| **OHT ETA-Synchronized Staggered Dispatch** | 接口 | 结合 Stocker 检索与跨 Bay/Lifter 路况预测，先发远端空盒、延后本 Bay 近端源盒，压缩同组载具到港时间差 $T_{\text{sync\_wait}}$ | 将多盒异步占口干等损耗压缩 50% 以上 |
 
-### 2.3 路由分流与负载均衡 {#balance}
+### Stage 3 · 空盒池水位、Stocker 热冷架与 Sorter 均衡（对应 P3 打分） {#stage3}
 
-| 功能 | 类型 | 工程描述 | 对应调度问题 |
+| 功能项 | 类型 | 工程描述 | 解决的现场痛点 |
 | :--- | :--- | :--- | :--- |
-| **Standalone vs. Stocker-Integrated / BWS Split** | 策略 | 将高频测试片拼盒、Dummy 回收、定期换盒路由至零 OHT 消耗的 **Stocker 集成 Sorter / BWS**；在线紧急 Split/Merge 路由至本 Bay 独立 Sorter | 避免高频辅助倒片把 OHT 闭环轨道堵死，同时平衡 Stocker Crane 负荷 |
-| **Function Loading Balance** | 策略 | 统筹 Wafer Start、Wafer Out、Inline Transfer、Adhoc Transfer 各类 Function 对应的 Golden Tool 与机台水位（厂商基线项） | 防止大类任务挤爆少数 Sorter 而其余工位空转 |
-| **Large / Small Lot Interleaving（大小批穿插）** | 策略 | High WIP 时将 Lot Size 与配方模式（纯换盒 vs OCR）纳入排序，执行大批与小批穿插上机，兼顾 **Job Merge Seq** 同任务联合 `jobPrep`（厂商基线项） | 避免连续大批长期占框饿死小批，减少同一 Sorter Job 被拆散反复占盒 |
-| **Longest IDLE Time First** | 策略 | 机台群内优先派给当前 Idle 最长、其次未来最早 Idle 的机台，**严禁以 Load Port 利用率做 KPI**（厂商基线项） | 均衡机台磨损与周转弹性，规避 Goodhart's Law 诱发的过早占坑死锁 |
+| **Tiered Empty Carrier LWM/HWM & 34m Washer Loop** | 策略 | 按 `(Cu/Non-Cu × N₂/普通)` 子池维护 Stocker/OHB 空盒高低水位，并将自动洗盒机（~34 min 周期）在途产出纳入跨区补给方程（基线升级） | 消除“有片无框”假性 Idle 与脏盒积压无处卸载 |
+| **Stocker Dual-Crane Anti-Collision & Hot/Cold Shuffling** | 策略 | Stocker 内将高频 `Next-to-Run` 与 SAW 母批置近出料口**热库位（Hot Shelf）**；空闲期后台将长 Hold 批移远端冷库位，协调双 Crane 分区减干涉 | 压缩出库检索延迟（~30s→12s），最大化双堆垛机有效并发搬运率 |
+| **3-Tier OHB / Stocker Proximity Storage** | 策略 | 出站暂存严格按 `下站 Dedicate OHB → 本 Bay OHB → Default Stocker` 优选；无明确下站机台按当前 Bay 阶梯兜底（厂商基线项） | 缩短下一道工艺的 OHT 取货半径，杜绝完工盒挂死在机台 Load Port |
+| **Stocker-Integrated BWS vs. Standalone Split** | 策略 | 高频测试片配给、Dummy 回收、FOSB→FOUP 起始换盒走**零 OHT 消耗的库壁集成 Sorter / BWS**；Bay 内紧急 SAW 拆合走独立 Sorter | 为全厂 OHT 天车环轨卸除大宗辅助搬运负荷，避免与出库 Crane 抢峰值 |
+| **Mode-Stratified Time & Large/Small Interleaving** | 策略 | 按“5 片纯换盒 / 单片对准 OCR / 翻转”分档扣机时；High WIP 下执行大小批穿插并兼顾同工单 `Job Merge Seq` 及 Function 均衡（基线升级） | 防止连续 25 片 OCR 慢单锁死机台，消除小批与先导片长尾延迟 |
+| **Longest IDLE Time First（禁考端口利用率）** | 策略 | 同资质机群优先选 Idle 最长机台（P4 平局按物理最近端口决胜），**明令禁止把 Load Port 占用率设为考核 KPI**（厂商基线项） | 破除 Goodhart 定律诱导过早派盒占坑制造的端口死锁温床 |
 
-### 2.4 高优抢占与 AMHS 协同 {#preempt}
+### Stage 4 · 协议级源头免倒片与硬件异常账实恢复（架构与容灾闭环） {#stage4}
 
-| 功能 | 类型 | 工程描述 | 对应调度问题 |
+| 功能项 | 类型 | 工程描述 | 解决的现场痛点 |
 | :--- | :--- | :--- | :--- |
-| **E90 Wafer-Boundary Preempt & Dual-Boost** | 策略/接口 | Hot Lot / SAW 先导片抢占仅在 **SEMI E90 单片落槽边界**安全挂起低优 Job（或走专用快道端口），并实施 **RTD 与 MCS 同步提权** | 杜绝机械手中途急停碎片，根治“机台已停机让路、空 FOUP 却在低优 OHT 排队”的优先级反转 |
-| **OHT ETA-Synchronized Dispatch** | 接口 | 结合 OHT 实时交通与 Stocker 检索耗时，先发远端/跨 Bay 载具、延后近端载具，使同组 FOUP 到达时间对齐 | 压缩异步到达导致的 Load Port 干等空耗（$T_{\text{sync\_wait}}$） |
+| **Tool-Side Lean Randomization (`S16F11`)** | 接口 | 借 GEM300 `S16F11` 令沉积/工艺机 EFEM 直接随机取放（模式 1–3），取消独立 Sorter 洗牌工步 | 零周期损耗、零 Sorter 产能占用消除槽位顺序漂移相关性 |
+| **`SEMI E94-1107` Underspecified Redirection** | 接口 | Control Job `MtrlOutSpec` 设欠指定，测试片进腔即释放源盒，由目标盒跨量测机动态移动合盒回收 | 免除测试片套组独立 Sorter 拼拆盒，实测削减该流 **12.5%** AMHS 搬运 <span class="ev ev--a">A 文献/SEMI</span> |
+| **Fault Port-Lock, MCS Reroute & E90 Reconciliation** | 接口 | 遇斜片、M13 OCR 拒读、E84 TP3 挂车或掉电悬停时，自动锁死故障口/机、重路由在途天车，并按 SEMI E90 快照完成物理—MES 账实对账 | 防止单口故障演变为整条 Bay 环轨瘫痪或跨盒晶圆身份错位灾难 |
 
-### 2.5 协议级源头免倒片 {#bypass}
+---
 
-| 功能 | 类型 | 工程描述 | 对应调度问题 |
-| :--- | :--- | :--- | :--- |
-| **Tool-Side Lean Randomization (`S16F11`)** | 接口 | 通过 GEM300 `S16F11 // PRJobCreateEnh` 驱动工艺机台 EFEM 执行随机取放（模式 1–3），替代独立 Sorter 物理洗牌 | 以近乎零额外周期和零 Sorter 产能消耗消除工序相关性漂移 |
-| **SEMI E94-1107 Redirection Mode** | 接口 | 将 Control Job 的 `MtrlOutSpec` 设为欠指定，提前释放源 FOUP 并在量测/工艺机台端动态合盒回收测试片套组 | 彻底免除测试片独立 Sorter 倒片，实测减少 **12.5%** 全厂 AMHS 搬运量 |
+## 3 分幅导航
 
-## 3 分幅导航与权威索引
-
-- [01 · 载具池、污染分区与隐形交通枢纽调度](01-载具池与污染分区.md) — 多 FOUP 端口死锁防治、FOUP 载具池与 LWM/HWM 空盒补给、Cu/Non-Cu 隔离与 $\text{N}_2$ 吹扫 $T_1\text{–}T_4$ 联动、Dummy/Monitor/SAW 配片闭环（BWS 与 E94-1107）、8 寸可信度建模与四大实战踩坑点
-- 工艺原理前置阅读：[Sorter 晶圆分选与载具流转工艺基础](../basics/sorter.md)
-- 通用与跨区参考：[AMHS/MCS 联动](../topics/amhs-mcs-coupling.md) · [G3 资源与污染](../common/03-resource-contamination.md) · [指标体系](../method/metrics.md)
-- 核心 SEMI 标准栈：**SEMI E47.1/M31**（FOUP/FOSB）、**E15.1/E57/E62/E63**（Load Port 接口）、**M12/M13/T7**（OCR 与二维刻号）、**E84**（光电并行交接与 TP1–TP6）、**E87**（载具状态机与端口预留绑定）、**E88**（Stocker SEM）、**E90**（单片基板追踪）、**E40/E94-1107**（过程/控制作业与重定向）、**E10/E116**（RAM 与 EPT 性能追踪）
+- **[00 · Sorter / Stocker 工艺基础](../basics/sorter.md)** — 5.4 kg 空盒 + 3.1 kg 硅片 = 8.5 kg 满载闭环、六大作业机理、四类端拾器、M13/T7 读码、Entegris EBM 充氮防返潮、OEM 谱系与四大硬件异常机理
+- **[01 · 载具池全生命周期、污染分区与洗盒闭环](01-载具池与污染分区.md)** — 来料 `FOSB → FOUP` IQC/刻号换盒起始流、PC/PCCP/EBMCNT 脱气净化动力学与 $\text{N}_2$ $T_1\text{–}T_4$ 保鲜、Cu/Non-Cu + 34 min 洗盒机 + BWS 水位方程（含 `1.2` 厂内标定预警线与 **200mm 半自动寻料折叠对照节**）
+- **[02 · Stocker 内部调度、满库防死锁与 SEMI 状态机](02-Stocker调度与SEMI状态机.md)** — 双 Crane 同轨避碰、热/冷库位动态整理、跨层 Lifter 瓶颈、**>85%–90% 满库驱逐**、Wafer vs Reticle Stocker 对比、**4-Port 防死锁与 E84/E87/E94-1107 状态流 SVG**（精确厘清 GF 案例 12.5% 减搬运 vs 小批量 23%–76% 减 CT 归因边界）
+- **[03 · 四大硬件异常恢复闭环、运营 KPI 与文献索引](03-异常恢复与文献索引.md)** — 斜插/M13 双点 OCR/E84 TP3 挂车/掉电悬停后的 **RTD 锁港 → MCS 重路由 → SEMI E90 账实对账恢复状态机**、5 维运营 KPI 基准表与标准 SEMI（E82/E84/E87/E88/E90/E94-1107/M13/M31）及权威文献分级索引
+- 跨区与方法论联动：[辅助资源流转](../topics/support-resource.md) · [Q-time 走廊](../topics/qtime-corridor.md) · [约束模型](../method/constraints.md) · [指标体系](../method/metrics.md)

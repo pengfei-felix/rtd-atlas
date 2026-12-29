@@ -1,14 +1,21 @@
 ---
-title: Etch 刻蚀工艺基础
-description: 半导体前道刻蚀（Etch）工艺原理、CCP/ICP/ALE/低温 HARC 物理机理、ARDE 与终点检测、Lam/AMAT/TEL 高密度集群机台谱系、硬件劣化机理及其向 RTD 调度约束的完整映射。
-lab: etch
+title: "00 · Etch 刻蚀工艺物理与机台机理"
+description: "半导体前道刻蚀（Etch）工艺原理、CCP/ICP/ALE/低温 HARC 物理机理、ARDE 与终点检测、Lam/AMAT/TEL 高密度集群机台谱系、硬件劣化机理及其向 RTD 调度约束的完整映射。"
+doc_type: "zone_process"
+maturity: "stable"
+version: "3.0"
+evidence_tier: "mixed"
+calibration_required: true
+wafer_scope: "300mm 全自动为主（兼顾 200mm 差异）"
+semi_standards: ["E10", "E40", "E79", "E84", "E87", "E90", "E94", "E116", "E157"]
+lab: "etch"
 ---
 
-# Etch 刻蚀工艺基础
+# 00 · Etch 刻蚀工艺物理与机台机理
 
 <div class="keyline" markdown>
 
-**刻蚀（Etch）是用高活性等离子体或化学药液选择性去除未被光刻胶/硬掩膜保护的薄膜，将光刻临时图形永久刻入硅、介质或金属层的不可逆减材核心工艺。** 过刻即击穿底层报废，无法像光刻那样洗胶重来；同时，300 mm 干法刻蚀集群机台（Cluster Tool）内部多腔室各自的射频寿命、边缘环磨损、腔壁聚合物与化学污染记忆，使其成为晶圆厂物理约束最复杂的多腔并发瓶颈区。 <span class="badge badge--done">1.0</span>
+**刻蚀（Etch）是用高活性等离子体或化学药液选择性去除未被光刻胶/硬掩膜保护的薄膜，将光刻临时图形永久刻入硅、介质或金属层的不可逆减材核心工艺。** 过刻即击穿底层报废，无法像光刻那样洗胶重来；同时，300 mm 干法刻蚀集群机台（Cluster Tool）内部多腔室各自的射频寿命、边缘环磨损、腔壁聚合物与化学污染记忆，使其成为晶圆厂物理约束最复杂的多腔并发瓶颈区。 <span class="badge badge--done">v3.0</span>
 
 </div>
 
@@ -102,11 +109,13 @@ lab: etch
 
 $$AR = \frac{R_{\text{vertical}}}{R_{\text{lateral}}} = \frac{\Gamma_{\text{ions}} \cdot Y_{\text{sputter}}}{\Gamma_{\text{radicals}} \cdot k_{\text{chem}}}$$
 
-在产能建模层面，一台拥有 $m$ 个并行合格工艺腔的 300 mm 集群机台加工 25 片标准批次（$N_w = 25$）时，在工艺受限（Process-Bound）区间受**整批向上取整效应（Ceiling Effect）**支配：
+在产能建模层面，一台拥有 $m$ 个并行合格工艺腔的 300 mm 集群机台加工 25 片标准批次（$N_w = 25$）时，在工艺受限（Process-Bound）且**无批间重叠（No Lot Cascading，即前批全部出腔后才开始下批首片进腔）**的理想前提下，受**整批向上取整效应（Ceiling Effect）**支配：
 
 $$T_{\text{lot}}(m) \approx \left\lceil \frac{N_w}{m} \right\rceil \cdot (t_{\text{proc}} + t_{\text{WAC}}) + t_{\text{overhead}}, \qquad \Delta t_{\text{RF,chamber}} = \left\lceil \frac{N_w}{m} \right\rceil \cdot t_{\text{RF,wafer}}$$
 
-当 4 腔并行机台掉 1 个腔进入降级模式（$m: 4 \to 3$）时，加工轮次从 $\lceil 25/4 \rceil = 7$ 轮跳至 $\lceil 25/3 \rceil = 9$ 轮，单批周期骤增 **+28.6%**；若掉 2 个腔（$m: 4 \to 2$），轮次跳至 13 轮，单批周期暴增 **+85.7%**。反之，在 <15–30 s 的极短 Spacer 工艺中，系统可能处于**机械手受限（Robot-Bound）**，掉 1 腔的产能折损则远小于线性比例。
+当 4 腔并行机台掉 1 个腔进入降级模式（$m: 4 \to 3$）时，单批独立加工轮次从 $\lceil 25/4 \rceil = 7$ 轮跳至 $\lceil 25/3 \rceil = 9$ 轮，单批周期骤增 **+28.6%**；若掉 2 个腔（$m: 4 \to 2$），轮次跳至 13 轮，单批周期暴增 **+85.7%**。
+
+> **3–4 个 Load Port 批间重叠（Lot Cascading）修正**：量产 300 mm 刻蚀机通常配备 **3–4 个 Load Ports** 与双 Load Lock。连续有料时，下一批第 1 片可紧接上一批尾片补位进入空余腔室，使**稳态批均产能**收敛于连续流率 $\approx m / (t_{\text{proc}} + t_{\text{WAC}})$（即 4→3 腔实际稳态吞吐降幅约为 **−25%**、周期约 **+33.3%**；4→2 腔稳态周期 **+100%**），仅在单批孤立运行、换配方清腔或批间断流时才完整显现 $\lceil 25/m \rceil$ 台阶跳跃。反之，在 <15–30 s 的极短 Spacer 工艺中，系统可能处于**机械手受限（Robot-Bound）**，掉 1 腔的产能折损则远小于线性比例。
 
 ### 3.2 六大典型刻蚀工艺层量化对比
 
@@ -129,7 +138,7 @@ $$T_{\text{lot}}(m) \approx \left\lceil \frac{N_w}{m} \right\rceil \cdot (t_{\te
 2. **电容耦合等离子体（CCP / RIE）**：双频平行板射频（配合 2 MHz 低频偏压调节离子能量），密度 $10^{10}\text{–}10^{11}\text{ cm}^{-3}$，自偏压 -100 至 -500 V，速率 200–500 nm/min，**专攻 $\text{SiO}_2$、$\text{Si}_3\text{N}_4$ 与 Low-k 等高键能介质刻蚀**。
 3. **电感耦合等离子体（ICP-RIE / TCP）**：顶部线圈感性耦合产生高密度等离子体（$10^{11}\text{–}10^{12}\text{ cm}^{-3}$），底部 ESC 独立施加偏压（0 至 -300 V），**实现离子通量（速率）与离子能量（形貌/损伤）的物理退耦**，速率 500–5,000+ nm/min，**主导 Poly/Gate、Fin、金属（Al/W/TiN）与 Bosch 深硅刻蚀（DRIE/TSV，各向异性比 >20:1）**。
 4. **原子层刻蚀（ALE）**：将刻蚀拆为“表面自限性改性/钝化 + 选择性离子/热脱附”循环半反应，实现 ~1 nm/周期超高选择比去除，是 2 nm GAA 沟道释放与超薄侧墙的核心，但循环本质导致产能偏低。
-5. **低温等离子体刻蚀（Cryogenic Etching）**：晶圆冷却至 **-20 °C 至 -80 °C**，强化侧壁保护并提升 HF 表面反应速率。TEL 在 VLSI 2023 展示面向 400+ 层 3D NAND 的低温刻蚀仅需 **33 分钟**完成 10 µm 深通孔（较传统提速 >3 倍，GWP 降 84%）；Lam Cryo 3.0 亦宣称在 10 µm / >50:1 深宽比下将顶底 CD 偏差压至 0.1% 以内。
+5. **低温等离子体刻蚀（Cryogenic Etching）**：晶圆冷却至 **-20 °C 至 -80 °C**，强化侧壁保护并提升 HF 表面反应速率。TEL 在 VLSI 2023 展示面向 400+ 层 3D NAND 的低温刻蚀仅需 **33 分钟**完成 10 µm 深通孔（较传统提速 >3 倍，GWP 降 84%）<span class="ev ev--a">A 文献/SEMI</span>；Lam Cryo 3.0 亦宣称在 10 µm / >50:1 深宽比下将顶底 CD 偏差压至 **0.1%** 以内 <span class="ev ev--b">B 原厂宣称</span>。
 
 ### 4.2 300 mm 集群机台硬件拓扑与三大厂商谱系
 
@@ -155,7 +164,7 @@ $$T_{\text{lot}}(m) \approx \left\lceil \frac{N_w}{m} \right\rceil \cdot (t_{\te
 
 $$V_{p1} = \frac{C}{C_{p1} + C} V_0$$
 
-随高能离子持续轰击，Focus Ring 消耗变薄，引发边缘鞘层高度漂移与颗粒暴增。不同材质耐蚀寿命差异悬殊（下表）；传统机台换环必须破真空大修，而 **Corvus R** 可在真空内自动换环重置边缘基线。
+式中 $V_0$ 为施加在静电卡盘（ESC）或底部电极上的射频偏压源电压，$C$ 为聚焦环及其绝缘底座对电极构成的串联等效材料电容，$C_{p1}$ 为等离子体与聚焦环上表面之间的**鞘层电容**（Sheath Capacitance）。随着高能离子持续轰击，聚焦环厚度变薄使 $C$ 增大、压降比例改变，引发边缘鞘层电位与轮廓弯曲漂移，同时伴随颗粒暴增。不同材质耐蚀寿命差异悬殊（下表）；传统机台换环必须破真空大修，而 **Corvus R** 可在真空内自动换环重置边缘基线。
 
 | Focus Ring 材质 | 耐等离子体腐蚀性 | 颗粒控制 | 相对寿命 | 典型适用工艺 |
 | :--- | :--- | :--- | :--- | :--- |

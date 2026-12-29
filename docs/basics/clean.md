@@ -1,14 +1,20 @@
 ---
-title: Clean / Wet 湿法清洗工艺基础
-description: 半导体 300mm 湿法清洗与刻蚀（Clean/Wet）工艺原理、SPM/SC1/SC2/DHF/BOE/热磷酸化学机理、IPA/Marangoni 到超临界 CO2 干燥演进、Batch 与 Single-Wafer 架构对决及向 RTD 约束的完整映射。
-lab: clean
+title: "Clean / Wet 湿法清洗工艺基础"
+description: "半导体 300mm 湿法清洗与选择性湿法刻蚀（Clean/Wet）工艺原理、SPM/SC1/SC2/DHF/BOE/热磷酸精确化学反应机理、IPA/Marangoni 到超临界 CO2 干燥演进、Batch 与 Single-Wafer 架构对决及向 RTD 调度约束的完整映射。"
+doc_type: "zone_process"
+maturity: "stable"
+version: "3.0"
+evidence_tier: "mixed"
+calibration_required: true
+wafer_scope: "300mm 全自动为主（兼顾 200mm 差异）"
+semi_standards: ["E10", "E79", "C28", "C30", "C44", "C90", "F63", "F75", "S17", "S21"]
 ---
 
-# Clean / Wet 湿法清洗工艺基础
+# 00 · Clean / Wet 湿法清洗工艺基础
 
 <div class="keyline" markdown>
 
-**湿法清洗与刻蚀（Clean / Wet, WET）是贯穿前道（FEOL）、中道（MEOL）与后道（BEOL）全流程的产能枢纽与 Q-time 咽喉。** 它本身不构建图形，却以 ppt 级痕量金属与亚 50 nm 颗粒控制护航良率，并在晶圆出槽干燥的那一刻，按下了全厂一半以上 Q-time 走廊的倒计时起点。 <span class="badge badge--done">1.0</span>
+**湿法清洗与选择性刻蚀（Clean / Wet, WET）是贯穿前道（FEOL）、中道（MEOL）与后道（BEOL）全流程的最高频工序枢纽与全厂 Q-time 咽喉。** 它以 $\le 10\text{ ppt}$ 级痕量金属与亚 20 nm 颗粒控制守卫器件电学良率，并在晶圆脱水干燥完成的那一秒，按下了全厂一半以上 Q-time 走廊的物理倒计时起点。 <span class="badge badge--done">3.0</span>
 
 </div>
 
@@ -16,172 +22,150 @@ lab: clean
   <div class="spec-card">
     <span class="spec-label">先进节点湿法步骤</span>
     <span class="spec-val">200–400 步 / 批</span>
-    <span class="spec-sub">常规产线 50–100 次，全厂最高频</span>
+    <span class="spec-sub">成熟制程 50–100 次，全厂重入最高频</span>
   </div>
   <div class="spec-card">
-    <span class="spec-label">前道药液金属红线</span>
+    <span class="spec-label">前道药液金属与 UPW</span>
     <span class="spec-val">≤ 10 ppt</span>
-    <span class="spec-sub">SEMI C30 Grade 5（UPW >18.2 MΩ·cm）</span>
+    <span class="spec-sub">SEMI Grade 5 · UPW ~18.18–18.2 MΩ·cm (25°C极限，预警 18.05–18.1)</span>
   </div>
   <div class="spec-card">
-    <span class="spec-label">热磷酸选择比</span>
-    <span class="spec-val">Si₃N₄ : SiO₂ > 80:1</span>
-    <span class="spec-sub">165–180 °C 沸腾，溶解硅双边窗口</span>
+    <span class="spec-label">热磷酸选择比与硅窗</span>
+    <span class="spec-val">Si₃N₄ : SiO₂ &gt; 80:1</span>
+    <span class="spec-sub">165 °C 量产 60–100 ppm（超 120 ppm 析硅爆粒）</span>
   </div>
   <div class="spec-card">
     <span class="spec-label">超临界 CO₂ 临界点</span>
     <span class="spec-val">31.1 °C / 7.38 MPa</span>
-    <span class="spec-sub">表面张力 γ 归零，消除高纵横比倒塌</span>
+    <span class="spec-sub">表面张力 γ 归零，根除高深宽比图案倒塌</span>
   </div>
 </div>
 
 > [!TIP] 对应派工分幅
-> 本页聚焦 **WET 湿法化学动力学、干燥演进、Batch vs Single-Wafer 设备架构、CDS/Bath 退化与 Q-time 物理根源**；如需直接查看 CIM/RTD 组批博弈、无等待机械臂调度（HSP）、换液合并与异步 QMS 走廊协同控制，请前往 **[Clean / Wet 清洗区派工档案](../clean/index.md)**。
+> 本页作为 `00 · 工艺物理与机台机理` 底座，聚焦 **WET 化学反应动力学、干燥毛细力学、Batch vs Single-Wafer 设备拓扑、CDS/Bath 退化与 Q-time 物理根源**；如需查看 Bath 四段门控与机会换液 SVG、五级污染池撕裂排队量化、无等待机械臂（HSP）、异步 QMS 门控与水化 KPI 文献索引，请前往 **[Clean / Wet 清洗区派工档案](../clean/index.md)**。
 
 ---
 
-## 1 工艺定位与全流程角色
+## 1 工艺定位与全流程三大物理属性
 
-在 300mm 晶圆厂中，几乎每一道核心工艺（热氧化、外延、薄膜沉积、光刻、干法刻蚀、离子注入、CMP）的前后都紧贴着湿法清洗或选择性湿法刻蚀。常规芯片流片需经历 **50–100 次**清洗，而先进 300mm 逻辑与 3D 存储产线全流程可累计执行 **200–400 道**湿法步骤。
+在 300 mm 晶圆厂中，热氧化、外延（Epi）、ALD/CVD 沉积、光刻、干法刻蚀、离子注入与 CMP 的前后几乎都紧贴湿法清洗或选择性湿法剥离。成熟制程全流程经历 **50–100 次**湿法工序，3nm/2nm GAA 逻辑与 200+ 层 3D NAND 更攀升至 **200–400 道**（占总工序步数的 25%–35%） <span class="ev ev--a">A 文献/SEMI</span>。
 
-从 Fab 调度视角看，湿法化学体系背后的**三大物理属性**直接决定了该工序在 RTD 中的行为形态：
-1. **时间敏感性**：药液自身热分解或挥发（如 100 °C SPM 未补液寿命仅约 4 小时）与严格的无等待浸泡窗口（过刻即报废）；
-2. **热力学惯性**：高温槽（如 165–180 °C 热磷酸、90–110 °C SPM）换液后伴随漫长的排空、注液、脱水升温与润槽停机；
-3. **洁净度排他性**：痕量金属（尤其 Cu、Fe、碱金属）对前道栅氧击穿与漏电具有毁灭性杀伤，迫使机台按洁净度等级刚性切分。
+湿法化学体系的**三大第一性物理属性**直接塑造了 WET 区在 RTD 中的全部约束形态：
+1. **化学自衰变与无等待过刻红线**：双氧水（$\text{H}_2\text{O}_2$）与氨水（$\text{NH}_4\text{OH}$）在高温槽内即使空载也会快速热分解挥发（100 °C 未补液 SPM 寿命仅 **~4 小时**），且晶圆在酸碱槽内多滞留数十秒即过刻损伤图形；
+2. **强热力学与润槽惯性**：165–180 °C 热磷酸或高温 SPM 整槽排空换液（Dump & Fill）伴随漫长的注液、蒸发脱水升温、硅饱和润槽与控片复机，单次停机长达 **1–4+ 小时**；
+3. **ppt 级洁净度单向排他性**：痕量 Cu、Fe、碱金属一旦回流前道栅氧界面即诱发栅击穿（GOI 失效）与结漏电，迫使机台群与载具按五级污染带刚性割裂。
 
 ---
 
-## 2 站内工序流与上下游微循环
+## 2 站内工序流与上下游微循环 {#process-flow}
 
-经典前道预清洗源自 **RCA 清洗序列**及其演进体系，各化学工步间以高纯超纯水（UPW）漂洗隔开，避免强酸强碱直接中和放热或产生盐类沉淀：
+经典前道 RCA 衍生清洗序列在每两步酸碱化学槽之间均强制穿插高纯超纯水（UPW）快排溢流漂洗（QDR / OFR），防止强酸强碱直接中和暴沸或析出盐类结晶：
 
 <div class="flowloop">
   <div class="flowline">
-    <div class="flow-step"><strong>装篮 / 装载</strong><span class="zf-meta">50–100 片批 / 单片</span></div>
+    <div class="flow-step"><strong>装篮 / 入腔</strong><span class="zf-meta">50–100 片批 / 单片</span></div>
     <div class="flow-arrow">→</div>
-    <div class="flow-step"><strong>去有机 / 去氧化</strong><span class="zf-meta">SPM / DHF / BOE</span></div>
+    <div class="flow-step"><strong>去有机 / 剥氧化</strong><span class="zf-meta">SPM / DHF / BOE</span></div>
     <div class="flow-arrow">→</div>
-    <div class="flow-step"><strong>UPW 漂洗</strong><span class="zf-meta">QDR / OFR 隔离</span></div>
+    <div class="flow-step"><strong>UPW 隔离漂洗</strong><span class="zf-meta">QDR / OFR 冲酸</span></div>
     <div class="flow-arrow">→</div>
-    <div class="flow-step"><strong>SC-1 / SC-2</strong><span class="zf-meta">去颗粒 + 去金属</span></div>
+    <div class="flow-step"><strong>SC-1 / SC-2</strong><span class="zf-meta">去颗粒 + 螯合金属</span></div>
     <div class="flow-arrow">→</div>
-    <div class="flow-step"><strong>最终漂洗</strong><span class="zf-meta">监控电阻率/TOC</span></div>
+    <div class="flow-step"><strong>终漂洗监测</strong><span class="zf-meta">电阻率 + 在线 TOC</span></div>
     <div class="flow-arrow">→</div>
-    <div class="flow-step"><strong>无水印干燥</strong><span class="zf-meta">IPA / Marangoni / scCO₂</span></div>
+    <div class="flow-step"><strong>无水印干燥</strong><span class="zf-meta">Marangoni / scCO₂</span></div>
   </div>
-  <div class="flowloop-return">干燥完成瞬间，裸硅表面暴露于空气，全厂最严苛的 Pre-Gate / Pre-Diff / Pre-Epi Q-time 倒计时正式启动</div>
+  <div class="flowloop-return">干燥完成（Dry-Complete）瞬间裸硅暴露空气，Pre-Gate / Pre-Diff / Pre-Epi 等硬 Q-time 走廊正式开始倒计时</div>
 </div>
 
-### 上下游物理衔接
-- **上游（Etch / Ash / IMP / CMP）**：承接刻蚀聚合物、注入碳化胶壳（需 SPM/DIO₃ 剥离）及 CMP 残留磨粒（Post-CMP 清洗窗仅 **30–60 min**）；
-- **下游（Diffusion Furnace / Epi / Thin Film / Litho）**：HF-last 洗净后的疏水裸硅表面会迅速再生自然氧化层（Native Oxide），必须在 **1–8 小时**内进入炉管、外延或栅氧沉积；同时存在典型的 **WET 批量（2–4 Lot）与炉管批量（6 Lot）错配**问题。
+- **上游输入耦合**：承接干法刻蚀氟碳聚合物、铝刻蚀残余 $\text{Cl}^-$（吸潮即电化学断线）、高剂量注入 ~100 nm 碳化胶壳及 CMP 纳米磨粒浆料（Post-CMP 干涸硬化窗仅 **30–60 min**）；
+- **下游输出耦合**：HF-last 疏水裸硅必须在 **1–8 小时**（极紧层 15–60 min）内进入炉管、外延或原子层沉积，且天然面临 **批量湿法槽（2–4 Lot）向大批量立式炉管（4–6 Lot）供料的容量错配**。
 
 ---
 
-## 3 核心湿法化学机理与干燥技术演进
+## 3 核心湿法化学机理与干燥毛细力学 {#chemistry}
 
-### 3.1 主流湿法化学体系对比
+### 3.1 六大主流湿法化学体系与反应边界
 
-| 化学体系 | 核心成分与典型温区 | 核心去除对象与化学机理 | 关键工艺约束与调度痛点 |
+| 化学体系 | 配比与工作温区 | 核心去除机理 | 关键工艺劣化与调度痛点 |
 | :--- | :--- | :--- | :--- |
-| **SPM（Piranha）** | $\text{H}_2\text{SO}_4 + \text{H}_2\text{O}_2$，**90–110 °C** | 强氧化消化重度有机物、残胶与注入碳化壳；在硅面形成 1.0–1.2 nm 亲水化学氧化层 | $\text{H}_2\text{O}_2$ 高温剧烈热分解（$2\text{H}_2\text{O}_2 \to \text{O}_2\uparrow + 2\text{H}_2\text{O}$），未补液寿命仅 **~4 h**；硫酸高黏度难漂洗，残留硫化物吸潮致 **Haze 雾化缺陷** |
-| **SC-1（APM）** | $\text{NH}_4\text{OH} : \text{H}_2\text{O}_2 : \text{H}_2\text{O}$（低氨稀配 0.05–0.25:1:5），**50–80 °C** | 微刻蚀剥离颗粒与微量有机物；碱性下硅与 $\text{SiO}_2$ 颗粒同带负电，靠 **Zeta 电位静电排斥**防再吸附 | 氨水偏高会恶化硅表面粗糙度损伤栅氧 $Q_{BD}$；氨挥发与双氧水分解使未补液寿命仅数小时 |
-| **SC-2（HPM）** | $\text{HCl} : \text{H}_2\text{O}_2 : \text{H}_2\text{O}$（1:1:5–6），**75–80 °C**（W 金属降至 65 °C） | 酸性螯合溶解碱金属与过渡金属离子（含 SC-1 阶段吸附金属） | 酸性下颗粒与硅呈静电吸引，必须经 $0.05\text{ }\mu\text{m}$ PTFE 过滤循环，无法替代 SC-1 去颗粒 |
-| **DHF / BOE** | 稀释 HF（5:1 至 1000:1）；BOE 为 $\text{NH}_4\text{F} + \text{HF}$（7:1/10:1），室温 | 精准剥离自然氧化层、化学氧化层与牺牲 $\text{SiO}_2$；BOE 缓冲 pH 维持稳定刻蚀率（片内 $< 1\%$、片间 $< 2\%$） | HF-last 产生 $\text{Si-H}$ 疏水表面，易吸水洗颗粒并迅速再生自然氧化层，是全厂最严苛 **Q-time 起点** |
-| **热磷酸（Hot $\text{H}_3\text{PO}_4$）** | 80–85 wt% 浓磷酸，**165–180 °C** 回流沸腾 | STI 硬掩模与 3D NAND 牺牲 $\text{Si}_3\text{N}_4$ 选择性剥离（65–105 Å/min；$\text{Si}_3\text{N}_4:\text{SiO}_2 > 80:1$，$\text{Si}_3\text{N}_4:\text{Si} > 500:1$） | 见下述水分-沸点耦合、石英槽 $180\text{–}200\text{ }^\circ\text{C}$ 上限与 **60–120 ppm 溶解硅双边窗口** |
-| **功能水与 BEOL 溶剂/半水基** | $\text{DIO}_3$、$\text{CO}_2\text{W}$；NMP/PGMEA（65–75 °C）或 ST250/ICS8000/EKC（40–60 °C） | $\text{DIO}_3$ 低成本去胶；$\text{CO}_2\text{W}$ 防静电与保护金属；半水基去 $\text{CF}_x/\text{CuF}_x$ 聚合物（Cu/Low-k 刻蚀 $< 5\text{ Å/min}$） | 严控液相溶解氧（DO）防铜腐蚀与电偶腐蚀；严防裸铜**光致铜迁移**；需高效溶剂回收降 CoO |
+| **SPM（Piranha 硫酸双氧水）** | $\text{H}_2\text{SO}_4 + \text{H}_2\text{O}_2$（2:1 至 4:1），**90–130 °C** | 强氧化消解重度有机物与碳化胶壳，生成 1.0–1.2 nm 亲水化学氧化层 | $2\text{H}_2\text{O}_2 \to 2\text{H}_2\text{O} + \text{O}_2\uparrow$ 剧烈热分解，未补液寿命 **~4 h**；高黏度硫酸漂洗不净吸潮会生成硫酸铵 **Haze 雾化缺陷** <span class="ev ev--a">A 文献/SEMI</span> |
+| **SC-1（APM 氨水双氧水）** | $\text{NH}_4\text{OH}:\text{H}_2\text{O}_2:\text{H}_2\text{O}$（稀配 0.05–0.25:1:5），**45–75 °C** | 氧化-微刻蚀抬离颗粒，碱性 pH 下硅片与颗粒同带负 Zeta 电位靠**静电排斥**防再吸附；常辅以兆声波（Megasonic） | $\text{NH}_3$ 挥发与 $\text{H}_2\text{O}_2$ 分解致配比漂移（氨偏高恶化表面粗糙度伤 GOI）；**脆弱纳米鳍片/栅线必须禁开兆声波防图形击碎** |
+| **SC-2（HPM 盐酸双氧水）** | $\text{HCl}:\text{H}_2\text{O}_2:\text{H}_2\text{O}$（1:1:5–6），**65–80 °C** | 强酸环境形成可溶性氯络合物溶解碱金属及 Fe/Cu/Al 过渡金属离子 | 酸性下颗粒与硅表面呈静电吸引，须依赖 $\le 0.05\text{ }\mu\text{m}$ PTFE 循环过滤，不可替代 SC-1 |
+| **DHF / BOE（稀氢氟酸 / 缓冲液）** | DHF 5:1–1000:1；BOE 为 $\text{NH}_4\text{F}+\text{HF}$，室温 **20–25 °C** | 选择性剥离自然氧化层与牺牲 $\text{SiO}_2$；BOE 恒定 $\text{F}^-/\text{HF}_2^-$ 浓度保刻蚀均匀性（片内 $<1\%$） | HF-last 形成高活性 $\text{Si-H}$ 疏水表面，易吸附气液界面微粒并启动最严苛 **Native Oxide Q-time** |
+| **热磷酸（Hot $\text{H}_3\text{PO}_4$）** | 80–85 wt% 浓磷酸，**160–180 °C** 回流沸腾 | STI 硬掩模与 3D NAND 牺牲层 $\text{Si}_3\text{N}_4$ 高选择比各向同性剥离（65–105 Å/min，对 $\text{SiO}_2$ 选择比 **>80:1**） | 见下述精确水解方程、沸点-水分耦合与 **60–100 ppm 量产硅浓度窗口（>120 ppm 背镀析出红线）** |
+| **功能水与 BEOL 半水基溶剂** | $\text{DIO}_3$（臭氧水）、$\text{CO}_2\text{W}$；ST250 / EKC / 有机溶剂 **40–70 °C** | $\text{DIO}_3$ 环保去胶；$\text{CO}_2\text{W}$ 降电阻防静电腐蚀；半水基剥离 $\text{CF}_x/\text{CuF}_x$ 聚合物（Cu/Low-k 损 $<5\text{ Å/min}$） | BEOL 必须严控溶解氧（DO $<10\text{ ppb}$）与避光，防止**电偶腐蚀与光致铜离子迁移（Photo-assisted Cu Corrosion）** |
 
-#### 热磷酸选择性剥离氮化硅的双重反应与溶解硅双边窗口
-热磷酸剥离 $\text{Si}_3\text{N}_4$ 与副反应刻蚀 $\text{SiO}_2$ 的核心化学方程如下：
+#### 热磷酸选择性剥离氮化硅的精确水解方程与溶解硅双边窗口 {#hot-phosphoric}
+高温浓磷酸中，真正破坏 $\text{Si-N}$ 键的是水分子在质子催化下的亲核水解反应，生成精确配平的**磷酸铵**与**偏硅酸（硅酸水合物）**，同时伴随对 $\text{SiO}_2$ 的可逆副反应 <span class="ev ev--a">A 文献/SEMI</span>：
 
-$$3\text{Si}_3\text{N}_4 + 27\text{H}_2\text{O} + 4\text{H}_3\text{PO}_4 \longrightarrow 4(\text{NH}_2)_3\text{PO}_2 + 9\text{H}_2\text{SiO}_3$$
+$$3\text{Si}_3\text{N}_4 + 27\text{H}_2\text{O} + 4\text{H}_3\text{PO}_4 \longrightarrow 4(\text{NH}_4)_3\text{PO}_4 + 9\text{H}_2\text{SiO}_3$$
 
-$$\text{SiO}_2 + 2\text{H}_2\text{O} \longrightarrow \text{Si(OH)}_4$$
+$$\text{SiO}_2 + 2\text{H}_2\text{O} \rightleftharpoons \text{Si(OH)}_4$$
 
-该工艺是 WET 调度刚性最高的槽体，受三大物理边界锁死：
-1. **水分-沸点强耦合**：鲜酸（80–85%）沸点低于工艺温度，整槽换液必须长时间蒸发脱水升温（量产常配独立预热槽先预热至 80–120 °C）；
-2. **石英槽热上限**：石英内壁严禁超过 200 °C，超过 180 °C 磷酸会沿石英微裂纹蚀刻诱发漏液；
-3. **溶解硅浓度双边窗口**：新酸缺硅会过度攻击底层 $\text{SiO}_2$，必须以硅酸盐或假片**润槽（Seasoning）**提升溶解硅（165 °C 下维持 **110–120 ppm** 获峰值选择比）；但一旦超过溶解度上限（常规 60–110 ppm，165 °C 严防超过 **120 ppm**），便会析出 $\text{SiO}_2$ 沉淀造成致命颗粒爆片。
+根据勒夏特列化学平衡原理，溶液中积累的溶解硅（偏硅酸/原硅酸）会强力抑制第二个副反应，从而大幅拉高 $\text{Si}_3\text{N}_4 : \text{SiO}_2$ 刻蚀选择比。该槽体因此成为全厂调度刚性最强的湿法单元：
+1. **水分-沸点强耦合**：85 wt% 新鲜磷酸常压沸点约 158 °C，整槽换液后必须长时间加热蒸发脱水并自动微量补水（DIW Spiking）才能精准锁定 165 °C 沸点；
+2. **石英槽壁 180–200 °C 热蚀上限**：内壁超 180 °C 磷酸会沿石英微裂纹加速腐蚀导致穿孔漏酸；
+3. **溶解硅浓度双边窗口（量产安全窗 vs 饱和析出红线）** <span class="ev ev--a">A 文献/SEMI</span> <span class="ev ev--d">D 厂内标定</span>：
+   - **下限（防咬穿氧化硅）**：新酸溶解硅 ~0 ppm 时对 $\text{SiO}_2$ 选择比极低（仅 ~30:1），严禁直跑产品，必须先投硅片假片**润槽（Seasoning）**或定量注入硅添加剂；
+   - **量产稳态安全窗 vs 专利极限峰值**：在 165 °C 标准工况下，**量产线常规将溶解硅稳态控制在 `60–100 ppm` 安全操作窗**（靠 Bleed-and-Feed 排旧补新维持）；部分高选择比专利或 3D NAND 深层剥离配方会推高至 **`110–120 ppm` 极限峰值区**获取 >100:1 选择比，但 **165 °C 磷酸中硅的饱和溶解度极限就在 `~120 ppm`**——一旦越过 **120 ppm**（或局部温度跌落），硅酸即发生不可逆过饱和聚合与**氧化硅背镀析出（Silica Redeposition）**，在晶圆沟槽内沉积海量纳米胶体颗粒导致整槽报废！
 
-### 3.2 干燥技术演进：防高纵横比图案倒塌
-
-当先进节点微纳结构进入高深宽比（Aspect Ratio $\ge 10:1$，特征尺寸 $< 30\text{–}40\text{ nm}$）时，传统甩干或蒸发干燥在狭窄沟槽内形成气-液弯月面，依据 **Young-Laplace 方程** 产生巨大毛细管拉应力 $\Delta P$：
-
-$$\Delta P = \frac{2\gamma \cos\theta}{d}$$
-
-其中 $\gamma$ 为液体表面张力，$\theta$ 为接触角，$d$ 为微结构间距。水的高表面张力在极小 $d$ 下轻易压垮纳米鳍片或电容柱，导致不可逆的**图案倒塌（Pattern Collapse）**。干燥技术由此演进为三代路线：
-
-1. **Spin Dry（旋转甩干）→ IPA 蒸汽 / Marangoni（表面张力梯度，STG）与低压干燥（HiLPD）**：利用异丙醇（IPA）蒸汽在水膜表面形成表面张力梯度，将水膜无痕拉离晶圆，大幅消除水印与常规倒塌（如批量槽 SCREEN FC-3100 的 HiLPD）；但在 1x nm 以下高深宽比结构中仍难完全杜绝倒塌；
-2. **表面改性法（SMM）**：干燥前涂覆化学表面改性剂增大接触角 $\theta$ 削弱毛细力，但增加额外化学步骤与腔室耗时；
-3. **超临界 $\text{CO}_2$ 干燥（$\text{scCO}_2$）**：二氧化碳临界点温和（**$T_c = 31.1\text{ }^\circ\text{C}$，$P_c = 7.38\text{ MPa}$**）。进入超临界态后无气液相界面，**表面张力 $\gamma$ 严格归零**，$\Delta P = 0$，配合极低黏度与高扩散系数深入纳米沟槽实现零倒塌干燥。代价是引入了**清洗腔与专用高压 $\text{scCO}_2$ 干燥腔（如 TEL CELLESTA SCD）的节拍失配与湿态液膜转移零等待红线**。
+### 3.2 干燥毛细力学与超临界 $\text{CO}_2$ 演进
+高深宽比（AR $\ge 10:1$，间距 $d < 30\text{ nm}$）纳米结构脱水时，气液弯月面按 **Young–Laplace 方程**产生横向毛细拉应力 $\Delta P = \frac{2\gamma \cos\theta}{d}$ <span class="ev ev--a">A 文献/SEMI</span>。纯水表面张力高达 $72.8\text{ mN/m}$（20 °C），足以拉塌 FinFET 鳍片与 DRAM 电容柱。工业干燥历经三代跨越：
+- **Spin Dry → IPA Marangoni / 低压表面张力梯度干燥（STG / HiLPD）**：以 IPA 蒸汽（$\gamma \approx 21.7\text{ mN/m}$）构造表面张力梯度将水膜剥离，支撑至 1x nm 常规层；
+- **表面改性（SMM）**：疏水硅烷化修饰使 $\theta \to 90^\circ$，增加腔内反应耗时；
+- **超临界 $\text{CO}_2$ 干燥（$\text{scCO}_2$，$T_c = 31.1\text{ }^\circ\text{C},\ P_c = 7.38\text{ MPa}$）** <span class="ev ev--b">B 原厂规格</span>：用 IPA 置换水后转入高压腔注入超临界 $\text{CO}_2$，因超临界态**无气液相界面、表面张力 $\gamma \equiv 0$**，彻底根除图案倒塌，但引入了**常压湿洗腔向稀缺高压 $\text{scCO}_2$ 腔带液膜转移（防干涸零等待）**的机内瓶颈耦合。
 
 ---
 
-## 4 Batch 批量湿法槽 vs. Single-Wafer 单片旋转清洗机架构对决
+## 4 Batch 批量湿法槽 vs. Single-Wafer 单片旋转清洗机对决 {#equipment}
 
-300mm 湿法设备长期分化为两大硬件范式。需要破除“批量高产能、单片低产能”的旧观念：凭借 20–24 腔叠层并行与双机械手，新一代单片清洗机的目录标称峰值 WPH 已追平甚至反超批量槽；真正的经济分界线在于**单步工艺时长**——短节拍（60–90 s）归单片、长刻蚀（10–30 min，如热磷酸去 SiN）归批量。
-
-| 对比维度 | Batch 批量浸泡式湿法槽（Wet Bench） | Single-Wafer 单片旋转清洗机（Spin Cleaner） |
+| 对比维度 | Batch 批量浸泡湿法槽（Wet Bench） | Single-Wafer 单片旋转清洗机（Spin Cleaner） |
 | :--- | :--- | :--- |
-| **典型标杆机型** | **SCREEN FC-3100**（7 模块，HiLPD，650–1,000 WPH）、FC-821L（半节距节能槽）；**TEL EXPEDIUS / i**（1,000 WPH 级） | **SCREEN SU-3200**（12 腔，800 WPH）、**SU-3300/3400**（24 腔，1,200 WPH）；**TEL CELLESTA-i**（20 腔）、**CELLESTA SCD**（集成 $\text{scCO}_2$）；**Lam DV-Prime**（8 腔）、**EOS**（16 腔，溶剂回收/背面控翘曲） |
-| **物理拓扑与装量** | 线性导轨多槽串联 + 多台传送机械臂（Hoist）；整篮 **2–4 Lot（50–100 片）** 同步浸泡 | 叠层塔式高密度多腔并行（8–24 腔）+ 旋转卡盘 + 多层升降分流回收杯（Multi-Cup Drain） |
-| **药液使用方式** | 槽体循环复用（循环泵 + 加热器 + 过滤器 + 自动补液）；存在槽液老化与批内交叉污染 | 逐片喷淋新鲜药液（或精馏回收溶剂）+ 动态直喷混合（DDI）+ 兆声/二流体/刷洗；**零片间交叉污染** |
-| **产能与时长经济性** | 30 min 长刻蚀（热磷酸）仍可输出 **200–400+ WPH**；CapEx 较低 | 60–90 s 短清洗可兑现 **800–1,200 WPH** 且零组批等待；但 30 min 长刻蚀即便 24 腔上限仅 48 WPH |
-| **局部故障降级弹性** | **木桶效应**：唯一干燥器、DHF 槽或主 Hoist 宕机即全停（仅双冗余槽可半速降级） | **优雅腔室降级**：12 腔坏 1 腔保留 91.7%，24 腔坏 1 腔保留 95.8%（但若坏稀缺 $\text{scCO}_2$ 腔则产能腰斩） |
-| **核心 RTD 调度难点** | 兼容族组批博弈（BT vs 利用率）、无等待机械臂调度（HSP）、槽液寿命与换液停机 | 腔室化学管路/废液杯权限切分、清洗腔与 $\text{scCO}_2$ 高压腔内瓶颈协同、Batch/SW 动态分流 |
+| **主流标杆机型** | **SCREEN**：FC-3100（HiLPD，650–1,000 WPH）、FC-821L；**TEL**：EXPEDIUS™ / i <span class="ev ev--b">B 原厂规格</span> | **SCREEN**：SU-3200（12 腔）、SU-3300/3400（24 腔）；**TEL**：CELLESTA™-i（20 腔）/ SCD（集成 $\text{scCO}_2$）；**Lam**：DV-Prime® / EOS® <span class="ev ev--b">B 原厂规格</span> |
+| **物理拓扑与装量** | 线性串联化学/漂洗槽 + 2–3 台龙门机械臂（Hoist）；单篮 **50–100 片（2–4 Lot）** | 塔式叠层 8–24 腔并行 + 旋转卡盘 + 多层升降分流杯（Multi-Cup） |
+| **标称峰值 vs 实测产能** | **30 min 长刻蚀（热磷酸）仍稳出 200–400+ WPH**，单位化学品与纯水 CoO 低 | 24 腔目录峰值标称达 **800–1,200 WPH** <span class="ev ev--b">B 原厂规格（极短配方目录峰值）</span>（常规多步药液+干燥配方实测约 300–650 WPH；若跑 30 min 长刻蚀上限跌至 **48 WPH**） |
+| **交叉污染与背面保护** | 整篮共享循环药液，存在背面→正面颗粒/金属扩散及槽液记忆风险 | 单片喷淋新鲜药液（Single-Pass 或溶剂精馏），可单面保护背面/斜角，**零片间交叉污染** |
+| **局部故障降级弹性** | **串联木桶效应**：唯一干燥槽、主 Hoist 或关键酸槽故障即整机 100% 停摆 | **并行优雅降级**：12/24 腔屏蔽 1 腔仍保 **91.7% / 95.8%** 产能（唯独稀缺 $\text{scCO}_2$ 高压腔坏 1 腔会腰斩产能） |
+| **RTD 调度核心矛盾** | BATC-II 组批等待 vs 利用率、机内无等待 HSP 死锁、双维度 RBL 与换液停机 | 腔室 4 路 CDS 管线与 Multi-Cup 匹配、跨药液冲杯开销、**兆声敏感图形禁入**、$\text{scCO}_2$ 内瓶颈 |
 
 ---
 
-## 5 CDS 供液、Bath 寿命衰减与 Bleed-and-Feed 机制
+## 5 CDS 供液、UPW 极限监控与 ESHS 高温防爆沸红线 {#cds-upw}
 
-### 5.1 化学供液系统（CDS）与物理能力矩阵锁死
-CDS 将大宗槽罐或化学品桶内的酸碱溶剂经双层防漏套管、稳压阀与点用过滤（POU）送达机台；前道 ppt 级产线管路必须采用符合 **SEMI C90** 低析出规范的 PFA 组件。由于单片清洗机每腔物理接入管路有限（通常仅 4 路药液）且多层废液回收杯必须按**酸、碱、有机溶剂、高纯水**严格化学分流，即便两台硬件型号完全一致，只要 CDS 干线、回收回路或热磷酸预热槽配置不同，在 MES 能力矩阵中便不可互替。
-
-### 5.2 Bath 寿命衰减、Bleed-and-Feed 与在线监测
-批量槽液是典型的**“不可见非线性退化资源”**，受时间热分解（SPM/SC-1）与加工片数污染累积（颗粒/金属/硅浓度）双重衰减。现代 Fab 通过三层手段打破静态定时盲换：
-- **自动补液（Spiking）与 Bleed-and-Feed（排旧补新）**：按片数或在线分析反馈定额排出部分老化槽液并补入新鲜预热酸/双氧水，显著拉长全槽更换（Dump & Fill）周期；
-- **在线浓度与水质监测**：热磷酸槽部署在线硅/水分/磷酸分析仪（如 ECI QUALISURF QSF-500）闭环控制溶解硅与润槽；UPW 末端除监控电阻率（$> 18.2\text{ M}\Omega\cdot\text{cm}$）外，必须结合**在线 TOC 分析仪**（检出限低至 $0.02\text{ }\mu\text{g/L}$）与 **185 nm UV 灯管光强**（跌破 70% 即失活，仅看电阻率会漏报树脂末期有机物释放）；
-- **换液复机资格认证**：每次 Dump & Fill 后均需执行颗粒扫描、刻蚀速率控片及 **TXRF / VPD-ICP-MS** 痕量金属验证。
-
-### 5.3 批量槽卡死防过刻与 ESHS 安全红线
-批量槽满载 50–100 片高价值晶圆时若发生 Hoist 机械臂卡死或急停（EMO），处置必须严守分级化学安全红线：
-- **常温稀酸/稀碱（DHF/BOE/低温 SC-1）**：快排药液并切入大流量 UPW 溢流淹没冲洗，终止过刻并保湿防干涸水印；
-- **高温浓硫酸 SPM（90–110 °C）与沸腾热磷酸（165–180 °C）**：**严禁直接猛冲常温超纯水！** 浓硫酸遇水剧烈放热、165 °C 磷酸遇冷水瞬间汽化暴沸，极易引发强酸喷溅与石英槽炸裂。必须立刻断电、关盖强排风，优先垂直提离转热水漂洗；彻底卡死则宁可报废单批晶圆，也必须走耐高温安全排酸冷却预案。
+1. **CDS 管线与 Multi-Cup 硬锁能力矩阵**：前道 ppt 级管路强制采用符合 **SEMI C90** 低析出规范的高纯 PFA 阀件 <span class="ev ev--a">A 文献/SEMI</span>。单片清洗机单腔物理仅接 3–5 路药液且多层回收杯按**酸 / 碱 / 有机溶剂 / 含氟废液**物理隔离（防废液管内酸碱反应或有机混合爆炸），故同型号机台只要管路配置不同在 MES 中即不可互替。
+2. **UPW 25 °C 热力学电阻率极限与多维水质联锁**：25 °C 下纯水仅由 $\text{H}^+$ 与 $\text{OH}^-$ 本征电离决定的理论电阻率极限为 **~18.18–18.24 MΩ·cm**（SEMI F63 / ASTM D5127 Type E-1.2/1.3 标准 <span class="ev ev--a">A 文献/SEMI</span>），产线在线电阻率稳态运行于 **~18.18–18.2 MΩ·cm**，预警/联锁下限通常设于 **18.05–18.1 MΩ·cm** <span class="ev ev--d">D 厂内标定</span>。但非离子态有机物与胶体硅不导电——抛光混床树脂末期或 **185 nm UV 杀菌脱碳灯管**光强衰减 <70% 时，电阻率仍高于 18.05 MΩ·cm 却已爆发有机物污染，故必须联锁**在线 TOC（$<1\text{ ppb}$，高敏达 $0.02\text{ }\mu\text{g/L}$）**、溶解氧（DO）与液相颗粒计。
+3. **批量槽 Hoist 卡死分级 ESHS 安全红线**（SEMI S17 / S21 <span class="ev ev--a">A 文献/SEMI</span>）：
+   - **常温稀酸/稀碱槽（DHF/BOE/SC-1）**：快排酸并大流量 UPW 溢流淹没终止过刻；
+   - **高温浓硫酸 SPM（90–130 °C）与沸腾热磷酸（165–180 °C）**：**绝对严禁向热浓酸槽直冲常温超纯水！** 水入热浓硫酸剧烈放热、入 165 °C 热磷酸瞬间汽化暴沸将炸裂石英槽喷溅强酸。必须断加热、锁防护门强排风，能垂直提篮则移入温水漂洗，机械彻底卡死则宁可报废槽内 50–100 片晶圆也绝不违规冲冷水。
 
 ---
 
-## 6 五级洁净隔离、Native Oxide 生长与 Q-time 走廊起点
+## 6 五级污染隔离带与 Native Oxide 走廊起点 {#6-五级洁净隔离native-oxide-生长与-q-time-走廊起点}
 
-### 6.1 五级交叉污染隔离体系
-接触过金属或重度有机物的晶圆严禁回流前道超洁净机台。量产 300mm Fab 通常在物理与 MES 层面将 WET 刚性切分为五类隔离带（具体命名因厂而异）：
-1. **Level 1（FEOL Ultra-Clean）**：Pre-Gate / Pre-Oxide / Pre-Epi，SEMI Grade 5（10 ppt），绝禁暴露金属、重度光刻胶、CMP 浆料；
-2. **Level 2（FEOL Non-Critical）**：Post-Ash、常规 SPM 去胶、STI 热磷酸去 SiN，不与 Level 1 共享槽液；
-3. **Level 3（MEOL Contact / Metal）**：W / TiN / Co 接触孔清洗，严控金属凹陷与电偶腐蚀，绝对隔离 Cu/Au；
-4. **Level 4（BEOL Cu / Low-k）**：双大马士革刻蚀后清洗、Cu Post-CMP，与 FEOL 实行物理 + MES 双重死锁隔离；
-5. **Level 5（Backside / Bevel / Reclaim）**：3D NAND 背面调应力、斜角与再生片剥膜，隔离正面关键图形。
+### 6.1 五级交叉污染物理与 MES 硬隔离带
+1. **Level 1（FEOL Ultra-Clean）**：Pre-Gate / Pre-Oxide / Pre-Epi，SEMI Grade 5（单金属 $\le 10\text{ ppt}$ <span class="ev ev--a">A 文献/SEMI</span>），严禁任何金属、光刻胶或 CMP 浆料历史晶圆进入；
+2. **Level 2（FEOL Standard / Strip）**：常规 SPM 去胶、STI 热磷酸剥 SiN，与 Level 1 物理分槽；
+3. **Level 3（MEOL Contact / Refractory Metal）**：TiN / W / Co / Ru 接触孔清洗，严控电偶腐蚀，死锁隔离 Cu/Au；
+4. **Level 4（BEOL Cu / Low-k）**：双大马士革刻蚀后与 Cu Post-CMP 清洗，与前道实行机台 + FOUP 双重物理死锁；
+5. **Level 5（Backside / Bevel / Reclaim）**：背面薄膜剥离与控挡片再生，严防大颗粒污染正面图形。
 
-### 6.2 Native Oxide 生长动力学与 Q-time 走廊起点
-经 DHF/BOE 清洗剥离氧化层的 **HF-last Si(100)** 表面由 $\text{Si-H}$ 与约 10% 的 $\text{Si-F}$ 键钝化，但水洗 10 分钟后氟覆盖率骤降至数个百分点。在 25 °C、含水量 1.1% 的洁净室空气中，抗氧化钝化仅能维持**数十分钟量级**，随后表面迅速吸附水氧生长**自然氧化层（Native Oxide）**（温湿度或光照升高均显著加速）。外延前合格表面氧原子剂量需严控在 **$\le 5\times 10^{13}\text{ cm}^{-2}$**；随着先进节点热预算收紧，无法再靠高温 $\text{H}_2$ 烘烤去氧化，因此真实晶圆厂将 WET → Furnace/Epi 窗口严苛划定为 **1 小时、4 小时或 8 小时**。
-
-此外，**Post-CMP 至清洗（30–60 min）**防磨粒干涸、**Post-Metal Etch** 防 $\text{Cl}^-$ 电化学腐蚀断线，同样构成不可逆 Q-time 红线。**晶圆干燥完成出槽那一刻，表面从受控变为暴露，全厂 Q-time 走廊正式开始倒计时。**
+### 6.2 Native Oxide 生长动力学与走廊起点
+DHF/BOE 剥离氧化层后的 **HF-last Si(100)** 表面由 $\text{Si-H}$（及少量水洗 10 min 即水解脱落的 $\text{Si-F}$）钝化，暴露于洁净室湿空气数十分钟后即吸附水氧再生自然氧化层（详见 [Diffusion 工艺基础 §2.2](../basics/diffusion.md#native-oxide)）；低温选择性外延前表面残氧剂量更须严控在 **$\le 5\times 10^{13}\text{ atoms/cm}^2$** <span class="ev ev--a">A 文献/SEMI</span>。因此，**晶圆脱离干燥腔/干燥槽触发 `Dry_Complete` 硬件事件的精确毫秒，即为全厂 Pre-Diff / Pre-Epi / Pre-Gate 硬时间窗的法定零点**。
 
 ---
 
-## 7 工艺特征 → RTD 调度约束总映射
+## 7 工艺特征 → RTD 调度约束总映射（对齐 P0–P4 仲裁序列）
 
-| 工艺 / 物理特征 | 转化出的 RTD 调度约束 | 约束性质 | 对应派工分幅 |
+| 工艺 / 物理特征 | 转化出的 RTD 调度约束 | P0–P4 仲裁层级 | 对应派工分幅 |
 | :--- | :--- | :--- | :--- |
-| 批量槽 50–100 片兼容族浸泡 + 无等待过刻红线 | 兼容族组批（BATC-II 前瞻权衡）+ 机台内 HSP 无等待机械臂调度 + 配方成簇避免死锁 | 组批 + 内外耦合 | [Bath 寿命、组批合流与 HSP 调度](../clean/01-bath寿命与合流.md) |
-| SPM 4 h 热分解 + 热磷酸脱水升温与 60–120 ppm 硅浓度双边窗口 | 时间/片数双维度 RBL 硬校验、Opportunity Dump & Fill 对齐 WIP 波谷、润槽假片 OHT 预置 | 硬校验 + 换液协同 | [Bath 寿命、组批合流与 HSP 调度](../clean/01-bath寿命与合流.md) |
-| 五级污染隔离 + CDS 管路与 Multi-Cup 回收杯绑定 | P0 洁净度/化学体系绝对硬过滤；严控微型专机池单机宕机冲击；高洁净向无金属低洁净受控单向借机 | P0 硬过滤 | [Clean / Wet 清洗区派工档案](../clean/index.md) · [Bath 寿命与合流](../clean/01-bath寿命与合流.md) |
-| HF-last 自然氧化层再生 + WET(2–4 Lot) vs Furnace(6 Lot) 批量错配 | 虚拟 Pre-Gate 入口限流、异步 QMS（Kanban/MILP/RL）准入、QTCR 提权、干燥完成事件精确计时 | 跨站硬窗口 | [Q-time 走廊起点与入口限流协同](../clean/02-走廊起点.md) |
-| Batch 长刻蚀经济 vs Single-Wafer 短节拍零等待 + $\text{scCO}_2$ 腔瓶颈 | Batch/Single-Wafer 动态分流（急批/极紧 Q-time 走单片快车道）；$\text{scCO}_2$ 湿态转腔零等待 | 动态路由 | [Clean / Wet 清洗区派工档案](../clean/index.md) · [走廊起点](../clean/02-走廊起点.md) |
-| 批量槽 Hoist 卡死 ESHS 红线与死批占炉风险 | EAP 锁定滞留超刻秒数自动 Hold、`Tool_Hold` 停派并**即时释放下游炉管 Kanban 令牌** | 异常熔断 | [Q-time 走廊起点与入口限流协同](../clean/02-走廊起点.md) |
-
-### 核心标准与权威参考速查
-- **SEMI / ASTM 标准**：SEMI E10/E79（四因子 OEE）、SEMI F63/F75 & ASTM D5127（UPW 质量）、SEMI C28/C30/C44/C90（超高纯化学品与低析出 PFA 管路）、SEMI S17/S21（EMO 与安全互锁）。
-- **经典文献**：Reinhardt & Kern (*Handbook of Silicon Wafer Cleaning Technology*)；Scholl & Domaschke (2000, *IEEE TSM*) 湿法-炉管 Kanban Q-time 实证；Leung et al. (2004, *OR*) 多机械臂无等待 HSP；Kopp et al. (2020, *WSC*) SMT2020 QTCR 建模；Yang & Mönch (2025) 并行湿法站内外耦合调度。
+| 五级污染带、CDS 管线/Multi-Cup 分流及纳米脆弱图形怕兆声空化击碎 | 五级洁净度死锁、腔室管路匹配与 **Megasonic-Free 敏感层禁入硬过滤** | **P0 硬约束过滤** | [Clean 派工档案](../clean/index.md) · [01 · Bath 寿命与合流](../clean/01-bath寿命与合流.md) |
+| SPM ~4h 分解、热磷酸 60–100 ppm 量产硅窗（>120 ppm 析硅爆粒） | 时间/片数/在线浓度三源最保守 RBL 硬校验 + 升温尾声 OHT 预置润槽假片 | **P0 硬过滤 / P1 护栏** | [01 · Bath 寿命、组批合流与 HSP](../clean/01-bath寿命与合流.md) |
+| HF-last 自然氧化（1–8 h）、Post-CMP（30–60 min）与 WET(2–4 Lot)→DIFF(6 Lot) 错配 | 虚拟 Pre-Gate + 异步 QMS（Kanban/MILP/RL）入口限流（P0/P1）；已入环濒危批 QTCR **P1 救窗** | **P0 门控 / P1 救窗** | [02 · Q-time 走廊起点与入口限流](../clean/02-走廊起点.md) |
+| Hot Lot / 极紧 Q-time 批进批量槽面临凑批与换液长等待 | **P2 受控急单**直切 24 腔单片清洗机快车道（零凑批等待）或触发批量槽紧急半批放行 | **P2 受控战略急单** | [01 · Bath 寿命与合流](../clean/01-bath寿命与合流.md) |
+| 批量槽 50–100 片浸泡 + 机内龙门机械臂无等待 HSP + 单腔跨药液冲杯 | BATC-II 前瞻合流、HSP 路径兼容簇连排（护瓶颈槽）、单腔同化学连跑减 Cross-Chemical Rinse、机会换液合并 | **P3 区域效率优化** | [01 · Bath 寿命与合流](../clean/01-bath寿命与合流.md) |
+| 批量槽 Hoist 卡死 ESHS 红线 + UPW 水质波动（~3,181 L/片高水耗） | EAP 超刻自动 Hold、`Tool_Hold` 停派并**即时释放下游炉管 Kanban 令牌**；厂务水质预警联动关键层熔断 | **异常熔断与厂务闭环** | [02 · 走廊起点](../clean/02-走廊起点.md) · [03 · 水化指标与文献](../clean/03-水化指标与文献索引.md) |
 
 ---
 
-相关：[区域工艺基础总览](index.md) · [Clean / Wet 清洗区派工档案](../clean/index.md) · [Bath 寿命、组批合流与 HSP 调度](../clean/01-bath寿命与合流.md) · [Q-time 走廊起点与入口限流协同](../clean/02-走廊起点.md)
+相关：[区域工艺基础总览](index.md) · [Clean / Wet 清洗区派工档案](../clean/index.md) · [03 · 水化指标与文献索引](../clean/03-水化指标与文献索引.md) · [约束模型](../method/constraints.md)

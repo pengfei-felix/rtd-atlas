@@ -1,13 +1,23 @@
 ---
 title: Cluster 拓扑降级、Dedication 与靶材寿命
-description: TF 区域 300mm Cluster Tool 腔体级调度、四大物理拓扑单腔非线性降级预测、三层 Dedication 与污染隔离、靶材 kWh 分段与 CVD 累计膜厚防批中硬卡控及换靶错峰策略。
+description: TF 区域 300mm Cluster Tool 腔体级调度、四大物理拓扑单腔非线性降级预测、三层 Dedication 与污染隔离、靶材 kWh 分段、VECTOR MSSD 四站累计膜厚修正及换靶错峰策略。
+doc_type: "zone_method"
+maturity: "stable"
+version: "3.0"
+evidence_tier: "mixed"
+calibration_required: true
+wafer_scope: "300mm"
+semi_standards:
+  - "SEMI E10"
+  - "SEMI E79"
+  - "SEMI E116"
 ---
 
 # Cluster 拓扑降级、Dedication 与靶材寿命
 
 <div class="keyline" markdown>
 
-**在 TF 区域，物理拓扑决定“掉一腔还剩多少产能”，Dedication 决定“谁有资格做”，靶材与累计膜厚寿命决定“现在能不能完整跑完这一批”。** 三者必须合并为腔体级联合可用性引擎，任何一项退化成静态黑盒，都会在现场变成“幽灵产能”或批中良率事故。
+**在 TF 区域，物理拓扑决定“掉一腔还剩多少产能”，Dedication 决定“谁有资格做”，靶材与累计膜厚寿命决定“现在能不能完整跑完这一批”。** 三者必须合并为腔体级联合可用性引擎，任何一项退化成静态黑盒，都会在现场变成“幽灵产能”或批中良率事故。 <span class="badge badge--done">3.0</span>
 
 </div>
 
@@ -34,7 +44,7 @@ description: TF 区域 300mm Cluster Tool 腔体级调度、四大物理拓扑�
 ## 2 污染隔离、三层 Dedication 与有限度聚合
 
 ### 2.1 污染硬隔离与 Bounded Campaigning
-- **P0 金属与化学隔离**：严格执行 **FEOL Non-Cu vs BEOL Cu** 全链路物理隔离（机台、FOUP、传输路径、备件全隔离），以及 CVD/ALD 内部含氟（$\text{WF}_6$）/无氟、掺杂（PSG/BPSG）/本征介质、Low-k/SiN 的分腔硬隔离；
+- **金属与化学硬隔离**：严格执行 **FEOL Non-Cu vs BEOL Cu** 全链路物理隔离（机台、FOUP、传输路径、备件全隔离），以及 CVD/ALD 内部含氟（$\text{WF}_6$）/无氟、掺杂（PSG/BPSG）/本征介质、Low-k/SiN 的分腔硬隔离；
 - **有限度同配方/同温区聚合（Bounded Campaigning）**：CVD/ALD 跨化学体系切批会触发强制 $\text{NF}_3$ 干洗 + 200 nm 润腔，跨大热容 AlN 加热盘温区切批承受漫长热滞后。RTD 对同化学、同温区批次赋予聚合加分，同时必须配置**最大等待防饿死上限（Starvation Guard）**与 Hot Lot / Q-time 强插机制。
 
 ### 2.2 三层 Dedication：用“软绑定 + R2R 预补偿”打破死锁
@@ -59,14 +69,17 @@ RTD 必须实时订阅 MES/EAP 腔室级计数，在派工发令前执行硬性�
 
 $$T_{\max} - T_{\text{curr}} \ge n_c \cdot h_{\text{recipe}} + \Delta_{\text{safety}}$$
 
-- **CVD / ALD 腔室**：$T_{\max}$ 为累计沉积膜厚清洗上限（常规 **1–5 µm**，高应力氧化硅可严苛至 **800 nm**，常规 PECVD 约 1,000–2,000 片），$T_{\text{curr}}$ 为当前已累计膜厚，$n_c$ 为本批由该腔承接的片数，$h_{\text{recipe}}$ 为单片目标膜厚，$\Delta_{\text{safety}}$ 为安全裕量；
+- **独立单腔 CVD / ALD**：$T_{\max}$ 为累计沉积膜厚清洗上限（常规 **1–5 µm**，高应力氧化硅可严苛至 **800 nm**，常规 PECVD 约 1,000–2,000 片），$T_{\text{curr}}$ 为当前已累计膜厚，$n_c$ 为本批由该腔承接的片数，$h_{\text{recipe}}$ 为单片目标膜厚，$\Delta_{\text{safety}}$ 为安全裕量；
+- **VECTOR MSSD 四站顺序沉积拓扑修正 <span class="ev ev--b">B 原厂规格</span>**：在对称 4 站顺序沉积腔（如 Lam VECTOR PECVD）中，每片晶圆依次在 S1–S4 四个工位各仅沉积 **$h_{\text{recipe}} / 4$**；但在整腔共享一个大真空容积与 RPS 干洗回路的物理结构下，**整腔总沉积膜厚仍按整腔累计核算**：
+  $$\Delta T_{\text{chamber}} = \sum_{s=1}^{4} \left(n_c \cdot \frac{h_{\text{recipe}}}{4}\right) = n_c \cdot h_{\text{recipe}}$$
+  而在 **ALTUS 非对称模式**（如 1 站 ALD W 成核 + 3 站 CVD W 体填充）中，必须分别核验成核站（$h_{\text{nuc}}$）与体填充站（$h_{\text{bulk}} / 3$）的局部沉积量及整腔干洗阈值，避免单工位寿命核算误差 4 倍。
 - **PVD 腔室**：将厚度替换为**单片溅射能耗（kWh）**与靶材剩余寿命比对。切忌只按片数计量——不同配方功率差异悬殊，按片数会严重低估高功率厚膜的靶材磨损。
 
-### 3.2 PVD 靶材分段寿命模型（系统自动计算，严禁手填）
+### 3.2 PVD 靶材分段寿命模型（系统自动计算，严禁手填） <span class="ev ev--d">D 厂内标定</span>
 
-平面磁控溅射形成环形刻蚀沟槽（Racetrack），靶材利用率通常仅 **25%–40%**（旋转靶 70%–85%），沟槽逼近安全极限（示意参考约原始厚度 **75%**）即须换靶，新靶换装后须执行约 **4 小时**功率爬坡**烧靶（Burn-in）**排渣脱气：
+平面磁控溅射形成环形刻蚀沟槽（Racetrack），靶材利用率通常仅 **25%–40%**（旋转靶 70%–85%），沟槽逼近安全极限（示意参考约原始厚度 **75%**）即须换靶，新靶换装后须执行约 **4 小时**功率爬坡**烧靶（Burn-in）**排渣脱气。下表分段区间为典型工程参考，**具体 kWh 百分比与反应溅射提前量必须按金属体系与厂内良率基线标定**：
 
-| 靶材分段 | 典型剩余 kWh 区间 | 物理状态与漂移特征 | RTD 派工准入策略 |
+| 靶材分段 | 典型剩余 kWh 区间 <span class="ev ev--d">D 厂内标定</span> | 物理状态与漂移特征 | RTD 派工准入策略 |
 | :--- | :--- | :--- | :--- |
 | **Break-in（烧靶/磨合）** | 100% → 95% | 新靶表面氧化层与微拉弧未完全稳定 | 强制完成 Burn-in + 挡片 Pasting，**禁止关键层** |
 | **Stable（稳态期）** | 95% → 30%（反应溅射 ~40%） | 溅射速率线性可预测（R2R 精准补偿） | 全配方正常派工（等级 A） |
@@ -98,4 +111,4 @@ chamber_grade = f(topology_health, contamination_group, dedication_class,
 
 ---
 
-相关：[TF 薄膜区派工档案](index.md) · [膜厚反馈与返工回路](02-膜厚反馈与返工.md) · [Etch 的 chamber 级建模](../etch/01-chamber级建模.md)
+相关：[TF 薄膜区派工档案](index.md) · [膜厚反馈与返工回路](02-膜厚反馈与返工.md) · [ECP 与半批量 ALD 调度](03-ECP与半批量ALD调度.md) · [TF KPI 与文献索引](04-KPI与文献索引.md)

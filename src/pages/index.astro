@@ -5,79 +5,115 @@ import DispatchSimulator from '../components/DispatchSimulator.tsx';
 import CimArchitecture from '../components/CimArchitecture.tsx';
 import { BASE, withBase, siteConfig } from '../lib/paths';
 
+const TRACKS = [
+  {
+    role: 'TRACK A · 新人 / 软件研发',
+    title: '从零理解半导体派工',
+    desc: '打通“物理约束为何不同于普通车间排程”→ 掌握统一数据 Schema 与脱敏回放样例。',
+    steps: [
+      { label: '动态瓶颈与工厂物理', slug: 'zones/bottleneck' },
+      { label: '约束四分类与建模原则', slug: 'method/constraints' },
+      { label: '统一核心数据模型', slug: 'method/data-model' },
+      { label: '脱敏日志样例库', slug: 'examples' },
+    ],
+  },
+  {
+    role: 'TRACK B · 一线 IE / RTD 运维',
+    title: '救火排障与现场治理',
+    desc: '从机台空转、Q-time 爆窗、Hot Lot 雪崩反推规则缺陷，用影子模式与口径把控上线。',
+    steps: [
+      { label: '症状诊断与人机博弈', slug: 'method/symptom-playbook' },
+      { label: 'Q-time 走廊治理', slug: 'topics/qtime-corridor' },
+      { label: '例外与 Hold 处置闭环', slug: 'topics/exception-and-hold' },
+      { label: 'Shadow Mode 与指标口径', slug: 'method/metrics' },
+    ],
+  },
+  {
+    role: 'TRACK C · CIM 架构师 / 算法',
+    title: '系统底座与数学优化',
+    desc: '剖析 GEM300/EDA 标准栈、千级事件高并发分片锁、CP-SAT 建模与 SMT2020 开源复现。',
+    steps: [
+      { label: 'SEMI 300mm 派工标准栈', slug: 'foundations/semi-standards' },
+      { label: '高并发引擎与容灾架构', slug: 'method/system-architecture' },
+      { label: 'L0–L5 与 CP-SAT / AI 边界', slug: 'method/solver-playbook' },
+      { label: 'SMT2020 开源基准复现', slug: 'method/simulation-replay-deep/04-SMT2020与开源复现' },
+    ],
+  },
+];
+
 const PILLARS = [
   {
     code: '01',
-    title: 'CIM 全景与 RTD 定位',
-    desc: '厘清 ERP/APS ↔ RTS ↔ RTD ↔ MES ↔ EAP ↔ MCS/AMHS 边界，拆解重入流与机台波动下的实时派工职责。',
+    title: '体系基础（Foundations）',
+    desc: '统一权威 P0–P4 仲裁漏斗、10 阶段中立能力模型、约束四分类、工厂物理与 SEMI 300mm 协议栈。',
     links: [
-      { label: 'APS/RTS/RTD 闭环', slug: 'method/aps-rts-rtd-loop' },
-      { label: '系统架构与接口', slug: 'method/system-architecture' },
-      { label: '重入流路径', slug: 'topics/reentrant-flow' },
+      { label: 'P0–P4 仲裁与参考能力模型', slug: 'common' },
+      { label: 'SEMI 300mm 派工标准栈', slug: 'foundations/semi-standards' },
+      { label: 'CIM / RTD 术语词典', slug: 'legend/glossary' },
     ],
   },
   {
     code: '02',
-    title: 'Fab 工艺区域派工图谱',
-    desc: '9 大前道工艺区统一体例：物理约束、现场症状、规则骨架、指标体系与工程避坑清单。',
+    title: '九区图谱（Fab Zones）',
+    desc: '单轨整合 00 工艺物理与派工专论，消除双树割裂与复读：约束、算法、SVG 图谱与文献溯源。',
     links: [
-      { label: '区域总览与流传图', slug: 'zones' },
-      { label: '动态瓶颈判定', slug: 'zones/bottleneck' },
-      { label: '九区工艺基础', slug: 'basics' },
+      { label: '九区流传全景总览', slug: 'zones' },
+      { label: 'Litho 光刻 / Etch 刻蚀', slug: 'litho' },
+      { label: 'Implant 标杆档案', slug: 'implant' },
     ],
   },
   {
     code: '03',
-    title: '核心规则引擎与 L0–L5 谱系',
-    desc: '通用规则四模块（G1–G4）、Filter → Score → Anti-thrashing 派工管道，以及从静态规则到求解器/RL 演进。',
+    title: '七大跨区闭环（Cross-Zone）',
+    desc: '打通单区看不见的系统耦合：Q-time 走廊、辅助资源与污染、重入流、AMHS、例外 Hold、APC/VM 与投料控制。',
     links: [
-      { label: '通用规则层总览', slug: 'common' },
-      { label: '规则库工程设计', slug: 'method/rule-library' },
-      { label: '求解器与算法选型', slug: 'method/solver-playbook' },
+      { label: 'Q-time 走廊治理', slug: 'topics/qtime-corridor' },
+      { label: '例外、Hold 与处置闭环', slug: 'topics/exception-and-hold' },
+      { label: 'APC / R2R、VM 与采样边界', slug: 'topics/apc-r2r-sampling' },
     ],
   },
   {
     code: '04',
-    title: '跨区关键专题',
-    desc: '打通单区看不见的系统性难题：Q-Time 走廊、AMHS/MCS 预搬送、投料控制（CONWIP）与指标冲突链。',
+    title: '引擎、算法与工程底座',
+    desc: '经典公式与故意空等、跨区组批、统一 L0–L5 与 CP-SAT 建模、Giga-Fab 高并发锁与容灾。',
     links: [
-      { label: 'Q-Time 走廊治理', slug: 'topics/qtime-corridor' },
-      { label: 'AMHS / MCS 联动', slug: 'topics/amhs-mcs-coupling' },
-      { label: '指标冲突链', slug: 'topics/metric-conflict' },
+      { label: '经典派工规则与故意空等', slug: 'method/dispatch-rules' },
+      { label: 'L0–L5、CP-SAT 与 AI 边界', slug: 'method/solver-playbook' },
+      { label: 'CIM 架构、高并发与容灾', slug: 'method/system-architecture' },
     ],
   },
   {
     code: '05',
-    title: '工程落地、仿真与脱敏样例',
-    desc: '从症状诊断反推规则缺陷，用 Shadow Mode、事件流回放与 A/B 门槛把控上线风险，附可复用数据样例。',
+    title: '验证、口径与脱敏样例',
+    desc: 'CT 六段分解与五条指标冲突链、Shadow Mode 与 SMT2020 复现、与 Schema 100% 对齐的脱敏样例。',
     links: [
-      { label: '症状诊断手册', slug: 'method/symptom-playbook' },
-      { label: '仿真与历史回放', slug: 'method/simulation-replay' },
+      { label: '指标口径与冲突验收', slug: 'method/metrics' },
+      { label: '仿真、回放与上线门禁', slug: 'method/simulation-replay' },
       { label: '脱敏数据样例库', slug: 'examples' },
     ],
   },
   {
     code: '06',
-    title: '术语表与参考图例',
-    desc: '约束四分类体系、半导体 CIM/RTD 缩略语词典与公开学术/行业参考资料索引。',
+    title: '交互实验室与权威文献总库',
+    desc: '10 大 Cleanroom 物理/调度 SVG 交互实验室，与按 A/B/C/D 四级证据标注的可检索文献索引。',
     links: [
-      { label: '约束四分类图例', slug: 'legend/constraint-types' },
-      { label: 'CIM / RTD 术语表', slug: 'legend/glossary' },
-      { label: '公开参考来源', slug: 'legend/sources' },
+      { label: '10 大交互实验室总览', slug: 'reference/labs' },
+      { label: '证据分级与文献检索库', slug: 'legend/sources' },
+      { label: '关于项目与维护规范', slug: 'about' },
     ],
   },
 ];
 ---
 
-<BaseLayout title="首页" description={siteConfig.description} currentSlug="" sidebar={false}>
-  <main class="min-w-0 flex-1 pb-12" data-pagefind-body>
+<BaseLayout title="首页" description={siteConfig.description} currentSlug="" sidebar={false} hasMath={false}>
+  <main class="min-w-0 flex-1 pb-12" data-pagefind-ignore>
     <!-- Hero 区 -->
     <section class="cleanroom-grid relative -mx-4 border-b border-[var(--border)] px-4 py-14 sm:py-18 lg:-mx-6 lg:px-6">
       <div class="mx-auto grid max-w-[82rem] items-center gap-10 lg:grid-cols-12">
         <div class="lg:col-span-7">
           <div class="inline-flex items-center gap-2 rounded-full border border-[var(--primary-border)] bg-[var(--primary-soft)] px-3 py-1 font-mono text-xs font-medium text-[var(--primary)]">
             <span class="h-1.5 w-1.5 rounded-full bg-[var(--primary)]"></span>
-            SEMICONDUCTOR FAB CIM · 8&quot; / 12&quot; FRONT-END
+            SEMICONDUCTOR FAB CIM · v3.0 · 300mm / 200mm FRONT-END
           </div>
 
           <h1 class="mt-5 text-4xl font-bold tracking-tight text-[var(--fg)] sm:text-5xl">
@@ -89,118 +125,162 @@ const PILLARS = [
 
           <p class="mt-5 max-w-2xl text-base leading-relaxed text-[var(--fg-secondary)]">
             不是算法名词表，也不是厂商宣传稿。站在 12 寸/8 寸前道 Fab 一线 CIM / IE 视角，系统拆解
-            <strong class="font-semibold text-[var(--fg)]">「一层工艺事实 × 两层派工规则 × 六大跨区闭环」</strong>
-            ——回答现场最核心的工程问题：某个 Lot 为什么该上这台机？哪些约束会把排程推翻？
+            <strong class="font-semibold text-[var(--fg)]">「九区工艺物理 × 权威 P0–P4 漏斗 × 七大跨区闭环 × 可计算沙盒」</strong>
+            ——把现场最核心的工程问题讲透：某个 Lot 为什么该上这台机？为何宁可故意空等也不急着投？
           </p>
 
           <div class="mt-7 flex flex-wrap items-center gap-3">
             <a
               href={withBase('zones')}
-              class="inline-flex items-center gap-2 rounded-lg bg-[var(--primary)] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[var(--primary-hover)] dark:text-slate-950"
+              class="inline-flex items-center gap-2 rounded-lg bg-[var(--primary)] px-5 py-2.5 text-sm font-semibold text-[var(--primary-fg)] shadow-sm transition hover:bg-[var(--primary-hover)]"
             >
-              进入区域图谱
+              进入九区图谱
               <span aria-hidden="true">→</span>
             </a>
             <a
               href="#simulator"
               class="inline-flex items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-5 py-2.5 text-sm font-semibold text-[var(--fg)] shadow-[var(--shadow-sm)] transition hover:border-[var(--primary-border)] hover:text-[var(--primary)]"
             >
-              体验派工沙盒
+              体验派工甘特沙盒
             </a>
             <a
-              href={withBase('method/symptom-playbook')}
+              href={withBase('reference/labs')}
               class="inline-flex items-center gap-1.5 px-3 py-2.5 text-sm font-medium text-[var(--fg-muted)] transition hover:text-[var(--primary)]"
             >
-              症状诊断手册 →
+              10 大交互实验室 →
             </a>
           </div>
 
           <!-- 量化规模条 -->
           <div class="mt-9 grid max-w-xl grid-cols-2 gap-4 border-t border-[var(--border)] pt-6 sm:grid-cols-4">
             <div>
-              <div class="font-mono text-2xl font-bold text-[var(--fg)]">9 × 2</div>
-              <div class="text-xs text-[var(--fg-muted)]">工艺基础 + 派工档案全覆盖</div>
+              <div class="font-mono text-2xl font-bold text-[var(--fg)]">6 大域</div>
+              <div class="text-xs text-[var(--fg-muted)]">正交收敛架构</div>
             </div>
             <div>
-              <div class="font-mono text-2xl font-bold text-[var(--primary)]">10</div>
-              <div class="text-xs text-[var(--fg-muted)]">交互式工艺与派工实验室</div>
+              <div class="font-mono text-2xl font-bold text-[var(--primary)]">9 区</div>
+              <div class="text-xs text-[var(--fg-muted)]">单轨融合工艺与派工</div>
             </div>
             <div>
-              <div class="font-mono text-2xl font-bold text-[var(--fg)]">95+</div>
-              <div class="text-xs text-[var(--fg-muted)]">结构化工程文档</div>
+              <div class="font-mono text-2xl font-bold text-[var(--fg)]">7 闭环</div>
+              <div class="text-xs text-[var(--fg-muted)]">跨区耦合专题</div>
             </div>
             <div>
-              <div class="font-mono text-2xl font-bold text-[var(--accent)]">L0–L5</div>
-              <div class="text-xs text-[var(--fg-muted)]">CIM/RTD 技术演进闭环</div>
+              <div class="font-mono text-2xl font-bold text-[var(--accent)]">10 Labs</div>
+              <div class="text-xs text-[var(--fg-muted)]">零外链 SVG 沙盒</div>
             </div>
           </div>
         </div>
 
-        <!-- 右侧矢量示意图：RTD 实时决策管道拓扑 -->
-        <div class="lg:col-span-5" data-pagefind-ignore>
+        <!-- 右侧矢量示意图：RTD P0–P4 实时决策漏斗 -->
+        <div class="lg:col-span-5">
           <div class="rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)] p-5 shadow-[var(--shadow-lg)]">
             <div class="mb-3 flex items-center justify-between border-b border-[var(--border)] pb-2.5 font-mono text-[11px] text-[var(--fg-muted)]">
-              <span>RTD REAL-TIME DISPATCH PIPELINE</span>
-              <span class="text-[var(--ok)]">● LIVE LOGIC</span>
+              <span>UNIFIED P0–P4 ARBITRATION PIPELINE</span>
+              <span class="text-[var(--ok)]">● SINGLE TRUTH</span>
             </div>
-            <svg viewBox="0 0 420 290" class="w-full" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="RTD 实时派工决策管道示意图">
-              <!-- 背景虚线框 -->
-              <rect x="8" y="8" width="404" height="274" rx="12" stroke="currentColor" stroke-opacity="0.08" stroke-dasharray="4 4" />
+            <svg viewBox="0 0 420 296" class="w-full" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="RTD P0-P4 统一五级派工仲裁漏斗示意图">
+              <rect x="8" y="8" width="404" height="280" rx="12" stroke="var(--border)" stroke-dasharray="4 4" />
 
-              <!-- 上游输入层 -->
-              <rect x="24" y="24" width="114" height="44" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
-              <text x="81" y="43" text-anchor="middle" fill="var(--fg)" font-size="11" font-weight="700" font-family="monospace">MES / WIP</text>
-              <text x="81" y="58" text-anchor="middle" fill="var(--fg-muted)" font-size="9">Lot · Q-Time · Route</text>
+              <!-- 输入层 -->
+              <rect x="24" y="22" width="114" height="42" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+              <text x="81" y="40" text-anchor="middle" fill="var(--fg)" font-size="11" font-weight="700" font-family="monospace">MES / WIP</text>
+              <text x="81" y="54" text-anchor="middle" fill="var(--fg-muted)" font-size="9">Lot · Q-Time · Hold</text>
 
-              <rect x="153" y="24" width="114" height="44" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
-              <text x="210" y="43" text-anchor="middle" fill="var(--fg)" font-size="11" font-weight="700" font-family="monospace">EAP / Tool</text>
-              <text x="210" y="58" text-anchor="middle" fill="var(--fg-muted)" font-size="9">Chamber · PM · RPT</text>
+              <rect x="153" y="22" width="114" height="42" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+              <text x="210" y="40" text-anchor="middle" fill="var(--fg)" font-size="11" font-weight="700" font-family="monospace">EAP / Tool</text>
+              <text x="210" y="54" text-anchor="middle" fill="var(--fg-muted)" font-size="9">Chamber · RFh · RPT</text>
 
-              <rect x="282" y="24" width="114" height="44" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
-              <text x="339" y="43" text-anchor="middle" fill="var(--fg)" font-size="11" font-weight="700" font-family="monospace">MCS / AMHS</text>
-              <text x="339" y="58" text-anchor="middle" fill="var(--fg-muted)" font-size="9">OHT ETA · Reticle</text>
+              <rect x="282" y="22" width="114" height="42" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+              <text x="339" y="40" text-anchor="middle" fill="var(--fg)" font-size="11" font-weight="700" font-family="monospace">MCS / AMHS</text>
+              <text x="339" y="54" text-anchor="middle" fill="var(--fg-muted)" font-size="9">OHT ETA · Reticle</text>
 
-              <!-- 汇聚箭头 -->
-              <path d="M81 68v18h129v12M210 68v30M339 68v18H210" stroke="var(--primary)" stroke-opacity="0.55" stroke-width="1.5" />
-              <polygon points="210,102 205,94 215,94" fill="var(--primary)" />
+              <path d="M81 64v14h129v12M210 64v26M339 64v14H210" stroke="var(--primary)" stroke-opacity="0.6" stroke-width="1.5" />
+              <polygon points="210,94 205,86 215,86" fill="var(--primary)" />
 
-              <!-- RTD 引擎核心三阶段 -->
-              <rect x="24" y="106" width="372" height="92" rx="10" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="1.4" />
-              <text x="38" y="124" fill="var(--primary)" font-size="10" font-weight="700" font-family="monospace">RTD DISPATCH ENGINE</text>
+              <!-- P0-P4 漏斗 -->
+              <rect x="24" y="98" width="372" height="120" rx="10" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="1.3" />
+              <text x="38" y="116" fill="var(--primary)" font-size="10" font-weight="700" font-family="monospace">RTD ARBITRATION FUNNEL (P0 → P4)</text>
 
-              <rect x="38" y="134" width="102" height="50" rx="7" fill="var(--bg-elevated)" stroke="var(--primary-border)" />
-              <text x="89" y="154" text-anchor="middle" fill="var(--fg)" font-size="11" font-weight="700" font-family="monospace">1. Filter</text>
-              <text x="89" y="170" text-anchor="middle" fill="var(--fg-muted)" font-size="9">资格 · 污染 · 硬约束</text>
+              <rect x="38" y="125" width="64" height="54" rx="6" fill="var(--bg-elevated)" stroke="var(--danger-border)" />
+              <text x="70" y="144" text-anchor="middle" fill="var(--danger)" font-size="10.5" font-weight="700" font-family="monospace">P0</text>
+              <text x="70" y="159" text-anchor="middle" fill="var(--fg)" font-size="8.5" font-weight="600">硬过滤</text>
+              <text x="70" y="171" text-anchor="middle" fill="var(--fg-muted)" font-size="7.5">资质/污染</text>
 
-              <path d="M140 159h16" stroke="var(--primary)" stroke-width="1.5" />
-              <polygon points="159,159 152,155 152,163" fill="var(--primary)" />
+              <rect x="108" y="125" width="64" height="54" rx="6" fill="var(--bg-elevated)" stroke="var(--accent-border)" />
+              <text x="140" y="144" text-anchor="middle" fill="var(--accent)" font-size="10.5" font-weight="700" font-family="monospace">P1</text>
+              <text x="140" y="159" text-anchor="middle" fill="var(--fg)" font-size="8.5" font-weight="600">救窗风险</text>
+              <text x="140" y="171" text-anchor="middle" fill="var(--fg-muted)" font-size="7.5">CQT 红区</text>
 
-              <rect x="159" y="134" width="102" height="50" rx="7" fill="var(--bg-elevated)" stroke="var(--primary-border)" />
-              <text x="210" y="154" text-anchor="middle" fill="var(--fg)" font-size="11" font-weight="700" font-family="monospace">2. Score</text>
-              <text x="210" y="170" text-anchor="middle" fill="var(--fg-muted)" font-size="9">Q-Time · CR · Setup</text>
+              <rect x="178" y="125" width="64" height="54" rx="6" fill="var(--bg-elevated)" stroke="var(--primary-border)" />
+              <text x="210" y="144" text-anchor="middle" fill="var(--primary)" font-size="10.5" font-weight="700" font-family="monospace">P2</text>
+              <text x="210" y="159" text-anchor="middle" fill="var(--fg)" font-size="8.5" font-weight="600">瓶颈急单</text>
+              <text x="210" y="171" text-anchor="middle" fill="var(--fg-muted)" font-size="7.5">配额受控</text>
 
-              <path d="M261 159h16" stroke="var(--primary)" stroke-width="1.5" />
-              <polygon points="280,159 273,155 273,163" fill="var(--primary)" />
+              <rect x="248" y="125" width="64" height="54" rx="6" fill="var(--bg-elevated)" stroke="var(--primary-border)" />
+              <text x="280" y="144" text-anchor="middle" fill="var(--primary)" font-size="10.5" font-weight="700" font-family="monospace">P3</text>
+              <text x="280" y="159" text-anchor="middle" fill="var(--fg)" font-size="8.5" font-weight="600">交换打分</text>
+              <text x="280" y="171" text-anchor="middle" fill="var(--fg-muted)" font-size="7.5">含故意空等</text>
 
-              <rect x="280" y="134" width="102" height="50" rx="7" fill="var(--bg-elevated)" stroke="var(--accent-border)" />
-              <text x="331" y="154" text-anchor="middle" fill="var(--accent)" font-size="11" font-weight="700" font-family="monospace">3. Stabilize</text>
-              <text x="331" y="170" text-anchor="middle" fill="var(--fg-muted)" font-size="9">冻结期 · 防抖 · 锁定</text>
+              <rect x="318" y="125" width="64" height="54" rx="6" fill="var(--bg-elevated)" stroke="var(--ok-border)" />
+              <text x="350" y="144" text-anchor="middle" fill="var(--ok)" font-size="10.5" font-weight="700" font-family="monospace">P4</text>
+              <text x="350" y="159" text-anchor="middle" fill="var(--fg)" font-size="8.5" font-weight="600">平局决胜</text>
+              <text x="350" y="171" text-anchor="middle" fill="var(--fg-muted)" font-size="7.5">确定性排序</text>
 
-              <!-- 输出箭头 -->
-              <path d="M210 198v22" stroke="var(--ok)" stroke-width="1.5" />
-              <polygon points="210,224 205,216 215,216" fill="var(--ok)" />
+              <text x="210" y="203" text-anchor="middle" fill="var(--fg-secondary)" font-size="8.8" font-family="monospace">
+                Anti-thrashing 冻结窗 · 租约预留 · P0 安全掩码复用
+              </text>
 
-              <!-- 决策输出层 -->
-              <rect x="24" y="226" width="176" height="42" rx="8" fill="var(--bg-subtle)" stroke="var(--ok)" stroke-opacity="0.55" />
-              <text x="112" y="244" text-anchor="middle" fill="var(--fg)" font-size="10.5" font-weight="700">Dispatch Command</text>
-              <text x="112" y="258" text-anchor="middle" fill="var(--fg-muted)" font-size="9">Lot→Chamber + Pre-position</text>
+              <path d="M210 218v16" stroke="var(--ok)" stroke-width="1.5" />
+              <polygon points="210,238 205,230 215,230" fill="var(--ok)" />
 
-              <rect x="220" y="226" width="176" height="42" rx="8" fill="var(--bg-subtle)" stroke="var(--accent-border)" />
-              <text x="308" y="244" text-anchor="middle" fill="var(--fg)" font-size="10.5" font-weight="700">Explainable Trace</text>
-              <text x="308" y="258" text-anchor="middle" fill="var(--fg-muted)" font-size="9">规则命中日志 · 历史回放</text>
+              <!-- 输出层 -->
+              <rect x="24" y="242" width="178" height="36" rx="7" fill="var(--bg-subtle)" stroke="var(--ok-border)" />
+              <text x="113" y="258" text-anchor="middle" fill="var(--fg)" font-size="9.5" font-weight="700" font-family="monospace">DISPATCH / HOLD_IDLE</text>
+              <text x="113" y="271" text-anchor="middle" fill="var(--fg-muted)" font-size="8">E40/E94 下发 · Pre-position</text>
+
+              <rect x="218" y="242" width="178" height="36" rx="7" fill="var(--bg-subtle)" stroke="var(--accent-border)" />
+              <text x="307" y="258" text-anchor="middle" fill="var(--fg)" font-size="9.5" font-weight="700" font-family="monospace">Why-Not Trace &amp; Replay</text>
+              <text x="307" y="271" text-anchor="middle" fill="var(--fg-muted)" font-size="8">规则命中日志 · 影子模式对比</text>
             </svg>
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- 板块零：三类角色推荐阅读航道 -->
+    <section class="mx-auto max-w-[82rem] pt-14">
+      <div class="mb-6">
+        <div class="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--primary)]">
+          START HERE · ROLE TRACKS
+        </div>
+        <h2 class="mt-1 text-xl font-bold tracking-tight text-[var(--fg)] sm:text-2xl">
+          按角色选择你的阅读航道
+        </h2>
+      </div>
+      <div class="grid gap-4 md:grid-cols-3">
+        {
+          TRACKS.map((t) => (
+            <div class="rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] p-5 shadow-[var(--shadow-sm)]">
+              <div class="font-mono text-[11px] font-bold text-[var(--accent)]">{t.role}</div>
+              <h3 class="mt-1.5 text-base font-bold text-[var(--fg)]">{t.title}</h3>
+              <p class="mt-1.5 text-xs leading-relaxed text-[var(--fg-muted)]">{t.desc}</p>
+              <ol class="mt-4 space-y-1.5 border-t border-[var(--border)] pt-3 text-xs">
+                {t.steps.map((s, idx) => (
+                  <li>
+                    <a
+                      href={withBase(s.slug)}
+                      class="group flex items-center gap-2 font-medium text-[var(--fg-secondary)] transition hover:text-[var(--primary)]"
+                    >
+                      <span class="font-mono text-[10px] text-[var(--fg-muted)]">0{idx + 1}</span>
+                      <span class="truncate group-hover:underline">{s.label}</span>
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          ))
+        }
       </div>
     </section>
 
@@ -215,7 +295,7 @@ const PILLARS = [
             Fab 工艺区域派工图谱
           </h2>
           <p class="mt-2 max-w-2xl text-sm text-[var(--fg-muted)]">
-            按约束特征筛选前道 9 大工艺区，直达各区约束建模、规则骨架与避坑档案。
+            支持多约束标签组合筛选，直达各区 <code class="font-mono text-xs">00 工艺物理</code> 与核心派工档案。
           </p>
         </div>
         <a href={withBase('zones')} class="text-sm font-semibold text-[var(--primary)] hover:underline">
@@ -226,7 +306,7 @@ const PILLARS = [
       <ZoneAtlasFilter client:visible base={BASE} />
     </section>
 
-    <!-- 板块二：交互式 RTD 派工规则沙盒 -->
+    <!-- 板块二：交互式 RTD 派工规则甘特沙盒 -->
     <section id="simulator" class="mx-auto max-w-[82rem] scroll-mt-24 pt-20">
       <div class="mb-7 flex flex-wrap items-end justify-between gap-4">
         <div>
@@ -234,21 +314,21 @@ const PILLARS = [
             02 · INTERACTIVE SANDBOX
           </div>
           <h2 class="mt-1 text-2xl font-bold tracking-tight text-[var(--fg)] sm:text-3xl">
-            RTD 派工规则交互沙盒
+            RTD 派工规则甘特沙盒
           </h2>
           <p class="mt-2 max-w-2xl text-sm text-[var(--fg-muted)]">
-            切换不同派工策略，实时观察同一批光刻队列的排程顺序、Q-Time 违规风险、Reticle 换罩损耗与有效稼动率如何博弈。
+            公平对比五种策略，自由开关预搬运、注入突发 Super Hot 插单并调节交换比权重，直观查看甘特时间轴与 Why-Not 规则命中解释。
           </p>
         </div>
-        <a href={withBase('topics/metric-conflict')} class="text-sm font-semibold text-[var(--primary)] hover:underline">
-          阅读指标冲突链专题 →
+        <a href={withBase('method/metrics')} class="text-sm font-semibold text-[var(--primary)] hover:underline">
+          阅读指标口径与冲突链 →
         </a>
       </div>
 
       <DispatchSimulator client:visible />
     </section>
 
-    <!-- 板块三：交互式 CIM 架构边界 -->
+    <!-- 板块三：空间分层交互式 CIM 架构拓扑 -->
     <section class="mx-auto max-w-[82rem] pt-20">
       <div class="mb-7 flex flex-wrap items-end justify-between gap-4">
         <div>
@@ -256,31 +336,31 @@ const PILLARS = [
             03 · CIM ARCHITECTURE
           </div>
           <h2 class="mt-1 text-2xl font-bold tracking-tight text-[var(--fg)] sm:text-3xl">
-            CIM 全景与 RTD 系统边界
+            CIM 空间分层拓扑与 SEMI 协议边界
           </h2>
           <p class="mt-2 max-w-2xl text-sm text-[var(--fg-muted)]">
-            点击下方任意系统层级，查看其时间尺度、核心职责、与 RTD 的接口契约及产线常见坑点。
+            点击任意系统节点高亮关联协议链路，查看时间尺度、接口契约与产线常见踩坑点。
           </p>
         </div>
-        <a href={withBase('method/system-architecture')} class="text-sm font-semibold text-[var(--primary)] hover:underline">
-          查看完整接口与数据模型 →
+        <a href={withBase('foundations/semi-standards')} class="text-sm font-semibold text-[var(--primary)] hover:underline">
+          查看 SEMI 300mm 标准栈 →
         </a>
       </div>
 
       <CimArchitecture client:visible base={BASE} />
     </section>
 
-    <!-- 板块四：六大核心知识板块 Bento Grid -->
+    <!-- 板块四：六大核心知识域 Bento Grid -->
     <section class="mx-auto max-w-[82rem] pt-20">
       <div class="mb-7">
         <div class="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--primary)]">
           04 · KNOWLEDGE PANORAMA
         </div>
         <h2 class="mt-1 text-2xl font-bold tracking-tight text-[var(--fg)] sm:text-3xl">
-          六大工程知识板块
+          六大正交工程知识域
         </h2>
         <p class="mt-2 max-w-2xl text-sm text-[var(--fg-muted)]">
-          从 Fab 制造执行体系全景出发，横向贯穿规则算法、跨区专题、仿真回放与脱敏样例。
+          唯一真相源收敛设计：消除旧版重复页与双树割裂，贯通物理基础、九区专论、七大闭环、引擎底座与脱敏样例。
         </p>
       </div>
 
@@ -289,7 +369,7 @@ const PILLARS = [
           PILLARS.map((p) => (
             <div class="flex flex-col justify-between rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] p-5 shadow-[var(--shadow-sm)] transition hover:border-[var(--primary-border)] hover:shadow-[var(--shadow-md)]">
               <div>
-                <div class="font-mono text-xs font-bold text-[var(--primary)]">MODULE {p.code}</div>
+                <div class="font-mono text-xs font-bold text-[var(--primary)]">DOMAIN {p.code}</div>
                 <h3 class="mt-2 text-base font-bold text-[var(--fg)]">{p.title}</h3>
                 <p class="mt-2 text-xs leading-relaxed text-[var(--fg-secondary)]">{p.desc}</p>
               </div>
@@ -312,11 +392,16 @@ const PILLARS = [
       </div>
     </section>
 
-    <!-- 公开数据边界说明 -->
+    <!-- 公开数据与证据分级声明 -->
     <section class="mx-auto max-w-[82rem] pt-16">
       <div class="rounded-xl border border-[var(--accent-border)] bg-[var(--accent-soft)] px-5 py-4 text-xs leading-relaxed text-[var(--fg-secondary)]">
-        <strong class="font-semibold text-[var(--fg)]">公开来源与数据边界声明：</strong>
-        本图志仅收录公开学术文献、行业公开案例与一线工程抽象推演，不含任何具体晶圆厂的产线数据、良率、产能与商业报价；文中出现的改善量级与沙盒参数仅用于机制演示，不构成项目承诺值。
+        <strong class="font-semibold text-[var(--fg)]">公开来源与四级证据声明：</strong>
+        本图志仅收录公开学术文献、SEMI 标准、厂商公开资料与脱敏工程推演，不含任何具体晶圆厂机密数据。文中量化结论与阈值按
+        <span class="ev ev--a">A 文献/SEMI</span>
+        <span class="ev ev--b">B 原厂规格</span>
+        <span class="ev ev--c">C 案例/估算</span>
+        <span class="ev ev--d">D 厂内标定</span>
+        分级标识；交互沙盒用于机制演示，不构成项目承诺值。
       </div>
     </section>
   </main>

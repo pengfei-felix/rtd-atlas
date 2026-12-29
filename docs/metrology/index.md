@@ -1,87 +1,96 @@
 ---
-title: Metrology 量测
-description: 半导体 300mm 晶圆厂量测与检测（Metrology & Inspection）区域 CIM/RTD 实时派工档案：信息瓶颈定位、5 组 15 项专有派工功能谱系、KPI 基准与分幅导航。
-lab: metrology
+title: "Metrology 量测区派工档案"
+description: "半导体 300mm 晶圆厂量测与检测（Metrology & Inspection）区域 CIM/RTD 实时派工档案：双重身份信息瓶颈定位、Stage 1–4 共 15 项专有派工功能谱系及三篇深度分幅导航。"
+doc_type: "zone_overview"
+maturity: "stable"
+version: "3.0"
+evidence_tier: "mixed"
+calibration_required: true
+wafer_scope: "300mm 全自动为主（兼顾 200mm 差异）"
+semi_standards: ["E10", "E30", "E40", "E79", "E87", "E90", "E94", "E116", "E120", "E125", "E132", "E133", "E134", "E142", "E157"]
+lab: "metrology"
 ---
 
 # Metrology 量测区派工档案
 
 <div class="keyline" markdown>
 
-**对 RTD 而言，Metrology（量测与检测）是晶圆厂最具隐蔽性的“信息瓶颈（Information Bottleneck）”与“周期时间隐形杀手”。** 它拥有双重身份：在物料流上是占用机时与天车的**产能消费者**，在控制流上是给光刻、刻蚀、CMP 与 SPC 供给参数的**数据生产者**。只按第一个身份排，它会被当成普通服务站排在生产之后；按两个身份排，才知道有些量测比主瓶颈加工还急。 <span class="badge badge--done">1.0</span>
+**对 RTD 而言，Metrology（量测与检测）是全厂最具欺骗性的“信息瓶颈（Information Bottleneck）”与“周期时间隐形放大器”。** 它兼具双重身份：在物料流上是消耗机时与整盒 OHT 运力的**产能消费者**，在控制流上则是驱动光刻/刻蚀/CMP R2R 补偿与异常锁机的**控制数据生产者**。忽略第二重身份按普通 FIFO 排，一次几小时的量测排队就能放任千万美元级主工艺机持续“盲飞”产废。 <span class="badge badge--done">3.0</span>
 
 </div>
 
-> [!TIP] 前置工艺阅读
-> 本分幅聚焦 **CIM/RTD 动态抽检（W@R / IS+IMM）、APC/R2R 反馈优先级、先导片（SAW）抢占、Q-Time 黑洞与产能陷阱治理**。如需系统了解 ADI/AEI/API/ACI 物理探针机理（CD-SEM/OCD/IBO/DBO/SE/XRR/皮秒超声/EBI）、TMU/MAM 第一性方程、六大主流 300mm 平台架构与 Stand-Alone vs. IM 权衡，请先阅读独立工艺页 👉 **[Metrology 量测与检测工艺基础](../basics/metrology.md)**。
+> [!TIP] 前置工艺阅读（消除跨页重复）
+> 本分幅专攻 **CIM/RTD 产能非线性核算、Kingman 过度抽检悖论、W@R + IS+IMM 动态跳检、分层 LIFO 防饥饿、VM + SEMI E133 闭环及 Tool Matching 软绑定溢出**。关于四类物理探针（CD-SEM/OCD/IBO/DBO/SE/XRR/皮秒超声/25 束 EBI）、2nm 套刻 `~1.0–1.5 nm` 预算与 TMU 方程、六大 300mm 原厂平台对比，统一收敛于底座篇 👉 **[00 · Metrology 量测与检测工艺基础](../basics/metrology.md)**。
 
-## 1 调度问题定位：为什么 Metrology 不能套用通用派工
+---
 
-在运筹优化与工业 CIM 建模中，量测区被定义为：**受强非线性服务时长方差（Recipe 跨 10–30 倍）、内生可变到达率（动态抽检与异常加测）、严格机台匹配绑定（Tool Matching）以及异质信息价值（R2R / SAW / Q-Time）耦合的复合排队控制问题**。若直接套用 FIFO 或 SPT 等通用规则，量测区极易在账面产能尚有余量时诱发全厂 Cycle Time 失控与良率雪崩：
+## 1 调度问题形式化定位：五重耦合矛盾
 
-| 核心矛盾维度 | 关键量化反差 | 忽略它的直接后果 |
+在工业运筹建模中，量测区被定义为：**具有强服务时长异质性（跨机群差百倍、同机盒级差 10–30 倍）、内生可控到达率（Dynamic Skip-Lot / VM）、严格机台指纹匹配（Tool Matching）以及异质控制信息价值衰减（R2R Staleness / SAW / Q-time）的受控排队网络问题**：
+
+| 核心矛盾维度 | 关键量化反差与证据等级 | 忽略它的直接后果 |
 | :--- | :--- | :--- |
-| **Recipe 时长 10–30 倍跨度** | 同台机台跑快速膜厚约 **3 min/片** vs 全片缺陷扫描达 **90 min/片**；套刻点数翻倍（60→120 点）单次耗能暴增 **41.2%** | 按“片数”或“平均单次时长”估算产能必然系统性失真，一两批长 Recipe 即可打爆全班计划 |
-| **过度抽检反噬良率悖论** | 机台利用率突破 **80%–85%** 拐点后，Kingman 排队呈曲棍球棒式爆炸（90% 负载时 X-Factor 可从 4 飙至 10） | 异常期一刀切加密静态抽检，反而拉长抽检批排队时间，令共享上游工艺机台持续“盲飞”产废，总报废不降反升 |
-| **数据生产者延迟乘数** | 独立量测反馈延迟达**数小时至 1 天**（对比联机 IM 5–10 min、VM 10 s–1 min）；3nm 产线漏过 5–20 批潜在报废即达 **225 万–900 万美元** | 忽略数据紧急度把硬闭环 R2R 批、SAW 先导片与 PM 复机控片塞进普通队列，直接引发主瓶颈空等或整批偏移雪崩 |
-| **机台匹配 vs 排队池割裂** | 3nm/2nm 套刻预算 `< 1.5–2.0 nm`；卡盘局部地形与电子束指纹差异迫使关键层实施硬绑定（Hard Dedication） | 将 $s$ 台并行池割裂为 $s$ 条孤立队列，一台排长队邻台空转；反之贸然混跑未匹配机台则反向毒化 R2R 闭环 |
-| **急批通胀与局部片物流陷阱** | 急批占比超 **16.7%** 时普通批平均周期恶化至 100 天且方差剧增；批内仅抽测 1 片仍须搬运 **7–9 kg** 整盒 FOUP | 无节制开放特快通道令普通量产批彻底饥饿；忽略碎片化局部片抽检的 OHT/Load Port 换盒开销将引发物流拥堵 |
+| **跨机群与同机 `10–30×` 耗时非线性** | 跨机群：SE 膜厚 **100–250+ WPH** vs BBP **1–3 min/片** vs 多束 EBI **4–6 min/片** <span class="ev ev--b">B 原厂规格</span>；**同台机**抽 2 片×9 点 vs 25 片×160 点全检整盒耗时相差 **10–30 倍** | 按“每日可测片数”排程必然系统性失真；插入两盒高密工程全检即可打爆全班队列 |
+| **过度抽检反噬良率悖论** | 利用率越过 **80%–85%** 拐点后 Kingman 排队指数爆炸；回调至多 **5%** 利用率即可大幅砍掉停留延迟而几乎不增报废风险 <span class="ev ev--a">A 文献/SEMI</span> | 异常期一刀切拉高静态抽检冲破 90% 负载，抽检批苦等数小时导致上游持续“盲飞”，总报废不降反升 |
+| **LIFO 最新反馈 vs 必检批饥饿** | 可跳监控批需测**最新出腔批（LIFO）**刷新 R2R；但不可跳过的 Inline 必检放行批若用纯 LIFO 将把旧批永久压死栈底 | 混用单一排队规则：用 FIFO 让 R2R 吃过期数据振荡，对必检批误用纯 LIFO 则引发旧批饥饿爆 Q-time |
+| **Tool Matching vs 排队池撕裂** | **2nm 关键层套刻预算 `~1.0–1.5 nm`** <span class="ev ev--a">A 文献/SEMI</span>；硬绑定（Hard Dedication）将 $m$ 台池撕成孤立单机队列 | 硬绑定造成“1 台排死、邻台空转”；无 R2R `metrology_tool_id` 偏置补偿直接混跑则把机差当漂移反向误调 |
+| **急批通胀与 Partial FOUP 搬运** | 特快批超 **16.7%** 时普通批 CT 恶化至百天量级 <span class="ev ev--c">C 案例/估算</span>；盒内仅抽 1–2 片仍须 OHT 往返搬运 **~8.5 kg** 整盒 FOUP | 特快道失控拖垮全厂交付方差；短作业过密未配 3-FOUP Pre-Staging 时瓶颈转移至端口换盒与天车阻塞 |
 
-## 2 Metrology 专有派工功能谱系（5 组 15 项）
+---
 
-厂商标准 RTD 基线在量测区通常仅提供 5 项基础规则（前后量同机台、High WIP、复机 Monitor 优先、ProdLot 优先、Key Tool 优先）。在 300mm 先进量产厂中，一套完备的量测调度引擎必须按决策流水线覆盖 **5 组 15 项专有功能**（类型口径：**校验**改可派性、**约束**改候选集、**策略**改排序、**接口**传闭环状态）：
+## 2 Metrology 专有派工功能谱系（Stage 1–4 共 15 项，严格对齐 P0–P4 仲裁漏斗）
 
-| 分组 | 条数 | 决策阶段 | 管什么 |
+> [!IMPORTANT] 标尺约定
+> 厂商标准 RTD 在量测区通常仅含 5 项基线（前后量同机台、High WIP、复机 Monitor 优先、ProdLot 优先、Key Tool 优先）。本档案按执行流水线升级为 **Stage 1–4 四个功能阶段（共 15 项）**，括号内严格对应全站 **[P0–P4 派工仲裁序列](../common/index.md#p0p4-仲裁序列全站权威定义)**，绝不将 `P0–P3` 挪作阶段分组号。
+
+| 功能阶段 | 条数 | 对应仲裁层级 | 核心职责边界 |
 | :--- | :---: | :--- | :--- |
-| [2.1 准入与机台匹配](#qual) | 3 | P0 候选过滤 | 前后量同机台、软硬绑定与黄金片校准有效性 |
-| [2.2 产能建模与动态抽检](#sampling) | 3 | P1 负载调控 | Recipe 组合产能扣减、W@R 动态跳检与机动产能预留 |
-| [2.3 数据紧急度与特快抢占](#priority) | 4 | P2 队列排序 | SAW 先导片、PM 控片、R2R 硬闭环 LIFO 与急批配额防饥饿 |
-| [2.4 Q-Time 护航与物流协同](#qtime) | 2 | P2 跨站协同 | Q-Time 松弛度提权/起点门控与 3-FOUP 预装片 |
-| [2.5 VM / IM / ADC 闭环联动](#closedloop) | 3 | P3 实时反馈 | VM 置信度门控、IM 宕机自动降级与 Review SEM 异常阻断 |
+| **[Stage 1 · 物理准入、前后同机与校准健康过滤](#stage1)** | 3 | **P0 硬过滤** | Pre/Post 前后量强制同机、探针/光源/PR 资质准入、黄金标准片当班校准效期硬拦截 |
+| **[Stage 2 · 濒危走廊救窗、瓶颈保供与受控特快道](#stage2)** | 4 | **P1 救窗 / P2 护瓶颈** | Q-time 濒危救窗与护航跳检（P1）、主检 OOS 异常阻断复检（P1）、SAW 先导片与 PM 控片 3-FOUP 特快口（P2）、`<3.7%–5%` 配额硬封顶 |
+| **[Stage 3 · 盒级产能、W@R 跳检、分层 LIFO 与软绑定](#stage3)** | 5 | **P3 效率与信息打分（P4 决胜）** | 盒级 Recipe 精确工时与分层机动缓冲、IS+IMM 定向跳检、**可跳监控 LIFO vs 必检放行带老化加权排序**、软绑定阈值溢出、3-FOUP 预装盒 |
+| **[Stage 4 · VM + E133 闭环、IM 降级与双轨 ADC](#stage4)** | 3 | **跨系统智能闭环接口** | VM（$R^2>0.95$）置信度门控 + 1%–5% 审计底线 + E133 同步、联机 IM 宕机 Ex-situ 自动降级、双通道 ADC 滤虚警锁上游 |
 
-### 2.1 准入与机台匹配 {#qual}
+### Stage 1 · 物理准入、前后同机与校准健康过滤（对应 P0 硬过滤） {#stage1}
 
-| 功能 | 类型 | 工程描述 | 对应调度问题 |
+| 功能项 | 类型 | 工程描述 | 解决的现场痛点 |
 | :--- | :--- | :--- | :--- |
-| **Pre/Post Same-Tool Match（前后量同机台）** | 校验 | 强制要求 MES 标记的前测（Pre-Measurement）与后测（Post-Measurement）落在同一台量测机台（厂商基线硬约束） | 防止跨机台硬件偏置淹没前后差值，将机台误差误判为工艺漂移 |
-| **Soft Dedication with Overflow（软绑定与溢出）** | 约束 | 关键套刻/CD 层默认路由至指纹匹配度最优的主选机台；主选排队超限或宕机时溢出至经认证备选机台，并同步传 `Metrology_Tool_ID` 至 R2R | 打破刚性硬绑定造成的孤立队列失衡，同时防止未匹配机台毒化 R2R 闭环 |
-| **Golden Wafer Calibration Guard（黄金片效期校验）** | 校验 | 核验机台当班黄金标准片日检状态与 TMU 漂移趋势；异常即自动隔离机台并错峰调度日检（Staggered Scheduling） | 防止带病量测机台输出偏移数据，杜绝交接班同机群全员脱机 |
+| **Pre/Post Mandatory Same-Tool Lock** | 校验 | P0 硬性锁定同一批次的前测（Pre-Measurement）与后测（Post-Measurement）落入同一物理量测机台（厂商基线项） | 防止跨机硬件偏置淹没刻蚀/CMP 真实去除量差值 |
+| **Probe & PR Recipe Portability Check** | 约束 | 按加速电压（100 V vs 60 kV）、波长波段及局部对准（PR）模板同步状态过滤合格机台 | 杜绝跨代错派及跨机照明未同步导致的 `PR_FAIL` 隐性停机 |
+| **Golden Wafer Calibration Guard** | 校验 | 核验机台当班黄金标准片日检通过态与 TMU 残差；超差即自动 P0 隔离机台并按机群**错峰排程（Staggered Daily Check）** | 阻断带病量测机向 R2R 灌入毒化数据，消除交接班全机群同步脱机 |
 
-### 2.2 产能建模与动态抽检 {#sampling}
+### Stage 2 · 濒危走廊救窗、瓶颈保供与受控特快道（对应 P1 / P2） {#stage2}
 
-| 功能 | 类型 | 工程描述 | 对应调度问题 |
+| 功能项 | 类型 | 工程描述 | 解决的现场痛点 |
 | :--- | :--- | :--- | :--- |
-| **Recipe-Weighted Capacity & Utilization Cap** | 约束 | 按实测 Recipe 周期（而非片数）扣减机时，设定 **80%–85%** 利用率护栏并预留 **10%–15%** 机动产能吸收事件触发突波 | 根治 10–30 倍 Recipe 跨度导致的计划崩溃与异常期队列雪崩 |
-| **W@R Dynamic Sampling & IS+IMM Skip-Lot** | 策略 | 基于风险晶圆数非线性权重 $w_{r,l}$ 将批次分为低/中/高/超高四级；过载时由 IS+IMM 精准锁定绝对瓶颈机台并仅定向跳过低优批 | 化解静态抽检过载反噬良率的悖论，用最少跳检量守住最高风险批 |
-| **High WIP Mark Priority** | 策略 | 当某产品/站点 WIP 超过设定 Wafer Mark 水位时，优先派工其 Product Lot（厂商基线项） | 避免高在制产品因量测滞后引发系统性数据断档与交期延误 |
+| **Q-Time Corridor Rescue & Skip-to-Protect（P1）** | 策略/校验 | 嵌在 Wet/Litho 硬走廊内的批次逼近红区时升至 **P1 救窗**；若属常规抽检批且 VM 高置信，自动触发**护航式跳检**保走廊不断裂 | 彻底封堵因量测站排队把刚洗完晶圆拖成超时重洗的“量测黑洞” |
+| **Excursion OOS Review SEM Preempt（P1）** | 策略/接口 | 主检捕获疑似偏移超标（OOS）批次时，以 **P1 最高抢占级**直推 Review SEM 终审，确认属实毫秒级 Hold 批次并 Inhibit 上游腔 | 在分钟级斩断 3nm 单次漏过 5–20 批高达数百万美元的报废雪崩 |
+| **SAW & Bottleneck PM Monitor Express（P2）** | 策略 | 先导片（SAW）与主瓶颈 PM 复机控片走 **P2 护瓶颈通道**，在 3-FOUP 机台保留 1 个特快口（Express Port）片间/批间零中断队首切入 | 压缩亿元级 EUV/刻蚀主瓶颈等先导或等复机控片的空转损失 |
+| **Express Lane WIP Cap (`<3.7%–5%`)** | 约束 | 硬性封顶特快通道在制占比（`<3.7%–5%`）并推行先导片合并分组（Send-Ahead Grouping, SG） | 根治“急批通胀”令特快道瘫痪并把普通量产批周期方差拉爆 |
 
-### 2.3 数据紧急度与特快抢占 {#priority}
+### Stage 3 · 盒级产能、W@R 跳检、分层 LIFO 与软绑定（对应 P3 打分） {#stage3}
 
-| 功能 | 类型 | 工程描述 | 对应调度问题 |
+| 功能项 | 类型 | 工程描述 | 解决的现场痛点 |
 | :--- | :--- | :--- | :--- |
-| **SAW & PM Monitor Express Lane** | 策略 | 为先导片（SAW）与主瓶颈 PM/宕机复机控片提供非中断式队首抢占，并在 3-FOUP 机台硬性保留 1 个特快口（Express Port）（厂商基线升级） | 压缩光刻/刻蚀等千万美元级主瓶颈的空等停机与母批滞留周期 |
-| **R2R Hard-Loop LIFO & Key Tool Priority** | 策略 | 自定义 Key Tool 与硬闭环 R2R 反馈批（如 CMP/Litho APC）按高数据紧急度 + **LIFO（后进先出）** 优先量测最新产出批（厂商基线升级） | 最大限度压缩 APC 反馈延迟，杜绝上游工艺机台“盲跑”产废 |
-| **ProdLot Dedicated Priority** | 策略 | 指定关键量测机台优先保障核心量产 Product Lot，避免被低优工程实验长 Recipe 挤占（厂商基线项） | 防止为凑机台利用率而牺牲关键量产线交付节拍 |
-| **Hot Lot WIP Cap & Anti-Starvation Aging** | 策略 | 对特快通道实施严格比例上限（`< 3.7%–5%`）并引入先导片分组（SG）；对普通队列与长 Recipe 施加等待老化提权（Aging） | 严防“急批通胀”拖垮普通批周期方差，防止长 Recipe 或低优批永久饥饿 |
+| **FOUP-Level Recipe Time & Tiered Flex Reserve** | 约束 | 按 $T_{\text{port}} + N_{\text{wafers}}(T_{\text{OH}} + N_{\text{sites}}T_{\text{MAM}})$ 精算盒级负荷，守 80%–85% 水位并**按稀缺 BBP/EBI 与常规膜厚站分层设定机动预留** | 根除“按片数估算产能”在 10–30× 盒级跨度下的排程崩塌 |
+| **W@R Nonlinear Pool & IS+IMM Directed Skip** | 策略 | 实时维护上游机台未检风险片池 $W@R_r$；过载时运行 **IS+IMM** 锁定真绝对瓶颈机群，仅定向跳过低风险权重 $w_{r,l}$ 监控批 | 破解过度抽检反噬良率悖论，较传统均摊跳检减少 4.5%–13.5% 风险折损 <span class="ev ev--a">A 文献/SEMI</span> |
+| **Split Queue Discipline: Monitor LIFO vs. Inline Aging** | 策略 | **严分两类队列**：① 可跳检纯监控采样批用 **LIFO** 取最新工艺反馈；② **不可跳过的 Inline 必检放行批严禁纯 LIFO**，改用带最大等待老化兜底与 Q-time 松弛度的加权紧急度排序（含 ProdLot/High WIP 保护） | 既让 R2R 拿到最新鲜反馈，又彻底封死 Inline 必检旧批被压在 LIFO 栈底无限饥饿爆窗的致命漏洞！ |
+| **Soft Dedication with Context-Compensated Overflow** | 策略 | 关键套刻/CD 层默认派往黄金主选机；主选排队超阈值时自动溢出至匹配备机，并强制随 E133 携带 `metrology_tool_id` 偏置补偿 | 兼顾亚纳米机差一致性与多机池化低排队延迟 |
+| **3-FOUP Multi-Port Pre-Staging** | 策略 | 利用 SEMI E87/E94 在腔内扫描当前盒时提前召唤下一盒至空闲端口完成扫槽待命 | 将 Partial FOUP 抽 1–2 片的 8.5 kg 整盒 OHT 交接开销 100% 隐藏 |
 
-### 2.4 Q-Time 护航与物流协同 {#qtime}
+### Stage 4 · VM + E133 闭环、IM 降级与双轨 ADC（执行反馈接口） {#stage4}
 
-| 功能 | 类型 | 工程描述 | 对应调度问题 |
+| 功能项 | 类型 | 工程描述 | 解决的现场痛点 |
 | :--- | :--- | :--- | :--- |
-| **Q-Time Slack Escalation & Look-Ahead Gating** | 策略/校验 | 按剩余 Q-Time 松弛度动态跃升最高抢占级；联动 APS 在 Q-Time 起点进站前校验下游量测排队，必要时入口限流或触发护航式跳检（VM 接替） | 彻底封堵湿法清洗/光刻显影后因量测排队导致的“量测站黑洞”与重洗报废 |
-| **Multi-Port Pre-Staging（多端口预装片）** | 策略 | 依托 SEMI E87/E94 提前派发下一批 FOUP 至空闲端口完成读码与映射，并统筹局部片抽检（Partial FOUP）的 OHT 换盒节拍 | 将 7–9 kg 整盒搬运与换盒开销隐藏在腔内扫描背后，防止端口成为新瓶颈 |
+| **VM ($R^2>0.95$) Confidence-Gated SPO + E133** | 接口 | 经 SEMI EDA 采数输出 VM 预测与 RI/GSI（或 OGP/GRI）置信度；达准入门槛时跳检并按置信度折减增益灌入 E133 R2R，**死守 1%–5% 物理抽检审计底线** | 大幅卸载物理量测负荷并把反馈滞后压至秒级，同时严防耗材老化致模型静默失真 |
+| **Integrated Metrology (IM) Ex-Situ Failover** | 接口 | 实时监听 CMP/刻蚀机嵌入式 IM 健康心跳；IM 故障瞬间自动 Bypass 切外部独立量测站兜底并重算产能扣减 | 杜绝紧凑联机传感器小故障锁死千万美元级主工艺机台 |
+| **AI Pre-Filter + Dual-Track ADC Auto-Hold** | 接口 | 主检 KLARF 经机台端 AI 剥离 1,000:1 虚警，送 Review SEM 执行“监督分类 + 无监督新缺陷异常检测”双轨判异并联动 MES Hold | 保护极稀缺复检 SEM 产能，杜绝未知新型致命缺陷被误吞入虚报桶 |
 
-### 2.5 VM / IM / ADC 闭环联动 {#closedloop}
+---
 
-| 功能 | 类型 | 工程描述 | 对应调度问题 |
-| :--- | :--- | :--- | :--- |
-| **VM Confidence-Gated SPO + E133 R2R Sync** | 接口 | 经 SEMI EDA（Interface A）采集传感波形输出 VM 预测与置信度（RI/GSI 或 OGP/GRI）；高置信时跳过物理量测并经 E133 折减权重灌入 R2R，低置信立即强制物理实测，并严守 **1%–5%** 物理审计底线 | 在压缩 30%–70% 量测周期的同时防止模型静默漂移失效 |
-| **IM Ex-Situ Fallback Routing** | 接口 | 实时监控工艺机台嵌入式联机量测（IM）健康态；IM 宕机或超时自动无缝切换外部独立量测站兜底并通知 APS | 避免小光学传感模块故障锁死千万美元级 CMP/刻蚀主机 |
-| **Defect Funnel & Review SEM Auto-Hold** | 接口 | 光学/多束 EBI 主检输出 KLARF 经 AI 预过滤（ExtractAI/ADC）直推稀缺 Review SEM；致命缺陷超规格（OOS）自动触发 MES Engineering Hold 与上游机台 Inhibit | 防止 1,000:1 虚报洪峰冲垮复检站，在分钟级斩断千万美元级偏移雪崩 |
+## 3 分幅导航
 
-## 3 分幅导航与权威索引
-
-- [01 · 采样规则、动态产能优化与 APC 闭环陷阱](01-采样与产能陷阱.md) — 10–30 倍 Recipe 产能算法、Kingman 曲棍球棒效应与过度抽检悖论、W@R 与 IS+IMM 动态抽检、SAW/R2R 抢占与防饥饿、VM+SPO 闭环、Q-Time 黑洞与 8 大实战避坑清单
-- 工艺原理前置阅读：[Metrology 量测与检测工艺基础](../basics/metrology.md)
-- 通用方法参考：[指标体系](../method/metrics.md) · [瓶颈判定](../zones/bottleneck.md)
-- 核心 SEMI 标准栈：**SEMI E10/E79**（RAM/OEE）、**E30/E40/E87/E90/E94**（GEM300 多端口局部抽检与特快插队）、**E116/E157**（性能与模块追踪）、**E120/E125/E132/E134**（EDA / Interface A 高频采数）、**E133**（APC/R2R 互操作接口）、**E142**（晶圆图谱）与 **KLARF**（缺陷交换格式）
+- **[00 · Metrology 量测与检测工艺基础](../basics/metrology.md)** — 四类物理探针、ADI/AEI/API/ACI 与 BBP/25 束 EBI 分工、2nm `~1.0–1.5 nm` 套刻预算与 TMU 方程、跨机群 vs 同机 10–30× 盒级周期物理底座
+- **[01 · 采样产能非线性、Kingman 过抽悖论与虚警治理](01-采样与产能陷阱.md)** — 盒级 MAM 产能核算与分层机动缓冲、**过抽排队爆炸 vs 欠抽 W@R 漏检双曲线博弈 SVG**、Partial FOUP 传输损耗与 `<5%` 特快配额、1,000:1 虚警过滤
+- **[02 · W@R 动态抽检、分层 LIFO 防饥饿与 VM 闭环](02-W-at-R动态抽检与VM闭环.md)** — **可跳监控 LIFO vs 必检放行防饥饿严格二分法**、`W@R` 风险池 Schema、STMicroelectronics `IS+IMM` 分解步骤、Stand-Alone/IM/VM（RI/GSI/OGP，$R^2>0.95,\ \text{MAPE}<2\%$）+ E133 架构及 **70% Fab AI 缺陷检测停滞于 Pilot 的四大根因**
+- **[03 · Tool Matching 软绑定、R2R 机差补偿与文献索引](03-ToolMatching与文献索引.md)** — 软绑定与阈值溢出（Overflow）状态机、R2R `metrology_tool_id` 机差上下文补偿方程、Golden Wafer 错峰轮检与双向隔离、8 维运营 KPI 基准表与 11 组权威顶刊/SEMI/KLARF 分级索引
+- 跨区与方法论联动：[Q-time 走廊](../topics/qtime-corridor.md) · [规则库设计](../method/rule-library.md) · [指标体系](../method/metrics.md) · [APS / RTS / RTD 闭环](../method/aps-rts-rtd-loop.md)

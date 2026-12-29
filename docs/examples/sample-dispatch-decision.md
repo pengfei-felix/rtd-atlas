@@ -17,6 +17,7 @@ title: 派工决策日志样例
 | decision_id | D-20261104-ETCH-00018 |
 | timestamp | 2026-11-04 11:42:10 |
 | trigger | CHAMBER_AVAILABLE |
+| decision_action | `DISPATCH`（枚举：`DISPATCH / FORM_BATCH / PRE_POSITION / HOLD_IDLE / RESERVE_DOWNSTREAM / BLOCK_FOR_R2R`） |
 | area | ETCH |
 | tool_id | ETCH_01 |
 | chamber_id | ETCH_01_CHB |
@@ -51,6 +52,7 @@ title: 派工决策日志样例
     "rule_version": "rtd-rule-2.0.3"
   },
   "selected": {
+    "decision_action": "DISPATCH",
     "lot_id": "L20261104-001",
     "recipe": "RCP_ET_M1_A",
     "reason_code": "MIN_QTIME_RISK_WITH_MATCHING"
@@ -60,7 +62,7 @@ title: 派工决策日志样例
       "lot_id": "L20261104-001",
       "result": "SELECTED",
       "score": 92.4,
-      "reason": ["QTIME_YELLOW", "MATCHING_HIT", "DOWNSTREAM_RESERVED"]
+      "reason": ["QTIME_WARNING", "MATCHING_HIT", "DOWNSTREAM_RESERVED"]
     },
     {
       "lot_id": "L20261104-014",
@@ -80,6 +82,36 @@ title: 派工决策日志样例
       "valid_until": "2026-11-04T11:55:00+08:00"
     }
   ]
+}
+```
+
+## 补充样例：`HOLD_IDLE`（故意空等）决策
+
+当唯一在库候选会破坏高价值 Campaign、或预计在 `T_wait = 6 min` 内到达的 **P1 Q-time `critical` / 同配方批次**收益大于机台空等机会成本时，RTD 显式输出 `HOLD_IDLE`（而非盲目塞入低优批）：
+
+```json
+{
+  "decision_id": "D-20261104-DIFF-00042",
+  "timestamp": "2026-11-04T12:15:00+08:00",
+  "trigger": "TUBE_AVAILABLE",
+  "context": {
+    "area": "DIFFUSION",
+    "tool_id": "FURN_03",
+    "state_snapshot_id": "S-20261104-121500",
+    "rule_version": "rtd-rule-3.0.0"
+  },
+  "selected": {
+    "decision_action": "HOLD_IDLE",
+    "lot_id": null,
+    "hold_until": "2026-11-04T12:21:00+08:00",
+    "reason_code": "HOLD_FOR_INCOMING_P1_OR_BATCH_FILL"
+  },
+  "expected_tradeoff": {
+    "idle_cost_min": 6,
+    "avoided_setup_or_qtime_loss_min": 42,
+    "incoming_lot_id": "L20261104-088",
+    "incoming_eta_min": 5.5
+  }
 }
 ```
 

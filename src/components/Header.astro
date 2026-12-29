@@ -9,14 +9,14 @@ interface Props {
 const { currentSlug } = Astro.props;
 ---
 
-<header class="sticky top-0 z-50 border-b border-[var(--border)] bg-[var(--bg-glass)] backdrop-blur-xl">
+<header class="sticky top-0 z-50 border-b border-[var(--border)] bg-[var(--bg-glass)] backdrop-blur-xl" data-pagefind-ignore>
   <div class="mx-auto flex h-14 max-w-[92rem] items-center gap-3 px-4 lg:px-6">
     <button
       id="nav-toggle"
       type="button"
       class="rounded-lg p-2 text-[var(--fg-muted)] transition hover:bg-[var(--code-inline-bg)] hover:text-[var(--fg)] lg:hidden"
-      aria-label="打开导航"
-      aria-controls="sidebar"
+      aria-label="打开全站导航菜单"
+      aria-controls="mobile-drawer"
       aria-expanded="false"
     >
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -32,9 +32,9 @@ const { currentSlug } = Astro.props;
         height="26"
         class="rounded-lg shadow-sm transition-transform duration-200 group-hover:scale-105"
       />
-      <span class="hidden text-[0.95rem] font-semibold tracking-tight sm:inline">{siteConfig.title}</span>
-      <span class="hidden rounded-full border border-[var(--primary-border)] bg-[var(--primary-soft)] px-2 py-0.5 font-mono text-[10px] font-medium text-[var(--primary)] md:inline">
-        v2.0
+      <span class="text-[0.94rem] font-semibold tracking-tight">{siteConfig.title}</span>
+      <span class="hidden rounded-full border border-[var(--primary-border)] bg-[var(--primary-soft)] px-2 py-0.5 font-mono text-[10px] font-semibold text-[var(--primary)] sm:inline">
+        v3.0
       </span>
     </a>
 
@@ -60,9 +60,9 @@ const { currentSlug } = Astro.props;
     </div>
   </div>
 
-  <!-- 顶层分区导航栏 -->
-  <nav class="hidden border-t border-[var(--border)] lg:block" aria-label="分区导航">
-    <ul class="mx-auto flex max-w-[92rem] items-center gap-1 overflow-x-auto px-6 py-1.5 text-[0.82rem]">
+  <!-- 六大知识域横向导航栏（全视口可用：窄屏支持横向轻滑，消除首页移动端导航盲区） -->
+  <nav class="border-t border-[var(--border)]" aria-label="知识域分区导航">
+    <ul class="mx-auto flex max-w-[92rem] items-center gap-1 overflow-x-auto px-4 py-1.5 text-[0.8rem] lg:px-6 lg:text-[0.82rem]">
       {
         nav.map((item) => {
           const slug = firstSlug(item) ?? '';

@@ -38,11 +38,10 @@ lab: rtd-core
 | [规则库设计](rule-library.md) | 规则越加越多、互相打架，怎么控制 |
 | [经典派工规则与故意空等](dispatch-rules.md) | FIFO/EDD/CR/SRPT/WSPT/LS/MDD/ATCSR/MIVP 公式、APF 复合打分、防抖与“现在派还是等”定量判据 |
 | [跨区组批方法](batching.md) | 覆盖 Diffusion / Clean / TF / Implant 的兼容族、等待阈值 Δt、出炉波峰与 Q-time 联控 |
-| [求解器与算法选型](solver-playbook.md) | L0–L5 算法谱系、主流商业平台、CP/MILP/CP-SAT 求解器与 Hybrid AI-OR 工程边界 |
+| [求解器与算法选型](solver-playbook.md) | L0–L5 统一技术谱系、CP-SAT vs MILP 对比、P0 安全掩码混合 AI 边界 |
 | [仿真与历史回放](simulation-replay.md) | 历史事件回放、影子模式、局部接管和上线门槛 |
-| [系统架构与接口](system-architecture.md) | 12 寸 Fab CIM 全栈分层、亚秒级事件流水线、SEMI 标准接口、高可用主备与冲突处理 |
-| [RTS 与 RTD 分层](rts-rtd.md) | 调度和派工谁听谁的，阈值设在哪里 |
-| [指标体系](metrics.md) | 工厂物理学公式、帕累托冲突、验收口径、日常盯数与治理阈值 |
+| [系统架构与接口](system-architecture.md) | 12 寸 Fab CIM 全栈分层、亚秒级事件流水线、SEMI 标准接口、分片锁/背压与冲突处理 |
+| [指标体系](metrics.md) | 工厂物理学公式、五条指标冲突链、验收口径、日常盯数与治理阈值 |
 | [数据模型](data-model.md) | Lot、资源、Q-time、规则、派工决策日志最少要有哪些字段 |
 
 ---

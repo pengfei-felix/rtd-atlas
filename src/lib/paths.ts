@@ -32,14 +32,28 @@ export interface FlatNav {
   label: string;
   slug: string;
   trail: NavItem[];
+  /** 所属直接父分区/工艺区名称（用于上一页/下一页卡片上下文提示） */
+  contextLabel?: string;
 }
 
-/** 按阅读顺序拍平导航，用于上一页 / 下一页与面包屑 */
-export function flattenNav(items: NavItem[] = nav, trail: NavItem[] = []): FlatNav[] {
+/** 按阅读顺序拍平导航并自动去重，用于上一页 / 下一页与面包屑 */
+export function flattenNav(items: NavItem[] = nav, trail: NavItem[] = [], seen = new Set<string>()): FlatNav[] {
   const out: FlatNav[] = [];
   for (const item of items) {
-    if (item.slug !== undefined) out.push({ label: item.label, slug: item.slug, trail: [...trail, item] });
-    if (item.items) out.push(...flattenNav(item.items, [...trail, item]));
+    const nextTrail = [...trail, item];
+    if (item.slug !== undefined && !seen.has(item.slug)) {
+      seen.add(item.slug);
+      const parent = trail.length > 0 ? trail[trail.length - 1]?.label : undefined;
+      out.push({
+        label: item.label,
+        slug: item.slug,
+        trail: nextTrail,
+        contextLabel: parent,
+      });
+    }
+    if (item.items) {
+      out.push(...flattenNav(item.items, nextTrail, seen));
+    }
   }
   return out;
 }

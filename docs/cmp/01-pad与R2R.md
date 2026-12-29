@@ -1,13 +1,23 @@
 ---
 title: Pad 状态、耗材耦合与 R2R 反馈
-description: CMP 区域多耗材（Pad/Conditioner/Ring/Membrane）寿命耦合排程、CBM 打包与 PM 错峰、单盘/单头降级路由，以及 Hybrid APC/dEWMA 反馈新鲜度与换垫状态重置深度指南。
+description: CMP 区域多耗材（Pad/Conditioner/Ring/Membrane）寿命耦合排程、Reflexion GT 双片同抛边界、CBM 打包与 PM 错峰、单盘/单头降级路由，以及 Hybrid APC/PB-dEWMA/ODOB 反馈新鲜度与换垫状态重置深度指南。
+doc_type: "zone_method"
+maturity: "stable"
+version: "3.0"
+evidence_tier: "mixed"
+calibration_required: true
+wafer_scope: "300mm"
+semi_standards:
+  - "SEMI E10"
+  - "SEMI E79"
+  - "SEMI E116"
 ---
 
 # Pad 状态、耗材耦合与 R2R 反馈
 
 <div class="keyline" markdown>
 
-**CMP 派工不能脱离多耗材寿命状态与 R2R 控制上下文。** 同一个 Lot 派到不同垫龄分段、不同修整盘/保持环磨损态、不同反馈新鲜度的机台，去除率分布与过抛报废风险天差地别。 <span class="badge badge--done">1.0</span>
+**CMP 派工不能脱离多耗材寿命状态与 R2R 控制上下文。** 同一个 Lot 派到不同垫龄分段、不同修整盘/保持环磨损态、不同反馈新鲜度的机台，去除率分布与过抛报废风险天差地别。 <span class="badge badge--done">3.0</span>
 
 </div>
 
@@ -56,12 +66,21 @@ RTD 必须通过 **SECS/GEM + SEMI E116（EPT 模块级性能追踪）** 实时�
 - **减速因子（Slow-down Factor）修正 ECT**：依据集群机台基本周期 $FP$（$\text{WPH} = 3600 / FP$），双模块单边停机名义产能减半（$-50\%$），4 头禁单头减产约 $-25\%$。RTD 必须按降级后 WPH 重算机台负载与预计完工时间（ECT），防止队列积压；
 - **$C_{pk}$ 感知分级路由 + 防大 lot 独占**：将 Hot Lot、严苛 Q-time 批及窄窗口 RMG/STI 层锁定路由至满配高 $C_{pk}$ 机台；常规高层介质/宽裕批导流至降级机台，并限制连续派入超长工时大 Lot 锁定慢机数小时。
 
+### 2.1 AMAT Reflexion GT 双片同抛调度边界 <span class="ev ev--b">B 原厂规格</span>
+**AMAT Reflexion GT** 采用 2-Platen、每盘 42 英寸大垫同时搭载 **2 个抛光头（Dual-Head-per-Platen）** 的高吞吐架构，派工建模须额外施加三项边界约束：
+1. **同盘配对同配方约束**：同盘同时运行的 2 片晶圆共享同一抛光垫、浆料与盘转速，必须属于**同一配方与相近工艺目标**（仅允许头气压微调），严禁异构 Recipe 混抛；
+2. **奇数片尾数批惩罚**：面对奇数片尾数批（如 13 片或 23 片）时，最后 1 片将导致同盘出现单头空转（浪费 50% 当轮盘槽产能且影响局部垫温均匀性），RTD 宜通过配对合批或补 Dummy 片配平；
+3. **2 步物理上限与终点协同**：受限于 2-Platen 拓扑，Reflexion GT 不适合 3 步串联 RMG 复杂层；两片独立终点触发存在微秒至秒级差，需防止早完工片在等待配对头抬起期间产生过抛或干涸风险。
+
 ---
 
 ## 3 R2R APC / Hybrid 控制与 Feedback Freshness 联锁
 
-### 3.1 为什么纯反馈 R2R 会失效：Hybrid APC 架构
-CMP 的去除率同时受“可修整恢复的活性表面”与“不可逆机械磨损”驱动，单指数加权移动平均（sEWMA）无法无偏跟踪持续漂移，行业标配已演进至 **Chen & Guo（2001）Age-Based Double EWMA（dEWMA）** 及多品种线程隔离的 **PB-dEWMA / ODOB**（低产产品继承相似高产产品状态）。
+### 3.1 为什么纯反馈 R2R 会失效：Hybrid APC、多品种状态继承与公开基准
+CMP 的去除率同时受“可修整恢复的活性表面”与“不可逆机械磨损”驱动，单指数加权移动平均（sEWMA）无法无偏跟踪持续漂移，行业标配已演进至 **Chen & Guo（2001）Age-Based Double EWMA（dEWMA）** <span class="ev ev--a">A 文献/SEMI</span>。
+
+- **多品种低产状态继承（PB-dEWMA / ODOB） <span class="ev ev--a">A 文献/SEMI</span>**：在逻辑代工厂高混流（High-Mix, Low-Volume）场景下，大量长尾产品可能数天至数周才跑 1 批，若按 `Product × Tool` 独立建线程，状态必然长期过期失准。工程上采用 **Product-Based dEWMA（PB-dEWMA）** 或 **One-Day-One-Bias（ODOB）** 架构，将漂移拆解为“**共享的机台/抛光垫基线磨损状态**（由高产主流产品持续更新）”与“**产品专属偏置项**（低产产品复用共享基线并叠加自有小样本修正）”，显著压低冷启动与长尾产品首片过抛风险；
+- **公开工业基准数据集（PHM 2016 CMP Data Challenge） <span class="ev ev--a">A 文献/SEMI</span>**：学界与工程界验证垫龄退化与 MRR 软测量模型常引用 **PHM Society 2016 CMP 公开数据集**（真实 300mm 晶圆抛光机台多传感器时序与实测去除率数据），适合在厂内部署前用于离线验证特征工程与漂移预测算法（注意跨机台/跨浆料不可直接照搬阈值，须 <span class="ev ev--d">D 厂内标定</span>）。
 
 但工程上更致命的盲区在于**纯反馈控制无法消除前道来料膜厚偏移**：若前道沉积整体偏厚 25 nm，纯反馈 R2R 计算的残差是“实测去除量 − 预测去除量”，来料偏差不会被修正而会在整批每一片晶圆上原封不动残留。因此先进 CMP 必须构建三层 **Hybrid APC**：
 1. **Inline Feed-Forward（前道膜厚图谱前馈）**：吸收来料厚度与形貌偏移；
@@ -87,19 +106,34 @@ RTD 在每次派工前调用 `CMP R2R Check`，核心校核以下控制上下文
 >
 > **最佳实践**：由 MES 下发 `PM_Pad_Change` 事件触发 **选择性状态重置（Partial State Reset）**——仅清零与抛光垫强相关的漂移状态，保留机台/头固有偏置，以 1–2 片测试片快速收敛安全放行。
 
-### 3.3 核心派工决策伪代码
+### 3.3 核心派工决策伪代码（区分串联多盘 vs 并行多台分摊）
+
+在耗材剩余寿命校验中，**必须严格区分机台拓扑**：
+- **`serial_3_platen`（如 AMAT Reflexion LK 串联 3 盘）**：整批 $N_w$ 片晶圆需**全部顺序经过** P1、P2、P3 每一盘，因此每盘耗材至少需消耗 $N_w = \text{lot.wafer\_count}$ 片寿命；
+- **`parallel_multi_table`（如 Ebara F-REX 并行多台分摊）**：当 $m_{\text{table}}$ 个同功能台面（Platen/Table）并行分摊同一工序时，单个台面承接的等效片数上限为 $\lceil N_w / m_{\text{table}} \rceil$，若按整批 $N_w$ 粗暴校验将过早截断可用寿命。
 
 ```text
+function required_consumable_passes(lot, tool, step_platen):
+    if tool.topology == "serial_3_platen":
+        return lot.wafer_count
+    else if tool.topology == "parallel_multi_table":
+        m_table = count_active_tables_for_step(tool, step_platen)
+        if m_table == 0:
+            return INFINITY  # 无可用台面，硬拦截
+        return ceil(lot.wafer_count / m_table)
+
 function evaluate_cmp_candidate(lot, tool):
-    # 1. P0 硬过滤：污染隔离 + 串联盘拓扑 + 多耗材/R2R 锁机
+    # 1. 准入硬过滤：污染隔离 + 串联/并行路径拓扑 + 多耗材/R2R 锁机
     if not pass_contamination_and_path_qual(lot, tool):
         return REJECT
     if tool.apc_thread_status == BLOCKED or tool.min_consumable_status == EOL:
         return REJECT
 
-    # 2. 残余寿命防 Split-Pad 校验
-    if tool.min_remaining_life < lot.wafer_count:
-        return REJECT  # 仅允许尾数批/小批吃干残余寿命
+    # 2. 按拓扑分摊的残余寿命防 Split-Pad 校验
+    for each platen in required_platens(lot, tool):
+        req_passes = required_consumable_passes(lot, tool, platen)
+        if platen.min_remaining_life < req_passes:
+            return REJECT  # 仅允许尾数批/小批吃干残余寿命
 
     # 3. Pad 分段与降级模式质量门控
     if lot.is_critical_layer:
@@ -132,4 +166,4 @@ function evaluate_cmp_candidate(lot, tool):
 
 ---
 
-相关：[CMP 研磨区派工档案](index.md) · [Post-CMP 接续、污染隔离与异常治理](02-postCMP与污染隔离.md) · [CMP 化学机械抛光工艺基础](../basics/cmp.md)
+相关：[CMP 研磨区派工档案](index.md) · [Post-CMP 接续、污染隔离与异常治理](02-postCMP与污染隔离.md) · [KPI 与文献索引](03-KPI与文献索引.md) · [CMP 化学机械抛光工艺基础](../basics/cmp.md)

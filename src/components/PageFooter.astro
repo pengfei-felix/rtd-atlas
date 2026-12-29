@@ -56,9 +56,15 @@ const pageUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
             href={withBase(prev.slug)}
             class="group flex flex-col justify-between rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] px-5 py-4 shadow-[var(--shadow-sm)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--primary-border)] hover:shadow-[var(--shadow-md)]"
           >
-            <div class="flex items-center gap-1 text-xs text-[var(--fg-muted)]">
+            <div class="flex items-center gap-1.5 text-xs text-[var(--fg-muted)]">
               <span class="transition-transform duration-150 group-hover:-translate-x-0.5">←</span>
               <span>上一页</span>
+              {prev.contextLabel && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span class="font-mono text-[11px] text-[var(--primary)]">{prev.contextLabel}</span>
+                </>
+              )}
             </div>
             <div class="mt-1.5 font-semibold text-[var(--fg)] transition-colors group-hover:text-[var(--primary)]">
               {prev.label}
@@ -72,7 +78,13 @@ const pageUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
             href={withBase(next.slug)}
             class="group flex flex-col justify-between rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] px-5 py-4 text-right shadow-[var(--shadow-sm)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--primary-border)] hover:shadow-[var(--shadow-md)]"
           >
-            <div class="flex items-center justify-end gap-1 text-xs text-[var(--fg-muted)]">
+            <div class="flex items-center justify-end gap-1.5 text-xs text-[var(--fg-muted)]">
+              {next.contextLabel && (
+                <>
+                  <span class="font-mono text-[11px] text-[var(--primary)]">{next.contextLabel}</span>
+                  <span aria-hidden="true">·</span>
+                </>
+              )}
               <span>下一页</span>
               <span class="transition-transform duration-150 group-hover:translate-x-0.5">→</span>
             </div>

@@ -1,6 +1,17 @@
 ---
 title: Thin Film 薄膜沉积工艺基础
-description: 半导体前道与后道薄膜沉积（Thin Film, TF）四大技术机理（PVD/CVD/ALD/ECP）、核心工艺指标与产能模型、300mm Cluster Tool 物理拓扑与单腔非线性降级、核心易损件与金属污染隔离及其向 RTD 调度约束的完整映射。
+description: 半导体前道与后道薄膜沉积（Thin Film, TF）四大技术机理（PVD/CVD/ALD/ECP）、核心工艺指标与法拉第镀铜方程、300mm Cluster Tool 物理拓扑与非线性降级、易损件与金属污染隔离及其向 RTD 调度约束的完整映射。
+doc_type: "zone_process"
+maturity: "stable"
+version: "3.0"
+evidence_tier: "mixed"
+calibration_required: true
+wafer_scope: "300mm"
+semi_standards:
+  - "SEMI E10"
+  - "SEMI E79"
+  - "SEMI E116"
+  - "SEMI E157"
 lab: tf
 ---
 
@@ -8,7 +19,7 @@ lab: tf
 
 <div class="keyline" markdown>
 
-**薄膜沉积（Thin Film, TF）是先进制程中工序道次最多、硬件拓扑最异构的增材制造区域。** 它涵盖 PVD、单/多站 CVD、ALD 与电化学镀铜（ECP），通过靶材 kWh 寿命、累计膜厚原位干洗、加热盘热惯性与 FEOL/BEOL 金属污染隔离从物理层锁死能力矩阵；其派工核心不是“找一台空闲机”，而是围绕复杂 Cluster Tool 拓扑求解**非线性降级、防批中干洗换靶、腔室匹配与跨区 Q-time 门控**。 <span class="badge badge--done">1.0</span>
+**薄膜沉积（Thin Film, TF）是先进制程中工序道次最多、硬件拓扑最异构的增材制造区域。** 它涵盖 PVD、单/多站 CVD、ALD 与电化学镀铜（ECP），通过靶材 kWh 寿命、累计膜厚原位干洗、加热盘热惯性与 FEOL/BEOL 金属污染隔离从物理层锁死能力矩阵；其派工核心不是“找一台空闲机”，而是围绕复杂 Cluster Tool 拓扑求解**非线性降级、防批中干洗换靶、腔室匹配与跨区 Q-time 门控**。 <span class="badge badge--done">3.0</span> <span class="ev ev--a">A 文献/SEMI</span>
 
 </div>
 
@@ -94,8 +105,8 @@ TF 区域上下游紧邻湿法清洗（WET）、干法刻蚀（ETCH）、退火�
 
 ### 三条决定良率的跨区 Q-time 走廊
 1. **Wet / Pre-Clean → ALD / CVD / PVD（防自然氧化再生）**：HF-last 清洗后的裸硅或金属接触面在空气中数十分钟至数小时即再生自然氧化层与有机污染，直接恶化栅氧可靠性与接触电阻，须依靠上游门控与 $\text{N}_2$ Purge FOUP 管控。
-2. **PVD Cu Seed → Cu ECP（防铜种子层氧化致空洞）**：超薄铜种子层极易氧化，导致方阻攀升与电镀润湿劣化，最终在细沟槽与 TSV 中形成致命空洞（Voids）。专利实测显示：无氮气保护的铜种子层暴露 12 h 方阻即由 38.98 骤升至 45.5，而持续 $\text{N}_2$ 吹扫或 $\text{H}_2/\text{N}_2$ 等离子体还原可将稳定窗口延展至 20–48 h。
-3. **Cu ECP → Anneal → Cu CMP（防铜晶粒自退火离散）**：电镀铜膜在室温下即发生自发再结晶——**自退火（Self-Annealing）**（数小时内电阻率可下降 ~23%，24 h 内晶粒显著长大）。实验证实：退火粗晶与随机织构铜的 CMP 去除率比强 `<111>` 织构铜高出约 **50%**。若电镀后静置时间离散直接进 CMP，将引发严重碟形凹陷（Dishing）失控，因此必须严格卡控 `ECP → 低温退火（如 150 °C 1 h 或 225 °C 90 s）→ CMP` 窗口。
+2. **PVD Cu Seed → Cu ECP（防铜种子层氧化致空洞） <span class="ev ev--a">A 文献/SEMI</span>**：超薄铜种子层极易氧化，导致方阻攀升与电镀润湿劣化，最终在细沟槽与 TSV 中形成致命空洞（Voids）。专利实测显示：无氮气保护的铜种子层暴露 12 h 方阻即由 **38.98 $\text{m}\Omega/\text{sq}$** 骤升至 **45.5 $\text{m}\Omega/\text{sq}$**，而持续 $\text{N}_2$ 吹扫或 $\text{H}_2/\text{N}_2$ 等离子体还原可将稳定窗口延展至 20–48 h。
+3. **Cu ECP → Anneal → Cu CMP（防铜晶粒自退火离散） <span class="ev ev--a">A 文献/SEMI</span>**：电镀铜膜在室温下即发生自发再结晶——**自退火（Self-Annealing）**（数小时内电阻率可下降 ~23%，24 h 内晶粒显著长大）。实验证实：退火粗晶与随机织构铜的 CMP 去除率比强 `<111>` 织构铜高出约 **50%**。若电镀后静置时间离散直接进 CMP，将引发严重碟形凹陷（Dishing）失控，详见 [CMP 化学机械抛光工艺基础](cmp.md) 与 [TF 02 · 跨区 Q-time](../tf/02-膜厚反馈与返工.md)。
 
 ---
 
@@ -108,7 +119,12 @@ TF 区域上下游紧邻湿法清洗（WET）、干法刻蚀（ETCH）、退火�
 
 $$t = \frac{h \cdot n \cdot F \cdot \rho}{\eta \cdot J \cdot M}$$
 
-式中 $h$ 为目标铜厚，$n = 2$ 为 $\text{Cu}^{2+}$ 转移电子数，$F$ 为法拉第常数，$\rho$ 为铜密度，$\eta$ 为阴极电流效率，$J$ 为电流密度，$M$ 为摩尔质量。例如在 $2\text{ A/dm}^2$、95% 效率下镀 10 µm 铜约需 24 分钟（大马士革薄铜为分钟级）；提高电流密度虽可提速，但会破坏添加剂超填充平衡并诱发空洞，故只能靠多镀槽并行提升 WPH。
+式中 $h$ 为目标铜厚（cm），$n = 2$ 为 $\text{Cu}^{2+}$ 转移电子数，$F = 96{,}485\text{ C/mol}$ 为法拉第常数，$\rho = 8.96\text{ g/cm}^3$ 为铜密度，$\eta$ 为阴极电流效率，$J$ 为电流密度（$\text{A/cm}^2$），$M = 63.55\text{ g/mol}$ 为摩尔质量。
+
+> [!WARNING] 量纲换算防错提示（易错 100 倍！）
+> 电镀工艺卡通常以 $\text{A/dm}^2$（ASD）给出电流密度，代入 CGS 单位公式前**必须除以 100**：
+> **$2\text{ A/dm}^2 = 0.02\text{ A/cm}^2$**（因为 $1\text{ dm}^2 = 100\text{ cm}^2$）。
+> 按此换算，在 $2\text{ A/dm}^2$（$0.02\text{ A/cm}^2$）、95% 效率下镀 $10\text{ }\mu\text{m}$（$10^{-3}\text{ cm}$）铜约需 **23.9 分钟（~24 min）**；若误代为 $2\text{ A/cm}^2$ 则结果会缩水 100 倍。提高电流密度虽可提速，但会破坏添加剂超填充平衡并诱发空洞，故只能靠多镀槽并行提升 WPH。
 
 - **均匀性（WIWNU / WTWNU）与腔室匹配**：先进 ALD 要求全片非均匀性 **<1%**，PECVD 基准通常 **≤±3%**，Endura 300 mm 工艺指标显示 IMP Ti 与 SIP Cu 片内分别控在 **≤6%** 与 **≤5%（1σ）**。由于各腔喷淋头老化、射频阻抗漂移与靶材刻蚀沟槽不同步，腔间差异直接迫使产线引入 **Chamber Dedication** 与腔级 R2R 预补偿。
 - **应力、折射率与方阻**：残余张应力过高致薄膜龟裂，压应力过高致晶圆翘曲（冲击下游光刻套刻）；折射率（$\text{SiO}_2$ $n=1.45\text{–}1.47$，$\text{SiN}_x$ $1.8\text{–}2.1$，Low-k ≈1.37）与电阻率（退火电镀 Cu ~1.85 µΩ·cm，PVD Cu ~3.0 µΩ·cm）对气配比与真空微漏极度敏感，要求高频控片与 FDC 实时熔断。
@@ -167,9 +183,9 @@ $$t = \frac{h \cdot n \cdot F \cdot \rho}{\eta \cdot J \cdot M}$$
 | 工艺 / 物理特征 | 转化出的 RTD 调度约束 | 约束性质 | 对应派工分幅 |
 | :--- | :--- | :--- | :--- |
 | Endura 串联 / Producer 双腔 / VECTOR MSSD / XP8 独立多腔 | 拓扑感知的非线性降级产能矩阵 + 驻留时间约束（RTC）校验 + 深度学习动态加工时长预测 | 能力模型 / 动态 WPH | [TF 薄膜区派工档案](../tf/index.md) · [Dedication 与靶材寿命](../tf/01-dedication与靶材.md) |
-| FEOL Non-Cu vs BEOL Cu 及含氟/掺杂化学隔离 | P0 污染分区硬过滤 + 有限度同配方/同温区聚合（Bounded Campaigning + 防饿死上限） | P0 硬过滤 + 策略优化 | [Dedication 与靶材寿命](../tf/01-dedication与靶材.md) |
+| FEOL Non-Cu vs BEOL Cu 及含氟/掺杂化学隔离 | 污染分区硬过滤 + 有限度同配方/同温区聚合（Bounded Campaigning + 防饿死上限） | 准入硬过滤 + 策略优化 | [Dedication 与靶材寿命](../tf/01-dedication与靶材.md) |
 | 腔间喷淋头/射频/靶材沟槽差异导致的 WIWNU 偏移 | 三层 Dedication（工艺锁定 / Matching 组 / 软偏好）+ 软绑定配合 R2R 腔级预补偿 | 准入矩阵 + 软硬权衡 | [Dedication 与靶材寿命](../tf/01-dedication与靶材.md) |
-| 靶材 kWh 寿命（含 4 h 烧靶）与 CVD 1–5 µm 累计膜厚干洗 | 批前剩余寿命硬卡控（防批中干洗/换靶）+ 残余寿命短批/薄层拼凑 + 同群错峰换靶（PM Staggering） | P0 硬卡控 + 错峰策略 | [Dedication 与靶材寿命](../tf/01-dedication与靶材.md) |
+| 靶材 kWh 寿命（含 4 h 烧靶）与 CVD 1–5 µm 累计膜厚干洗 | 批前剩余寿命硬卡控（防批中干洗/换靶）+ 残余寿命短批/薄层拼凑 + 同群错峰换靶（PM Staggering） | 准入硬卡控 + 错峰策略 | [Dedication 与靶材寿命](../tf/01-dedication与靶材.md) |
 | 干洗后首片效应（200 nm 润腔）与周期性控片校验 | Seasoning 状态互锁 + 控片到期预警窗自然空隙穿插 + AMHS 提前预送挡控片盒 | 状态联锁 + 辅助调度 | [膜厚反馈与返工回路](../tf/02-膜厚反馈与返工.md) |
 | 靶材/腔壁慢漂移、微拉弧与 O 型圈微漏 | R2R APC（d-EWMA/ADRC）+ IM/VM 闭环 + SEMI E157/EDA 腔室步骤级 FDC Auto Chamber Hold | 实时闭环 / 自动熔断 | [膜厚反馈与返工回路](../tf/02-膜厚反馈与返工.md) |
 | Wet→ALD、PVD Cu Seed→ECP、ECP→Anneal→CMP 三条时间窗 | 跨区上游门控（Upstream Gating）+ 剩余宽裕度动态提权 + 下游腔室预留 | 硬时间窗 / 跨区协同 | [膜厚反馈与返工回路](../tf/02-膜厚反馈与返工.md) |
@@ -177,4 +193,4 @@ $$t = \frac{h \cdot n \cdot F \cdot \rho}{\eta \cdot J \cdot M}$$
 
 ---
 
-相关：[区域工艺基础总览](index.md) · [TF 薄膜区派工档案](../tf/index.md) · [Diffusion 扩散与热处理工艺基础](diffusion.md)
+相关：[区域工艺基础总览](index.md) · [TF 薄膜区派工档案](../tf/index.md) · [ECP 与半批量 ALD 调度](../tf/03-ECP与半批量ALD调度.md) · [TF KPI 与文献索引](../tf/04-KPI与文献索引.md) · [CMP 化学机械抛光工艺基础](cmp.md)

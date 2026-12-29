@@ -1,6 +1,17 @@
 ---
 title: CMP 研磨
-description: 半导体晶圆厂化学机械抛光（CMP）区域 CIM/RTD 实时派工档案：四重核心调度矛盾、耗材/R2R/降级/污染隔离专有派工功能谱系与分幅导航。
+description: 半导体晶圆厂化学机械抛光（CMP）区域 CIM/RTD 实时派工档案：四重核心调度矛盾、耗材/R2R/降级/污染隔离专有派工功能谱系、五维运营 KPI 速查表与分幅导航。
+doc_type: "zone_overview"
+maturity: "stable"
+version: "3.0"
+evidence_tier: "mixed"
+calibration_required: true
+wafer_scope: "300mm"
+semi_standards:
+  - "SEMI E10"
+  - "SEMI E79"
+  - "SEMI E116"
+  - "SEMI C98"
 lab: cmp
 ---
 
@@ -8,7 +19,7 @@ lab: cmp
 
 <div class="keyline" markdown>
 
-**CMP 是晶圆厂派工决策与工艺控制、耗材寿命耦合最深的制造区。** 同一台机、同一个 Recipe，在不同 Pad/Conditioner 龄期、不同抛光头 $C_{pk}$ 与不同 R2R 量测反馈新鲜度下，实际去除率与良率风险截然不同；只看机台 `UP/IDLE` 状态派工，等于主动把过抛报废与停机黑洞排进队列。 <span class="badge badge--done">1.0</span>
+**CMP 是晶圆厂派工决策与工艺控制、耗材寿命耦合最深的制造区。** 同一台机、同一个 Recipe，在不同 Pad/Conditioner 龄期、不同抛光头 $C_{pk}$ 与不同 R2R 量测反馈新鲜度下，实际去除率与良率风险截然不同；只看机台 `UP/IDLE` 状态派工，等于主动把过抛报废与停机黑洞排进队列。 <span class="badge badge--done">3.0</span>
 
 </div>
 
@@ -21,11 +32,11 @@ lab: cmp
 
 | 核心矛盾维度 | 关键量化反差与物理根因 | 忽略它的直接后果 |
 | :--- | :--- | :--- |
-| **多耗材寿命异步错配** | Pad（200–3,000 片）、背膜（500–1,500 片）、膜片（500–2,000 片）、修整盘（1,500–3,000 片）各走各的计数器；换垫复机耗时 **4–12 小时** + **5–20 片 Dummy** | 单一计数器到限即停造成高频碎片化宕机；残余寿命不足整批硬派产生“同批跨新旧垫（Split-Pad Lot）”片间突变 |
-| **污染隔离撕裂机台池** | Cu/Non-Cu、$\text{Fe}^{3+}$、强酸/强碱与 $\text{CeO}_2/\text{Al}_2\text{O}_3/\text{SiO}_2$ 绝对隔离，将数十台 CMP 切分为十余个 **2–4 台微型专机群** | 丧失排队论**变异池化效应**，单台换垫/故障即抽走 25%–50% 产能，负荷过 85% 迅速跃入 X-Factor 曲棍球棒飙升区 |
-| **单盘/单头降级黑洞** | 膜片微漏、保持环磨损或修整臂故障频发；串联 3 盘机（如 Reflexion LK）任一专用盘宕机断路径，双模块/减头令有效 WPH 骤降 **25%–50%** | RTD 按满配 WPH 派工导致队列严重积压；残余低 $C_{pk}$ 抛光头承接关键层引发良率偏移 |
-| **闲置超时与暖机损耗** | 闲置超临界窗口（典型 **~15 min**）引发垫面降温与残浆结晶，触发首片漂移，被迫消耗 **5–10 片 Dummy** 暖机润垫 | 低 WIP 时搞“雨露均沾”负载均衡，导致全群机台轮流触发 Idle Timeout，白烧高价浆料与硅片 |
-| **非对称质量损失与 R2R 断层** | 欠抛可补抛返工（占全厂周期 **3%–7%**），**过抛击穿即不可逆报废**；来料偏厚 + 纯反馈 R2R 或换垫错误重置极易酿成首件灾难 | R2R 反馈过期或量测站堵车形成断层，按旧参数盲跑或异常检出滞后，数小时内波及上百片晶圆 |
+| **多耗材寿命异步错配** | Pad（200–3,000 片）、背膜（500–1,500 片）、膜片（500–2,000 片）、修整盘（1,500–3,000 片）各走各的计数器；换垫复机耗时 **4–12 小时** + **5–20 片 Dummy** <span class="ev ev--b">B 原厂规格</span> <span class="ev ev--c">C 案例/估算</span> | 单一计数器到限即停造成高频碎片化宕机；残余寿命不足整批硬派产生“同批跨新旧垫（Split-Pad Lot）”片间突变 |
+| **污染隔离撕裂机台池** | Cu/Non-Cu、$\text{Fe}^{3+}$、强酸/强碱与 $\text{CeO}_2/\text{Al}_2\text{O}_3/\text{SiO}_2$ 绝对隔离，将数十台 CMP 切分为十余个 **2–4 台微型专机群** <span class="ev ev--a">A 文献/SEMI</span> | 丧失排队论**变异池化效应**，单台换垫/故障即抽走 25%–50% 产能，负荷过 85% 迅速跃入 X-Factor 曲棍球棒飙升区 |
+| **单盘/单头降级黑洞** | 膜片微漏、保持环磨损或修整臂故障频发；串联 3 盘机（如 Reflexion LK）任一专用盘宕机断路径，双模块/减头令有效 WPH 骤降 **25%–50%** <span class="ev ev--b">B 原厂规格</span> | RTD 按满配 WPH 派工导致队列严重积压；残余低 $C_{pk}$ 抛光头承接关键层引发良率偏移 |
+| **闲置超时与暖机损耗** | 闲置超临界窗口（典型 **~15 min**）引发垫面降温与残浆结晶，触发首片漂移，被迫消耗 **5–10 片 Dummy** 暖机润垫 <span class="ev ev--d">D 厂内标定</span> | 低 WIP 时搞“雨露均沾”负载均衡，导致全群机台轮流触发 Idle Timeout，白烧高价浆料与硅片 |
+| **非对称质量损失与 R2R 断层** | 欠抛可补抛返工（占全厂周期 **3%–7%**），**过抛击穿即不可逆报废**；上游 ECP 自退火致去除率跳变约 **50%** <span class="ev ev--a">A 文献/SEMI</span> | R2R 反馈过期或量测站堵车形成断层，按旧参数盲跑或异常检出滞后，数小时内波及上百片晶圆 |
 
 ---
 
@@ -35,10 +46,10 @@ lab: cmp
 
 | 分组 | 条数 | 决策阶段 | 管什么 |
 | :--- | :---: | :--- | :--- |
-| [2.1 污染隔离与能力准入](#qual) | 3 | P0 硬过滤 | Cu/Non-Cu 绝对红线、浆料/清洗化学隔离与模块级可用路径 |
-| [2.2 耗材耦合与 R2R 护栏](#consumable) | 4 | P1 运行护栏 | Pad/Conditioner/Ring 残余寿命校验、R2R 反馈新鲜度与换垫验证门控 |
-| [2.3 连续流、降级与窗口策略](#opt) | 5 | P2 排序与路由 | 防闲置超时拉动、降级 $C_{pk}$ 分级路由、PM 错峰与 Post-CMP Q-time 门控 |
-| [2.4 EAP / FDC / APC 实时闭环](#exec) | 2 | P3 实时反馈 | SEMI E116 模块状态同步、Hybrid APC/VM 与异常自动锁机 |
+| [2.1 污染隔离与能力准入](#qual) | 3 | **Stage 1** · 准入硬过滤 | Cu/Non-Cu 绝对红线、浆料/清洗化学隔离与模块级可用路径 |
+| [2.2 耗材耦合与 R2R 护栏](#consumable) | 4 | **Stage 2** · 运行护栏 | Pad/Conditioner/Ring 残余寿命校验、R2R 反馈新鲜度与换垫验证门控 |
+| [2.3 连续流、降级与窗口策略](#opt) | 5 | **Stage 3** · 排序与路由 | 防闲置超时拉动、降级 $C_{pk}$ 分级路由、PM 错峰与 Post-CMP Q-time 门控 |
+| [2.4 EAP / FDC / APC 实时闭环](#exec) | 2 | **Stage 4** · 实时反馈 | SEMI E116 模块状态同步、Hybrid APC/VM 与异常自动锁机 |
 
 ### 2.1 污染隔离与能力准入 {#qual}
 
@@ -52,9 +63,9 @@ lab: cmp
 
 | 功能 | 类型 | 工程描述 | 对应调度问题 |
 | :--- | :--- | :--- | :--- |
-| **Multi-Consumable Life Check** | 约束 | 联合校验 Pad、Conditioner、Retaining Ring、Membrane、PVA 滚刷与 POU 过滤器残余寿命（升级自 `Pad Lift Time Check`） | 防止任一耗材在加工中途触顶停机，杜绝 Split-Pad Lot 突变 |
+| **Multi-Consumable Life Check** | 约束 | 联合校验 Pad、Conditioner、Retaining Ring、Membrane、PVA 滚刷与 POU 过滤器残余寿命（区分串联/并行分摊；升级自 `Pad Lift Time Check`） | 防止任一耗材在加工中途触顶停机，杜绝 Split-Pad Lot 突变 |
 | **Remaining-Life Lot Sizing** | 策略 | 残余寿命小于标准 25 片整批时关闭整 Lot 匹配，精准抓取尾数批/拆批吃干余量；常态避免连续小批切碎节拍（升级自 `设定 Lot Size`） | 兼顾耗材寿命榨取率与机台稳态节拍 |
-| **CMP R2R Feedback & Reset Check** | 校验 | 检查 APC R2R 线程锁定状态、反馈新鲜度与换垫选择性重置（Partial Reset）验证状态，被 Block 的 Lot 严禁上机（基线项升级） | 防止反馈断层或换垫后套用旧磨损参数导致首批正片过抛报废 |
+| **CMP R2R Feedback & Reset Check** | 校验 | 检查 APC R2R 线程锁定状态、反馈新鲜度与换垫选择性重置（Partial Reset）验证状态，支持低产产品 PB-dEWMA / ODOB 状态继承 | 防止反馈断层或换垫后套用旧磨损参数导致首批正片过抛报废 |
 | **Pad Segment Quality Gating** | 约束 | 按 `Break-In / Stable / Warning / EOL` 四段动态限定工艺层权限，Warning 段禁派关键层（RMG / 底层 Cu / STI） | 把最稳的垫龄窗口留给最敏感的器件层，用调度换良率 |
 
 ### 2.3 连续流、降级与窗口策略 {#opt}
@@ -76,8 +87,22 @@ lab: cmp
 
 ---
 
-## 3 分幅导航与运营 KPI 速查
+## 3 CMP 五维运营 KPI 基准速查表与分幅导航
 
-- **[01 · Pad 状态、耗材耦合与 R2R 反馈](01-pad与R2R.md)** — Pad/Conditioner/Ring/Membrane 寿命耦合、CBM 打包与 PM 错峰、降级模式（SEMI E116）、Hybrid APC/dEWMA 与换垫选择性重置
-- **[02 · Post-CMP 接续、污染隔离与异常治理](02-postCMP与污染隔离.md)** — 三道 Q-time 红线与 Start Gating、破除量测站黑洞、Cu/Non-Cu 隔离与 Campaign 聚合、Idle-Timeout 防 Dummy、Re-Polish 定向路由与避坑清单
-- **前置工艺基础**：[CMP 化学机械抛光工艺基础](../basics/cmp.md) · **通用方法论**：[指标体系](../method/metrics.md) · [AMHS/MCS 联动](../topics/amhs-mcs-coupling.md)
+> [!NOTE] 口径说明
+> CMP 受强制换垫（4–12 h）、Break-In 暖机与化学隔离切分制约，**物理上不存在 `>95% OEE` 的量产稳态**（高频湿法换耗材区将 OEE 与 Uptime 混淆是常见汇报误区）。下表为 300mm 产线典型五维基准速查，完整计算公式与验收红线见 **[03 · KPI、避坑清单与文献索引](03-KPI与文献索引.md)**。
+
+| 维度 | 核心 KPI | 典型 300mm 参考区间 | 证据与标定 |
+| :--- | :--- | :--- | :--- |
+| **1. 产能与效率** | 区域有效 OEE / 换型损失率 | OEE **60%–75%**（依产品混流与换垫频率）；换型损失 **3%–4%**（聚合优化后） | <span class="ev ev--c">C 案例/估算</span> <span class="ev ev--d">D 厂内标定</span> |
+| **2. 质量与良率** | WIWNU / 返工率 / Split-Pad Lot | WIWNU **1%–2%（1σ）**；补抛 Re-Polish 率较纯定时削减 **50%–80%**；Split-Pad Lot = **0** | <span class="ev ev--a">A 文献/SEMI</span> <span class="ev ev--d">D 厂内标定</span> |
+| **3. 耗材与成本** | 耗材寿命榨取率 / Dummy Ratio | CBM 打包优化提升垫寿命 **15%–25%**、削减非必要 PM **~30%**；Dummy 占比持续压降 | <span class="ev ev--c">C 案例/估算</span> |
+| **4. 时间窗与合规** | Post-Cu Q-time 违约率 / Idle-Timeout | 裸铜至 CVD Cap 超时率 **→ 0%**；非计划触发 ~15 min 闲置暖机次数最小化 | <span class="ev ev--d">D 厂内标定</span> |
+| **5. 自动化与稳健性** | Post-PM 复机时长 / FDC 检出-锁机时延 | Break-In + Qual **4–12 h**（OHT 预置 + Partial Reset 压缩）；Auto-Hold **秒级闭环** | <span class="ev ev--b">B 原厂规格</span> <span class="ev ev--d">D 厂内标定</span> |
+
+### 分幅导航
+
+- **[01 · Pad 状态、耗材耦合与 R2R 反馈](01-pad与R2R.md)** — Pad/Conditioner/Ring/Membrane 寿命耦合、AMAT Reflexion GT 双片同抛边界、CBM 打包与 PM 错峰、降级模式（SEMI E116）、Hybrid APC / PB-dEWMA / ODOB 与 PHM 2016 公开数据集
+- **[02 · Post-CMP 接续、污染隔离与异常治理](02-postCMP与污染隔离.md)** — 三道 Q-time 红线与 Start Gating、Cu 酸刷+钝化对窗口的影响、SDS 防沉降供液与重验证刚性、Kingman 单站近似前提、Re-Polish 定向路由与避坑清单
+- **[03 · KPI、Shadow Mode 避坑清单与文献索引](03-KPI与文献索引.md)** — 完整五维验收 KPI、Shadow Mode 上线避坑清单、多耗材寿命错配打包维护策略及核验无幻觉的分级权威文献索引
+- **前置工艺基础**：[CMP 化学机械抛光工艺基础](../basics/cmp.md) · **通用方法论**：[指标体系](../method/metrics.md) · [约束体系](../method/constraints.md) · [规则库](../method/rule-library.md) · [Q-time 走廊](../topics/qtime-corridor.md) · [支撑资源](../topics/support-resource.md) · [APS-RTS-RTD 闭环](../method/aps-rts-rtd-loop.md)

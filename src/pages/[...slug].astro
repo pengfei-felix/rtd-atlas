@@ -4,6 +4,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Toc from '../components/Toc.astro';
 import PageFooter from '../components/PageFooter.astro';
 import ZoneLabHost from '../components/labs/ZoneLabHost.tsx';
+import ReferenceLibrary from '../components/ReferenceLibrary.tsx';
 import { docSlug, findInNav, withBase, firstSlug } from '../lib/paths';
 
 export async function getStaticPaths() {
@@ -21,16 +22,43 @@ const { Content, headings } = await render(entry);
 const currentSlug = entry.id === 'index' ? '' : entry.id;
 const { current, prev, next } = findInNav(entry.id);
 const breadcrumbs = current?.trail ?? [];
+
+const DOC_TYPE_LABELS: Record<string, string> = {
+  foundation: '体系基础',
+  zone_overview: '区域档案',
+  zone_process: '00 工艺物理',
+  zone_method: '派工专论',
+  cross_topic: '跨区闭环',
+  engine: '引擎方法',
+  ops: '运维验证',
+  sample: '脱敏样例',
+  reference: '参考总库',
+};
+
+const EVIDENCE_LABELS: Record<string, { label: string; cls: string }> = {
+  literature: { label: 'A 文献/标准主导', cls: 'ev ev--a' },
+  standard: { label: 'A SEMI 标准', cls: 'ev ev--a' },
+  vendor: { label: 'B 原厂规格参考', cls: 'ev ev--b' },
+  field_heuristic: { label: 'D 工程经验初值', cls: 'ev ev--d' },
+  mixed: { label: '混合证据（见行内徽章）', cls: 'ev ev--c' },
+};
+
+const isSourcesPage = entry.id === 'legend/sources';
+const meta = entry.data;
+const hasMetaBar = Boolean(
+  meta.doc_type || meta.wafer_scope || meta.semi_standards?.length || meta.evidence_tier || meta.calibration_required,
+);
+const evBadge = meta.evidence_tier ? EVIDENCE_LABELS[meta.evidence_tier] : undefined;
 ---
 
-<BaseLayout title={entry.data.title} description={entry.data.description} currentSlug={currentSlug}>
-  <main class="min-w-0 flex-1 py-8 lg:px-6 lg:py-10" data-pagefind-body>
-    <div class="mx-auto max-w-[49rem]">
+<BaseLayout title={meta.title} description={meta.description} currentSlug={currentSlug}>
+  <main class="min-w-0 flex-1 py-8 lg:px-4 lg:py-10" data-pagefind-body>
+    <div class="mx-auto max-w-[52rem]">
       {
         breadcrumbs.length > 1 && (
           <nav
             aria-label="面包屑导航"
-            class="mb-5 flex flex-wrap items-center gap-1.5 text-xs text-[var(--fg-muted)]"
+            class="mb-4 flex flex-wrap items-center gap-1.5 text-xs text-[var(--fg-muted)]"
             data-pagefind-ignore
           >
             <a href={withBase('')} class="transition hover:text-[var(--primary)]">首页</a>
@@ -54,22 +82,81 @@ const breadcrumbs = current?.trail ?? [];
         )
       }
 
+      {/* 工程元信息条（由 Frontmatter 自动渲染，确保版本、范围、SEMI 标准与证据等级透明） */}
       {
-        entry.data.lab && (
-          <div class="mb-8" data-pagefind-ignore>
-            <ZoneLabHost lab={entry.data.lab} client:visible />
+        hasMetaBar && (
+          <div
+            class="mb-5 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-[var(--border)] bg-[var(--bg-subtle)] px-3.5 py-2.5 text-[11px] text-[var(--fg-muted)]"
+            data-pagefind-ignore
+          >
+            {meta.doc_type && (
+              <span class="rounded border border-[var(--primary-border)] bg-[var(--primary-soft)] px-2 py-0.5 font-mono font-semibold text-[var(--primary)]">
+                {DOC_TYPE_LABELS[meta.doc_type] ?? meta.doc_type}
+              </span>
+            )}
+            <span class="font-mono font-semibold text-[var(--fg-secondary)]">v{meta.version}</span>
+            {meta.maturity === 'draft' && <span class="badge badge--wip">草稿</span>}
+            {meta.maturity === 'beta' && <span class="badge badge--new">迭代中</span>}
+            {evBadge && <span class={evBadge.cls}>{evBadge.label}</span>}
+            {meta.calibration_required && (
+              <span class="ev ev--d" title="文内阈值均为经验起点值，上线前需按本厂实测标定">
+                含需本厂标定初值
+              </span>
+            )}
+            {meta.wafer_scope && <span class="text-[var(--fg-secondary)]">范围：{meta.wafer_scope}</span>}
+            {meta.semi_standards && meta.semi_standards.length > 0 && (
+              <span class="font-mono text-[var(--fg-muted)]">
+                SEMI: {meta.semi_standards.join(' · ')}
+              </span>
+            )}
+            {meta.lab && (
+              <a
+                href="#interactive-lab"
+                class="ml-auto inline-flex items-center gap-1 font-mono font-semibold text-[var(--primary)] hover:underline"
+              >
+                ↓ 跳转交互实验室
+              </a>
+            )}
           </div>
         )
       }
 
+      {/* <1280px 屏幕可见的可折叠本页目录 */}
+      <Toc headings={headings} inline />
+
+      {/* 纠正视觉层级：确保首屏优先呈现 H1 主标题与正文导语！ */}
       <article class="atlas-prose prose prose-slate max-w-none dark:prose-invert">
         <Content />
       </article>
+    </div>
 
+    {/* 宽幅交互实验室区（突破 52rem 正文栏限制，彻底解决双栏 Lab 在 784px 内被挤压的问题） */}
+    {
+      meta.lab && (
+        <div
+          id="interactive-lab"
+          class="mx-auto mt-10 max-w-[64rem] scroll-mt-24"
+          data-pagefind-ignore
+        >
+          <ZoneLabHost lab={meta.lab} client:visible />
+        </div>
+      )
+    }
+
+    {/* 文献总库交互检索面板（仅挂载在 legend/sources） */}
+    {
+      isSourcesPage && (
+        <div id="reference-library" class="mx-auto mt-10 max-w-[64rem] scroll-mt-24" data-pagefind-ignore>
+          <ReferenceLibrary client:visible />
+        </div>
+      )
+    }
+
+    <div class="mx-auto max-w-[52rem]">
       <PageFooter
-        title={entry.data.title}
+        title={meta.title}
         filePath={entry.filePath}
-        editable={entry.data.editable}
+        editable={meta.editable}
         prev={prev}
         next={next}
       />
@@ -77,7 +164,7 @@ const breadcrumbs = current?.trail ?? [];
   </main>
 
   <aside
-    class="hidden w-56 shrink-0 py-10 xl:block"
+    class="hidden w-52 shrink-0 py-10 xl:block"
     aria-label="页面大纲"
     data-pagefind-ignore
   >

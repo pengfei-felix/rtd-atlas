@@ -17,23 +17,30 @@ title: 约束模型
 | 类别 | 定义 | 典型例子 | 常见错误 |
 |---|---|---|---|
 | **主资源** | 真正执行加工的设备或子单元 | tool、chamber、tube、platen、head | 粒度过粗，只建 tool 不建 chamber |
-| **辅助资源** | 加工必需且受独占、成组或连续退化约束的资源 | Reticle、Pod、Boat、Pad、靶材、Bath | 建成 available 布尔值，漏位置/寿命/搬送 |
-| **时间窗资源** | 只能在指定时间内消耗的机会 | Q-time、Timelink、hold time | 只做报警，不进派工目标 |
-| **外部能力与消耗品** | 受库存水位、班次、管路或跨系统运力限制的投入 | AMHS、工程师、特种气体、slurry、化学品、exhaust | 认为“不归 RTD 管”就不建模 |
+| **② 辅助资源** | 加工必需且受独占、成组或连续退化约束的资源 | Reticle、Pod、Boat、Pad、Conditioner、**靶材**、Bath | 建成 available 布尔值，漏位置/寿命/搬送 |
+| **③ 时间窗资源** | 只能在指定时间内消耗的机会 | Q-time、Timelink、hold time | 只做报警，不进派工目标 |
+| **④ 外部能力与消耗品** | 受库存水位、班次、管路或跨系统运力限制的连续投入 | AMHS、工程师、**连续供液特种气体**、**Slurry**、化学品、exhaust | 认为“不归 RTD 管”就不建模 |
 
-判断一个约束属于哪一类，不看它叫什么，看它怎么限制派工：限制加工对象的是主资源，限制可开工条件且具独占/成组/退化特征的是辅助资源，限制时间的是时间窗，限制供应水位与外部支撑能力的是外部能力与消耗品（与 [约束四类图例](../legend/constraint-types.md) 保持同一口径）。
+判断一个约束属于哪一类，不看它叫什么，看它怎么限制派工：限制加工对象的是 **① 主资源**，限制可开工条件且具独占/成组/退化特征（含靶材、Pad）的是 **② 辅助资源**，限制时间的是 **③ 时间窗资源**，限制连续供液/特气/Slurry/运力水位与外部支撑能力的是 **④ 外部能力与消耗品**。
 
-## 区域映射表
+## 全区域四类资源对照（合并原约束四类图例）
 
-| 区域 | 主资源 | 辅助资源 | 时间窗资源 | 外部能力与消耗品 |
+> [!DANGER] 最贵的一个错误
+> 把 **Reticle 建成布尔量**。正确建模是带位置、容量上限、搬运时延与寿命计数的受限资源。前者会让 RTD 排出大量“看起来可行、实际做不到”的派工——这是光刻区白空间的第一大来源。
+
+| 区域 | ① 主资源 | ② 辅助资源（独占/成组/退化） | ③ 时间窗资源 | ④ 外部能力与消耗品 |
 |---|---|---|---|---|
-| Litho | Scanner / Track | Reticle、Pod、Tool Library | 涂胶→曝光、显影→刻蚀 | ARHS/OHT、BRS、Reticle inspection |
-| Etch | Chamber | chamber condition、clean kit | Etch out→strip/clean/metrology | abatement、exhaust、special gas |
-| Diffusion | Furnace / Tube | Boat、Quartzware、temperature profile | clean→furnace、furnace out→next step | gas、operator、clean capacity |
-| Implant | Implanter | 离子源（气源/固体源）、beamline state、setup family | implant→anneal/strip | 掺杂气体、beam tune、confirmation metrology |
-| CMP | Platen / Head | Pad、conditioner | CMP out→clean/metrology | slurry supply、post-CMP clean、metrology |
+| **Litho** | Scanner / Track | **Reticle + Pod**、Tool Library | 涂胶→曝光、显影→刻蚀 | ARHS/OHT、BRS、掩模检查能力 |
+| **Etch** | Chamber | 腔体资质、matching 状态、clean kit | Etch out→strip/clean/metrology | 特种气体、尾气处理（abatement） |
+| **Diffusion** | 炉管（Furnace / Tube） | 舟具（Boat）、石英件 | 清洗后进炉 / 出炉后 | 工艺气体、石英件更换人力 |
+| **Implant** | 注入机（Implanter） | 离子源（气源/固体源）、束流状态 | 注入后到退火 | 专用掺杂气体、确认量测 |
+| **TF** | 沉积腔体 | **靶材（退化型）** | 沉积后到下一道（native oxide） | 前驱体供应、靶材交期 |
+| **CMP** | 研磨机 / Platen | **Pad / Conditioner（连续退化）** | 研磨后到下一层/量测 | **Slurry**、后清洗能力 |
+| **Clean** | 清洗槽 / 单片设备 | **Bath（化学退化）** | **清洗出槽 → 下一道（走廊起点）** | 药液补给、超纯水 |
+| **Metrology** | 量测机台 | 校准片、标准片 | 量测结果反馈时限 | 校准与工程支持能力 |
+| **Sorter** | Sorter / Stocker | **载具（FOUP/Cassette）** | 时效性弱 | 载具清洗能力、AMHS 运力 |
 
-这张表是建模入口。每新写一个区域，都先把四类资源填完，再写派工规则。
+这张表是建模入口：两个规律——① **② 辅助资源越强的区，规则越难配**（占“计划可行、做不到”问题大头）；② **③ 时间窗起点集中在 Clean**，因此 Clean 在规则体系里权重远超其产能占比。
 
 ## 资源字段标准
 

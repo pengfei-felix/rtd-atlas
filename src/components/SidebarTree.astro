@@ -15,16 +15,17 @@ const { items, currentSlug, depth = 0 } = Astro.props;
     items.map((item) => {
       const active = item.slug === currentSlug;
       if (item.items?.length) {
-        const open = containsSlug(item, currentSlug);
+        const open = containsSlug(item, currentSlug) || depth === 0;
         return (
-          <li class:list={[depth === 0 && 'pt-1.5 first:pt-0']}>
+          <li class:list={[depth === 0 && 'pt-2 first:pt-0']}>
             <details open={open} class="group">
-              <summary class="flex cursor-pointer list-none items-center justify-between rounded-md px-2.5 py-1.5 text-[0.84rem] transition hover:bg-[var(--bg-subtle)] [&::-webkit-details-marker]:hidden">
+              <summary class="flex cursor-pointer list-none items-center justify-between rounded-md px-2 py-1.5 text-[0.83rem] transition hover:bg-[var(--bg-subtle)] [&::-webkit-details-marker]:hidden">
                 {item.slug !== undefined ? (
                   <a
                     href={withBase(item.slug)}
+                    data-nav-link
                     class:list={[
-                      'flex-1 truncate',
+                      'min-w-0 flex-1 truncate pr-1',
                       active
                         ? 'font-semibold text-[var(--primary)]'
                         : depth === 0
@@ -38,25 +39,31 @@ const { items, currentSlug, depth = 0 } = Astro.props;
                 ) : (
                   <span
                     class:list={[
-                      'flex-1 truncate',
-                      depth === 0 ? 'font-semibold text-[var(--fg)]' : 'font-medium text-[var(--fg-secondary)]',
+                      'min-w-0 flex-1 truncate pr-1',
+                      depth === 0
+                        ? 'font-mono text-[0.74rem] font-bold uppercase tracking-wider text-[var(--fg-muted)]'
+                        : 'font-medium text-[var(--fg-secondary)]',
                     ]}
                   >
                     {item.label}
                   </span>
                 )}
-                <svg
-                  class="ml-1.5 shrink-0 text-[var(--fg-muted)] transition-transform duration-150 group-open:rotate-90"
-                  width="13"
-                  height="13"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
+                <span
+                  class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded text-[var(--fg-muted)] transition hover:bg-[var(--code-inline-bg)] hover:text-[var(--fg)]"
                   aria-hidden="true"
                 >
-                  <path d="m9 6 6 6-6 6" />
-                </svg>
+                  <svg
+                    class="transition-transform duration-150 group-open:rotate-90"
+                    width="13"
+                    height="13"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <path d="m9 6 6 6-6 6" />
+                  </svg>
+                </span>
               </summary>
               <Astro.self items={item.items} currentSlug={currentSlug} depth={depth + 1} />
             </details>
@@ -68,9 +75,9 @@ const { items, currentSlug, depth = 0 } = Astro.props;
           <a
             href={withBase(item.slug ?? '')}
             class:list={[
-              'relative block truncate rounded-md px-2.5 py-1.5 text-[0.83rem] transition-all duration-150',
+              'relative block truncate rounded-md px-2.5 py-1.5 text-[0.82rem] transition-all duration-150',
               active
-                ? 'bg-[var(--primary-soft)] font-medium text-[var(--primary)] before:absolute before:left-0 before:top-1.5 before:bottom-1.5 before:w-0.5 before:rounded-full before:bg-[var(--primary)]'
+                ? 'bg-[var(--primary-soft)] font-semibold text-[var(--primary)] before:absolute before:left-0 before:top-1.5 before:bottom-1.5 before:w-0.5 before:rounded-full before:bg-[var(--primary)]'
                 : 'text-[var(--fg-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--fg)]',
             ]}
             aria-current={active ? 'page' : undefined}

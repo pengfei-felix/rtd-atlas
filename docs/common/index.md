@@ -14,36 +14,30 @@ title: 通用规则
 
 | 仲裁层级 | 名称 | 涵盖内容 | 裁决规则 |
 |---|---|---|---|
-| **P0** | 硬约束过滤（Hard Filter） | Hold 状态、污染隔离矩阵、机台/腔体资格、Dedication 硬锁、设备/LoadPort/Recipe/PPID 不可用、资源寿命 Inhibit、Q-time 硬窗不可行 | 绝对否决，不参与打分折中，直接剔除候选集 |
-| **P1** | 不可逆风险抢救（Critical Risk） | Q-time 硬窗红区、联锁走廊濒危抢救、防扩散入口限流、强制 R2R / 复机 Monitor 阻断 | 压制 P2–P4；仅受 P0 硬约束限制 |
-| **P2** | 战略与特殊任务（Strategic & Priority） | Super Hot / Hot Lot、瓶颈区保供、关键层 Pilot / 急需量测数据批、授权插单与预约 | 受 P0/P1 限制，压制常规排序；须记录授权与配额 |
-| **P3** | 区域效率与多目标排序（Optimization Score） | 加权打分（CR / EDD / ATC / 老化升权）、Setup/温层切换优化、组批（Batching）、负载均衡、AMHS 搬送成本、Intentional Idle（故意等料） | 在 P0–P2 确定边界后的常规优化层，可由区域层覆写参数 |
-| **P4** | 兜底平局决胜（Tie-Breaker） | FIFO（先进先出）、入站时间先后、载具就近原则 | 当 P3 得分接近或进入容差带时保证确定性输出，防止抖动 |
+| **P0** | 硬过滤（Hard Filter） | Hold 状态、污染隔离矩阵、机台/腔体资格、Dedication 硬锁、设备/LoadPort/Recipe/PPID 不可用、资源寿命 Inhibit、Q-time 硬窗不可行 | 绝对否决，不参与打分折中，直接剔除候选集 |
+| **P1** | 不可逆工艺风险抢救（CQT 红区） | Q-time 硬窗 `critical`（红区）、联锁走廊濒危抢救、防扩散入口限流、强制 R2R / 复机 Monitor 阻断（`BLOCK_FOR_R2R`） | 压制 P2–P4；仅受 P0 硬约束限制 |
+| **P2** | 瓶颈防饥饿与配额急单（Strategic & Bottleneck） | 瓶颈区防饥饿供料、Super Hot / Hot Lot 配额急单、关键层 Pilot / 急需量测数据批、授权插单与预约 | 受 P0/P1 限制，压制常规排序；须记录授权与配额 |
+| **P3** | 多目标交换比打分（含 `HOLD_IDLE`） | 交换比加权打分（CR / EDD / ATC / 老化升权）、Setup/温层切换优化、组批（`FORM_BATCH`）、负载均衡、AMHS 搬送成本、预搬（`PRE_POSITION`）、故意空等（`HOLD_IDLE`） | 在 P0–P2 确定边界后的常规优化层，可由区域层覆写参数 |
+| **P4** | 确定性平局决胜（Tie-Breaker） | FIFO（先进先出）、入站时间先后、载具就近原则 | 当 P3 得分接近或进入容差带时保证确定性输出，防止抖动 |
 
-## RTD 参考能力模型（中立视角）
+## RTD 10 阶段参考能力模型（S1–S10）与 57 项映射
 
-下文 57 项通用清单源自典型商业 RTD 方案的工程能力抽象（非单一行业强制标准）。为了方便跨方案对比，可将其映射到一套中立的 10 阶段参考能力模型：
+下文 57 项通用清单源自典型商业 RTD 方案的工程能力抽象 <span class="ev ev--b">B 原厂规格</span>（非单一行业强制标准）。为了方便跨方案对比与架构治理，统一映射到中立的 **10 阶段参考能力模型（S1–S10）与 P0–P4 仲裁漏斗**：
 
 ```text
-1. 状态/数据同步 → 2. 候选生成 → 3. 资格与污染过滤（P0） → 4. 紧急与多目标打分（P1–P3）
-→ 5. 派工或故意空等（Dispatch / Idle） → 6. 辅助资源与下游预约 → 7. 决策输出与执行回写
-→ 8. 异常与 Hold 闭环 → 9. 审计与历史回放 → 10. 规则生命周期治理（G4）
+S1 状态/数据同步 → S2 候选生成 → S3 资格与污染过滤（P0） → S4 紧急与多目标打分（P1–P3）
+→ S5 派工/组批/故意空等（DISPATCH/FORM_BATCH/HOLD_IDLE） → S6 辅助资源与下游预约（PRE_POSITION/RESERVE_DOWNSTREAM）
+→ S7 决策输出与执行回写 → S8 异常与 Hold 闭环（BLOCK_FOR_R2R） → S9 审计与历史回放 → S10 规则生命周期治理
 ```
 
-- **G1 优先级与排序** 覆盖阶段 4、5；**G2 时间窗走廊** 覆盖阶段 3、4、6；**G3 资源与污染** 覆盖阶段 3、6；**G4 稳定性治理** 覆盖阶段 7、9、10；异常处理见 [例外、Hold 与处置闭环](../topics/exception-and-hold.md)。
-
-下面按功能域列全部 57 项，点域名跳到对应清单。每条的「类型」口径与区首页一致：**校验**改可派性、**约束**改候选集、**策略**只改顺序、**接口**只给信息。
-
-## 功能域
-
-| 功能域 | 条数 | 管什么 |
-|---|---|---|
-| [优先级与排序](#priority) | 17 | 谁先做：优先级继承、老化、出货紧急度、阶段目标 |
-| [人工干预与任务管理](#manual) | 13 | 人怎么改系统：指定/禁止机台、插单、替换、监控 |
-| [数据与系统接口](#interface) | 10 | 系统之间怎么对齐：去向选择、MES 回传、Flow 与 CT/PT 数据 |
-| [资源与设备](#resource) | 9 | 辅助资源与设备状态：腔体、PM、控片、载具合并 |
-| [时间窗与投料](#qtime) | 4 | 什么时候必须做：Q-time 卡控、下游安全站、线路平衡 |
-| [可行性与约束检查](#constraint) | 4 | 能不能派：机台状态、LoadPort、recipe、MES constraint |
+| 功能域 | 条数 | 主映射阶段（S1–S10） | 主映射仲裁层（P0–P4） | 合并后深入阅读 |
+|---|---:|---|---|---|
+| [优先级与排序](#priority) | 17 | S4 / S5 / S6 | P1 / P2 / P3 / P4 | [G1 优先级与排序](01-priority.md) |
+| [人工干预与任务管理](#manual) | 13 | S3 / S7 / S8 / S10 | P0 / P2 / P3 | [规则库与稳定性治理](../method/rule-library.md) |
+| [数据与系统接口](#interface) | 10 | S1 / S7 / S9 | —（底座支撑） | [系统架构与接口](../method/system-architecture.md) |
+| [资源与设备](#resource) | 9 | S3 / S5 / S6 | P0 / P2 / P3 | [辅助资源流转](../topics/support-resource.md) |
+| [时间窗与投料](#qtime) | 4 | S3 / S4 / S6 | P0 / P1 / P2 | [Q-time 走廊](../topics/qtime-corridor.md) |
+| [可行性与约束检查](#constraint) | 4 | S2 / S3 | P0 | [约束模型](../method/constraints.md) |
 
 ## 优先级与排序 {#priority}
 
@@ -146,5 +140,5 @@ title: 通用规则
 
 ## 延伸
 
-- 规则怎么算（权重、仲裁序列、阈值、字段）：[优先级与排序](01-priority.md) · [时间窗走廊](02-qtime-corridor.md) · [资源与污染](03-resource-contamination.md) · [稳定性治理](04-stability.md)
+- 规则怎么算（权重、仲裁序列、阈值、字段）：[G1 优先级与排序](01-priority.md) · [Q-time 走廊（含原 G2）](../topics/qtime-corridor.md) · [辅助资源流转（含原 G3）](../topics/support-resource.md) · [规则库与稳定性治理（含原 G4）](../method/rule-library.md)
 - 这些规则落在哪个区、被哪些参数覆写：见各区首页的「工艺与工序流」与「专有派工功能」

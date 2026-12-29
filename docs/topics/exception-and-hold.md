@@ -62,4 +62,4 @@ title: 例外、Hold 与处置闭环
 
 ---
 
-相关：[G1 优先级与排序](../common/01-priority.md) · [G2 时间窗走廊](../common/02-qtime-corridor.md) · [数据模型](../method/data-model.md)
+相关：[G1 优先级与排序](../common/01-priority.md) · [Q-time 走廊](../topics/qtime-corridor.md) · [数据模型](../method/data-model.md)

@@ -1,0 +1,35 @@
+---
+import { REDIRECTS } from '../config/redirects';
+import { withBase } from '../lib/paths';
+
+export async function getStaticPaths() {
+  return Object.entries(REDIRECTS).map(([from, meta]) => ({
+    params: { redirect: from },
+    props: { to: meta.to, title: meta.title },
+  }));
+}
+
+const { to, title } = Astro.props;
+const targetUrl = withBase(to);
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta http-equiv="refresh" content={`0; url=${targetUrl}`} />
+    <link rel="canonical" href={targetUrl} />
+    <title>页面已迁移至 {title}</title>
+    <script is:inline define:vars={{ targetUrl }}>
+      window.location.replace(targetUrl + window.location.hash);
+    </script>
+  </head>
+  <body style="font-family: -apple-system, BlinkMacSystemFont, sans-serif; padding: 4rem 1.5rem; text-align: center; color: #334155;" data-pagefind-ignore>
+    <p>该页面已在 v3.0 信息架构收敛中迁移至新位置：</p>
+    <p style="margin-top: 1rem;">
+      <a href={targetUrl} style="color: #0284c7; font-weight: 600;">{title} →</a>
+    </p>
+  </body>
+</html>

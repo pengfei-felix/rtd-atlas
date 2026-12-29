@@ -68,13 +68,15 @@ RTS 输出不是“一串 Lot 顺序”，而是可被 RTD 消化的短周期约
 
 | 原因码 | 触发条件 | 处理 |
 |---|---|---|
-| TOOL_DOWN | 计划设备不可用 | 重选设备，回传 effective capacity |
-| RESOURCE_MISSING | Reticle / Boat / Pad / FOUP 未到位 | 重排或触发资源搬送 |
-| QTIME_RISK | 按计划执行会进入黄/红区 | 提前派工或入口限流 |
-| AMHS_DELAY | 搬送 ETA 超过可接受窗口 | 改派近端资源或延后 |
-| QUALITY_INHIBIT | SPC/FDC/YMS 风险限制 | 硬过滤，等待工程确认 |
-| SETUP_EXCESS | 计划造成异常 setup / clean 损失 | 改走同族或延后 |
-| DOWNSTREAM_BLOCKED | 下游不可接收 | 暂缓，避免制造 WIP 波峰 |
+| `TOOL_DOWN` | 计划设备不可用 | 重选设备，回传 effective capacity |
+| `RESOURCE_NOT_READY` | Reticle / Boat / Pad / FOUP 未到位（全站唯一原因码，清零 `RESOURCE_MISSING`） | 换候选或触发 `PRE_POSITION` 资源搬送 |
+| `TOOL_STATE_CHANGED` | 机台 / chamber 状态变化 | 重新过滤候选 |
+| `QTIME_RISK` | 按计划执行会进入 `warning` / `critical` 区 | 提权、抢救或入口限流 |
+| `AMHS_DELAY` | 搬送 ETA 超过可接受窗口 | 重估到位时间，改派近端资源或延后 |
+| `HOT_LOT_RELEASED` | 急件临时释放 | 按影响面评估插入 |
+| `QUALITY_INHIBIT` / `SAFETY_OR_PROCESS` | 污染、SPC/FDC/YMS 工艺风险限制 | P0 硬过滤，等待工程确认 |
+| `SETUP_EXCESS` | 计划造成异常 setup / clean 损失 | 改走同族或延后 |
+| `DOWNSTREAM_BLOCKED` | 下游不可接收 | 暂缓，触发 `HOLD_IDLE` 避免制造 WIP 波峰 |
 
 覆盖不是“RTD 不听计划”，而是现场状态对上层计划的受控修正。关键是：**每次覆盖必须可解释、可统计、可回灌。**
 
@@ -110,6 +112,18 @@ RTS 输出不是“一串 Lot 顺序”，而是可被 RTD 消化的短周期约
 | rolling stability | 连续滚动计划变化幅度，过大说明系统抖动 |
 | effective capacity error | APS 产能假设与现场实际差距 |
 
+## 偏离阈值标定、覆盖日志与反模式（合并原 `rts-rtd`）
+
+公开仿真研究给出的量级是：RTD 100% 机械服从 RTS 时，吞吐可能大幅下降；留出几分钟级别的偏离容忍带通常更稳 <span class="ev ev--c">C 案例/估算</span>。阈值必须**分区标定**，不能全厂一个值：
+1. 取历史事件流（设备状态、Lot 到达、资源位置、Q-time、AMHS）；
+2. 固定 RTS 计划，扫描不同偏离阈值下的覆盖次数与主/约束指标；
+3. 找到“收益不再明显增加，但覆盖次数开始暴涨”的拐点；
+4. Litho（强依赖辅助资源）、Etch（chamber 波动）、Diffusion（长炉程）各自独立设阈值。
+
+覆盖日志核心字段：`plan_id`、`timestamp`、`area / tool / resource`、`original_lot`、`selected_lot`、`reason_code`（使用上表唯一枚举）、`threshold_value`、`expected_delta`、`actual_outcome`、`reviewed_by`。
+
+常见反模式：**① RTD 只执行计划**（异常无法响应）；**② RTD 任意覆盖计划**（RTS 失真、系统震荡）；**③ 覆盖不留痕**（无法标定阈值）；**④ RTS 不吃执行偏差**（偏差越滚越大）；**⑤ 全厂统一阈值**。
+
 ## 工程落地建议
 
 1. 先定义三层输出物，不急着统一算法。
@@ -120,4 +134,4 @@ RTS 输出不是“一串 Lot 顺序”，而是可被 RTD 消化的短周期约
 
 ---
 
-相关：[RTS 与 RTD 分层](rts-rtd.md) · [规则库设计](rule-library.md) · [数据模型](data-model.md)
+相关：[规则库设计](rule-library.md) · [数据模型](data-model.md) · [Q-time 走廊](../topics/qtime-corridor.md)

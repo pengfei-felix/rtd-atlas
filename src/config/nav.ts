@@ -1,8 +1,15 @@
 /**
- * 站点导航（由原 mkdocs.yml 的 nav 迁移而来）。
- * - slug 对应 docs/ 下的文件路径（去掉 .md；index.md 取目录名，根 index 为空串）。
- * - 有 items 的节点为分组；分组带 slug 时，分组标题本身也可点击（等价 navigation.indexes）。
- * 新增页面：先在 docs/ 建文件，再在这里加一行。
+ * RTD Atlas v3.0 全局导航树 —— 收敛为 6 大正交顶层知识域：
+ *   1. 首页
+ *   2. 体系基础（Foundations）
+ *   3. 九区图谱（Fab Zones · 单轨融合 00 工艺物理 + 派工专论）
+ *   4. 跨区闭环（Cross-Zone Loops）
+ *   5. 引擎与工程（Engine & Ops）
+ *   6. 样例与参考（Reference & Labs）
+ *
+ * 约定：
+ * - slug 对应 docs/ 下的文件路径（去掉 .md；index.md 取目录名，根首页为空串）。
+ * - 父分组与子项严禁使用重复 slug（消除上下页循环与高亮异常）。
  */
 export interface NavItem {
   label: string;
@@ -12,473 +19,283 @@ export interface NavItem {
 
 export const nav: NavItem[] = [
   {
-    label: "首页",
-    slug: ""
+    label: '首页',
+    slug: '',
   },
   {
-    label: "区域分幅",
+    label: '体系基础',
     items: [
       {
-        label: "区域总览",
-        slug: "zones"
+        label: '工厂物理与动态瓶颈',
+        slug: 'zones/bottleneck',
       },
       {
-        label: "瓶颈判定",
-        slug: "zones/bottleneck"
+        label: '九区工艺与约束总表',
+        slug: 'basics',
       },
       {
-        label: "Litho 光刻",
-        slug: "litho",
-        items: [
-          {
-            label: "核心结论速览",
-            slug: "litho/00-结论速览"
-          },
-          {
-            label: "八重约束结构",
-            slug: "litho/01-八重约束"
-          },
-          {
-            label: "九类派工问题",
-            slug: "litho/02-九类问题"
-          },
-          {
-            label: "技术谱系 L0–L5",
-            slug: "litho/03-技术谱系"
-          },
-          {
-            label: "指标体系",
-            slug: "litho/05-指标体系"
-          },
-          {
-            label: "落地路线图",
-            slug: "litho/06-落地路线图"
-          },
-          {
-            label: "避坑清单",
-            slug: "litho/08-避坑清单"
-          },
-          {
-            label: "附录",
-            slug: "litho/09-附录"
-          }
-        ]
+        label: '约束四分类与建模原则',
+        slug: 'method/constraints',
       },
       {
-        label: "Etch 刻蚀",
-        slug: "etch",
-        items: [
-          {
-            label: "Chamber 级建模",
-            slug: "etch/01-chamber级建模"
-          },
-          {
-            label: "PM/Clean/Seasoning",
-            slug: "etch/02-PM-clean-seasoning"
-          },
-          {
-            label: "Recipe Family 与污染序列",
-            slug: "etch/03-recipe-family与污染序列"
-          },
-          {
-            label: "Rework 与 Q-time 后窗",
-            slug: "etch/04-rework与Qtime后窗"
-          },
-          {
-            label: "避坑清单",
-            slug: "etch/05-避坑清单"
-          }
-        ]
+        label: 'P0–P4 仲裁与参考能力模型',
+        slug: 'common',
       },
       {
-        label: "Diffusion 扩散",
-        slug: "diffusion",
-        items: [
-          {
-            label: "组炉与 SRB",
-            slug: "diffusion/01-组炉与SRB"
-          },
-          {
-            label: "Q-time 与温区 Campaign",
-            slug: "diffusion/02-Qtime与温区"
-          },
-          {
-            label: "Boat 与出炉波峰",
-            slug: "diffusion/03-Boat与出炉波峰"
-          },
-          {
-            label: "避坑清单",
-            slug: "diffusion/04-避坑清单"
-          }
-        ]
+        label: 'SEMI 300mm 派工标准栈',
+        slug: 'foundations/semi-standards',
       },
       {
-        label: "Implant 离子注入",
-        slug: "implant",
-        items: [
-          {
-            label: "七重约束与数据模型",
-            slug: "implant/01-约束体系与数据模型"
-          },
-          {
-            label: "换型优化与派工算法",
-            slug: "implant/02-换型优化与派工算法"
-          },
-          {
-            label: "异构机群与污染隔离",
-            slug: "implant/03-异构机群与污染隔离"
-          },
-          {
-            label: "异常工况与耗材闭环",
-            slug: "implant/04-异常工况与耗材闭环"
-          },
-          {
-            label: "前后窗口、KPI 与落地",
-            slug: "implant/05-前后窗口与落地路线"
-          },
-          {
-            label: "权威参考与文献索引",
-            slug: "implant/06-权威参考与文献索引"
-          }
-        ]
+        label: 'CIM / RTD 术语词典',
+        slug: 'legend/glossary',
       },
-      {
-        label: "TF 薄膜",
-        slug: "tf",
-        items: [
-          {
-            label: "Dedication 与靶材寿命",
-            slug: "tf/01-dedication与靶材"
-          },
-          {
-            label: "膜厚反馈与返工回路",
-            slug: "tf/02-膜厚反馈与返工"
-          }
-        ]
-      },
-      {
-        label: "CMP 研磨",
-        slug: "cmp",
-        items: [
-          {
-            label: "Pad 与 R2R",
-            slug: "cmp/01-pad与R2R"
-          },
-          {
-            label: "Post-CMP 与污染隔离",
-            slug: "cmp/02-postCMP与污染隔离"
-          }
-        ]
-      },
-      {
-        label: "Clean / Wet 清洗",
-        slug: "clean",
-        items: [
-          {
-            label: "Bath 寿命与批式合流",
-            slug: "clean/01-bath寿命与合流"
-          },
-          {
-            label: "Q-time 走廊的起点",
-            slug: "clean/02-走廊起点"
-          }
-        ]
-      },
-      {
-        label: "Metrology 量测",
-        slug: "metrology",
-        items: [
-          {
-            label: "采样规则与产能陷阱",
-            slug: "metrology/01-采样与产能陷阱"
-          }
-        ]
-      },
-      {
-        label: "Sorter / Stocker",
-        slug: "sorter",
-        items: [
-          {
-            label: "载具池与污染分区",
-            slug: "sorter/01-载具池与污染分区"
-          }
-        ]
-      }
-    ]
+    ],
   },
   {
-    label: "工艺基础",
-    slug: "basics",
+    label: '九区图谱',
     items: [
       {
-        label: "工艺基础总览",
-        slug: "basics"
+        label: '九区流传全景总览',
+        slug: 'zones',
       },
       {
-        label: "Litho 光刻工艺",
-        slug: "basics/litho"
-      },
-      {
-        label: "Etch 刻蚀工艺",
-        slug: "basics/etch"
-      },
-      {
-        label: "Diffusion 扩散与热处理",
-        slug: "basics/diffusion"
-      },
-      {
-        label: "Implant 离子注入工艺",
-        slug: "basics/implant"
-      },
-      {
-        label: "Thin Film 薄膜沉积工艺",
-        slug: "basics/tf"
-      },
-      {
-        label: "CMP 化学机械抛光工艺",
-        slug: "basics/cmp"
-      },
-      {
-        label: "Clean / Wet 湿法清洗",
-        slug: "basics/clean"
-      },
-      {
-        label: "Metrology 量测与检测",
-        slug: "basics/metrology"
-      },
-      {
-        label: "Sorter 分选与载具流转",
-        slug: "basics/sorter"
-      }
-    ]
-  },
-  {
-    label: "通用规则",
-    items: [
-      {
-        label: "通用层总览",
-        slug: "common"
-      },
-      {
-        label: "G1 优先级与排序",
-        slug: "common/01-priority"
-      },
-      {
-        label: "G2 时间窗走廊",
-        slug: "common/02-qtime-corridor"
-      },
-      {
-        label: "G3 资源与污染",
-        slug: "common/03-resource-contamination"
-      },
-      {
-        label: "G4 稳定性治理",
-        slug: "common/04-stability"
-      }
-    ]
-  },
-  {
-    label: "跨幅专题",
-    items: [
-      {
-        label: "专题总览",
-        slug: "topics"
-      },
-      {
-        label: "Q-time 走廊",
-        slug: "topics/qtime-corridor",
+        label: 'Litho 光刻',
+        slug: 'litho',
         items: [
-          {
-            label: "窗口建模",
-            slug: "topics/qtime/01-窗口建模"
-          },
-          {
-            label: "入口限流与下游预约",
-            slug: "topics/qtime/02-入口限流与下游预约"
-          },
-          {
-            label: "违规归因与回放",
-            slug: "topics/qtime/03-违规归因与回放"
-          }
-        ]
+          { label: '00 · 工艺物理与机台机理', slug: 'basics/litho' },
+          { label: '01 · 八重约束与三资源模型', slug: 'litho/01-八重约束' },
+          { label: '02 · 核心难题：SAW、返工与线程', slug: 'litho/02-九类问题' },
+          { label: '03 · L0–L5 谱系、Track 与光罩库', slug: 'litho/03-技术谱系' },
+          { label: '04 · 指标、落地路线与避坑', slug: 'litho/04-指标与避坑' },
+          { label: '05 · 形式化打分与文献索引', slug: 'litho/05-形式化模型与文献' },
+        ],
       },
       {
-        label: "辅助资源流转",
-        slug: "topics/support-resource"
-      },
-      {
-        label: "重入流路径",
-        slug: "topics/reentrant-flow"
-      },
-      {
-        label: "指标冲突链",
-        slug: "topics/metric-conflict"
-      },
-      {
-        label: "AMHS/MCS 联动",
-        slug: "topics/amhs-mcs-coupling",
+        label: 'Etch 刻蚀',
+        slug: 'etch',
         items: [
-          {
-            label: "ETA 与 Pre-position",
-            slug: "topics/amhs-mcs/01-ETA与预搬送"
-          },
-          {
-            label: "Port 与 Stocker",
-            slug: "topics/amhs-mcs/02-port与stocker"
-          },
-          {
-            label: "搬送优先级冲突",
-            slug: "topics/amhs-mcs/03-搬送优先级冲突"
-          }
-        ]
+          { label: '00 · 工艺物理与机台机理', slug: 'basics/etch' },
+          { label: '01 · Chamber 级建模与批间重叠', slug: 'etch/01-chamber级建模' },
+          { label: '02 · PM / Clean / Seasoning 与 RFh', slug: 'etch/02-PM-clean-seasoning' },
+          { label: '03 · 同平台污染矩阵与腔体切换', slug: 'etch/03-recipe-family与污染序列' },
+          { label: '04 · Rework、后窗腐蚀与门控', slug: 'etch/04-rework与Qtime后窗' },
+          { label: '05 · 避坑清单与文献索引', slug: 'etch/05-避坑清单' },
+        ],
       },
       {
-        label: "例外、Hold 与处置闭环",
-        slug: "topics/exception-and-hold"
+        label: 'Diffusion 扩散',
+        slug: 'diffusion',
+        items: [
+          { label: '00 · 工艺物理与机台机理', slug: 'basics/diffusion' },
+          { label: '01 · 组炉策略、SRB 与前瞻算法', slug: 'diffusion/01-组炉与SRB' },
+          { label: '02 · Q-time 衔接与温区阶梯', slug: 'diffusion/02-Qtime与温区' },
+          { label: '03 · Boat 槽位、双舟与出炉波峰', slug: 'diffusion/03-Boat与出炉波峰' },
+          { label: '04 · 避坑清单与文献索引', slug: 'diffusion/04-避坑清单' },
+        ],
       },
       {
-        label: "APC/R2R、采样与派工边界",
-        slug: "topics/apc-r2r-sampling"
-      }
-    ]
+        label: 'Implant 离子注入',
+        slug: 'implant',
+        items: [
+          { label: '00 · 工艺物理与机台机理', slug: 'basics/implant' },
+          { label: '01 · 七重约束与数据模型', slug: 'implant/01-约束体系与数据模型' },
+          { label: '02 · 换型优化与派工算法', slug: 'implant/02-换型优化与派工算法' },
+          { label: '03 · 异构机群与污染隔离', slug: 'implant/03-异构机群与污染隔离' },
+          { label: '04 · 异常工况、温控与耗材闭环', slug: 'implant/04-异常工况与耗材闭环' },
+          { label: '05 · 前后窗口、KPI 与落地路线', slug: 'implant/05-前后窗口与落地路线' },
+          { label: '06 · 权威参考与文献索引', slug: 'implant/06-权威参考与文献索引' },
+        ],
+      },
+      {
+        label: 'Thin Film 薄膜',
+        slug: 'tf',
+        items: [
+          { label: '00 · 工艺物理与机台机理', slug: 'basics/tf' },
+          { label: '01 · Dedication 与靶材/膜厚寿命', slug: 'tf/01-dedication与靶材' },
+          { label: '02 · 膜厚反馈、R2R 解耦与走廊', slug: 'tf/02-膜厚反馈与返工' },
+          { label: '03 · ECP 镀铜、半批量 ALD 与 RTC', slug: 'tf/03-ECP与半批量ALD调度' },
+          { label: '04 · 运营 KPI、避坑与文献索引', slug: 'tf/04-KPI与文献索引' },
+        ],
+      },
+      {
+        label: 'CMP 研磨',
+        slug: 'cmp',
+        items: [
+          { label: '00 · 工艺物理与机台机理', slug: 'basics/cmp' },
+          { label: '01 · Pad/耗材退化、并行盘与 R2R', slug: 'cmp/01-pad与R2R' },
+          { label: '02 · Post-CMP 走廊与污染隔离', slug: 'cmp/02-postCMP与污染隔离' },
+          { label: '03 · 运营 KPI、避坑与文献索引', slug: 'cmp/03-KPI与文献索引' },
+        ],
+      },
+      {
+        label: 'Clean / Wet 清洗',
+        slug: 'clean',
+        items: [
+          { label: '00 · 工艺物理与机台机理', slug: 'basics/clean' },
+          { label: '01 · Bath 四段寿命、合流与 HSP', slug: 'clean/01-bath寿命与合流' },
+          { label: '02 · Q-time 走廊起点与双层门控', slug: 'clean/02-走廊起点' },
+          { label: '03 · 水化指标、SEMI C 与文献索引', slug: 'clean/03-水化指标与文献索引' },
+        ],
+      },
+      {
+        label: 'Metrology 量测',
+        slug: 'metrology',
+        items: [
+          { label: '00 · 工艺物理与机台机理', slug: 'basics/metrology' },
+          { label: '01 · 产能非线性与排队爆炸陷阱', slug: 'metrology/01-采样与产能陷阱' },
+          { label: '02 · W@R 动态抽检与 VM 闭环', slug: 'metrology/02-W-at-R动态抽检与VM闭环' },
+          { label: '03 · Tool Matching、KPI 与文献', slug: 'metrology/03-ToolMatching与文献索引' },
+        ],
+      },
+      {
+        label: 'Sorter / Stocker',
+        slug: 'sorter',
+        items: [
+          { label: '00 · 工艺物理与机台机理', slug: 'basics/sorter' },
+          { label: '01 · 载具池、FOSB 投片与污染分区', slug: 'sorter/01-载具池与污染分区' },
+          { label: '02 · Stocker 调度与 SEMI 状态机', slug: 'sorter/02-Stocker调度与SEMI状态机' },
+          { label: '03 · 异常恢复闭环、KPI 与文献', slug: 'sorter/03-异常恢复与文献索引' },
+        ],
+      },
+    ],
   },
   {
-    label: "图例",
+    label: '跨区闭环',
     items: [
       {
-        label: "约束四类",
-        slug: "legend/constraint-types"
+        label: '跨区闭环总览',
+        slug: 'topics',
       },
       {
-        label: "术语表",
-        slug: "legend/glossary"
+        label: 'Q-time 走廊治理',
+        slug: 'topics/qtime-corridor',
+        items: [
+          { label: '01 · 窗口建模与状态机', slug: 'topics/qtime/01-窗口建模' },
+          { label: '02 · 入口限流与下游预约', slug: 'topics/qtime/02-入口限流与下游预约' },
+          { label: '03 · 违规归因与历史回放', slug: 'topics/qtime/03-违规归因与回放' },
+        ],
       },
       {
-        label: "参考来源",
-        slug: "legend/sources"
-      }
-    ]
+        label: '辅助资源与污染隔离',
+        slug: 'topics/support-resource',
+      },
+      {
+        label: '重入流与层间配平',
+        slug: 'topics/reentrant-flow',
+      },
+      {
+        label: 'AMHS / MCS 物流联动',
+        slug: 'topics/amhs-mcs-coupling',
+        items: [
+          { label: '01 · ETA 预测与 Pre-position', slug: 'topics/amhs-mcs/01-ETA与预搬送' },
+          { label: '02 · Load Port 与 Stocker 协同', slug: 'topics/amhs-mcs/02-port与stocker' },
+          { label: '03 · 搬送优先级冲突治理', slug: 'topics/amhs-mcs/03-搬送优先级冲突' },
+        ],
+      },
+      {
+        label: '例外、Hold 与处置闭环',
+        slug: 'topics/exception-and-hold',
+      },
+      {
+        label: 'APC / R2R、VM 与采样边界',
+        slug: 'topics/apc-r2r-sampling',
+      },
+      {
+        label: '全厂投料控制（CONWIP）',
+        slug: 'method/release-control',
+        items: [
+          { label: '01 · Little 定律与 Critical WIP', slug: 'method/release-control-deep/01-Little与CriticalWIP' },
+          { label: '02 · CONWIP / CONLOAD / LCONWIP', slug: 'method/release-control-deep/02-CONWIP-CONLOAD-LCONWIP' },
+          { label: '03 · Release 与 RTD 闭环联动', slug: 'method/release-control-deep/03-release与RTD联动' },
+        ],
+      },
+    ],
   },
   {
-    label: "方法论",
+    label: '引擎与工程',
     items: [
       {
-        label: "方法论总览",
-        slug: "method"
+        label: '引擎与工程总览',
+        slug: 'method',
       },
       {
-        label: "症状诊断手册",
-        slug: "method/symptom-playbook"
+        label: '优先级与 Lot Type 分离（G1）',
+        slug: 'common/01-priority',
       },
       {
-        label: "约束模型",
-        slug: "method/constraints"
+        label: '经典派工规则与故意空等',
+        slug: 'method/dispatch-rules',
       },
       {
-        label: "APS 与投料控制",
-        slug: "method/release-control",
+        label: '跨区组批（Batching）通法',
+        slug: 'method/batching',
+      },
+      {
+        label: '规则库治理与防抖稳定性（G4）',
+        slug: 'method/rule-library',
+      },
+      {
+        label: 'APS / RTS / RTD 分层闭环',
+        slug: 'method/aps-rts-rtd-loop',
+      },
+      {
+        label: 'L0–L5 谱系、CP-SAT 与 AI 边界',
+        slug: 'method/solver-playbook',
+      },
+      {
+        label: 'CIM 架构、高并发锁与容灾',
+        slug: 'method/system-architecture',
+      },
+      {
+        label: '统一核心数据模型（Schema）',
+        slug: 'method/data-model',
+      },
+      {
+        label: '指标口径、CT 分解与冲突验收',
+        slug: 'method/metrics',
+      },
+      {
+        label: '症状诊断与人机协同治理',
+        slug: 'method/symptom-playbook',
+      },
+      {
+        label: '仿真、回放与上线门禁',
+        slug: 'method/simulation-replay',
         items: [
-          {
-            label: "Little 与 Critical WIP",
-            slug: "method/release-control-deep/01-Little与CriticalWIP"
-          },
-          {
-            label: "CONWIP/CONLOAD/LCONWIP",
-            slug: "method/release-control-deep/02-CONWIP-CONLOAD-LCONWIP"
-          },
-          {
-            label: "Release 与 RTD 联动",
-            slug: "method/release-control-deep/03-release与RTD联动"
-          }
-        ]
+          { label: '01 · 离散事件流模型', slug: 'method/simulation-replay-deep/01-事件流模型' },
+          { label: '02 · Shadow Mode 影子验证', slug: 'method/simulation-replay-deep/02-shadow-mode' },
+          { label: '03 · 规则 A/B 与灰度上线门槛', slug: 'method/simulation-replay-deep/03-规则AB与上线门槛' },
+          { label: '04 · SMT2020 基准与开源复现', slug: 'method/simulation-replay-deep/04-SMT2020与开源复现' },
+        ],
       },
-      {
-        label: "APS/RTS/RTD 闭环",
-        slug: "method/aps-rts-rtd-loop"
-      },
-      {
-        label: "规则库设计",
-        slug: "method/rule-library"
-      },
-      {
-        label: "经典派工规则与故意空等",
-        slug: "method/dispatch-rules"
-      },
-      {
-        label: "跨区组批方法",
-        slug: "method/batching"
-      },
-      {
-        label: "求解器与算法选型",
-        slug: "method/solver-playbook"
-      },
-      {
-        label: "仿真与历史回放",
-        slug: "method/simulation-replay",
-        items: [
-          {
-            label: "事件流模型",
-            slug: "method/simulation-replay-deep/01-事件流模型"
-          },
-          {
-            label: "Shadow Mode",
-            slug: "method/simulation-replay-deep/02-shadow-mode"
-          },
-          {
-            label: "规则 A/B 与上线门槛",
-            slug: "method/simulation-replay-deep/03-规则AB与上线门槛"
-          }
-        ]
-      },
-      {
-        label: "系统架构与接口",
-        slug: "method/system-architecture"
-      },
-      {
-        label: "RTS 与 RTD 分层",
-        slug: "method/rts-rtd"
-      },
-      {
-        label: "指标体系",
-        slug: "method/metrics"
-      },
-      {
-        label: "数据模型",
-        slug: "method/data-model"
-      }
-    ]
+    ],
   },
   {
-    label: "样例",
+    label: '样例与参考',
     items: [
       {
-        label: "样例总览",
-        slug: "examples"
+        label: '10 大交互实验室总览',
+        slug: 'reference/labs',
       },
       {
-        label: "Lot 状态样例",
-        slug: "examples/sample-lot-state"
+        label: '脱敏数据样例库',
+        slug: 'examples',
+        items: [
+          { label: 'Lot 状态与例外样例', slug: 'examples/sample-lot-state' },
+          { label: '派工决策与故意空等样例', slug: 'examples/sample-dispatch-decision' },
+          { label: 'P0–P4 规则命中日志样例', slug: 'examples/sample-rule-hit-log' },
+          { label: 'Q-time 窗口状态机样例', slug: 'examples/sample-qtime-window' },
+          { label: '历史回放归因案例', slug: 'examples/sample-replay-case' },
+        ],
       },
       {
-        label: "派工决策日志样例",
-        slug: "examples/sample-dispatch-decision"
+        label: '证据分级与权威文献总库',
+        slug: 'legend/sources',
       },
       {
-        label: "规则命中日志样例",
-        slug: "examples/sample-rule-hit-log"
+        label: '关于项目与维护规范',
+        slug: 'about',
       },
-      {
-        label: "Q-time 窗口样例",
-        slug: "examples/sample-qtime-window"
-      },
-      {
-        label: "历史回放案例",
-        slug: "examples/sample-replay-case"
-      }
-    ]
+    ],
   },
-  {
-    label: "关于",
-    slug: "about"
-  }
 ];

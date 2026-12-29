@@ -1,147 +1,128 @@
 ---
-title: Litho 区派工档案
-description: 半导体晶圆厂光刻（Photolithography）区域 CIM/RTD 实时派工档案：TOC/DBR 瓶颈鼓点、Scanner+Track 联机、Reticle/Pod 双三资源仲裁、机台绑定治理与 21 项专有派工功能谱系。
-lab: litho
+title: "Litho 光刻区派工档案"
+description: "半导体晶圆厂光刻（Photolithography）区域 CIM/RTD 实时派工总纲：P0–P4 仲裁映射、Scanner+Track+Reticle/Pod 三资源决策流水线、21 项专有派工功能谱系与 00–05 六篇闭环导航。"
+doc_type: "zone_overview"
+maturity: "stable"
+version: "3.0"
+evidence_tier: "mixed"
+calibration_required: true
+wafer_scope: "300mm 全自动为主（兼顾 200mm 差异）"
+semi_standards: ["E10", "E40", "E79", "E84", "E87", "E90", "E94", "E109", "E111", "E112", "E152"]
+lab: "litho"
 ---
 
-# Litho 区派工档案
+# Litho 光刻区派工档案
 
 <div class="keyline" markdown>
 
-**Litho 是全厂单台资本最密集、被晶圆反复重入 18–50+ 次的物理与经济双重瓶颈（Drum），也是全厂最复杂的物流配送中心。** 真正卡死有效 OEE 的往往不是 Scanner 本身坏了（机械可用率高达 95%+），而是**缺料饥饿、Reticle/Pod 冲突、机台绑定撕裂队列、Track 管路/热板切换以及 PED/SAW/返工损耗**。 <span class="badge badge--done">1.0</span>
+**Litho 是整座晶圆厂资本最密集的全厂瓶颈鼓点（Drum），在调度结构上则是典型的「机台 + Track 管路温区 + 光罩 + 光罩盒」多资源强耦合问题。** 光刻机机械可用率通常高居全厂榜首（>95% <span class="ev ev--a">A 文献/SEMI</span>），真正吞噬近半有效 OEE 的是**缺料饥饿、Reticle/Pod 锁死、套刻绑定撕裂队列、Track 排空/热板降温以及 SAW/返工阻塞**。 <span class="badge badge--done">v3.0</span>
 
 </div>
 
-> [!TIP] 前置工艺阅读
-> 本分幅聚焦 **CIM/RTD 瓶颈防缺料、Reticle 多资源调度、机台绑定权衡、Track 协同与 21 项专有派工功能**。如需系统了解光刻的瑞利分辨力与剂量-WPH 物理博弈、六大光源世代（i-line 至 High-NA EUV）、Scanner+Track 联机硬件架构、EUV Dual Pod 与 PED/Haze 劣化机理，请先阅读独立工艺页 👉 **[Litho 光刻工艺基础](../basics/litho.md)**。
+> [!TIP] 00 · 工艺物理前置阅读（零重复约定）
+> 瑞利方程、狭缝扫描第一性 WPH 公式、i-line 至 High-NA EUV 六大世代规格、Scanner+Track 联机七步物理节拍与 PED/Haze 劣化机理已完整收敛于首章 👉 **[00 · Litho 光刻工艺物理与机台机理](../basics/litho.md)**。本页及 `01–05` 子页不再重复工艺背景数字，专注数据结构、状态机、派工算法与异常闭环。
 
-## 1 调度问题定位：为什么 Litho 是全厂调度中枢
+---
 
-在运筹优化与工业 CIM 建模中，光刻区被形式化为**带辅助资源约束（Reticle + Pod）与机台绑定约束的非同构并行机调度问题（$P_m \mid aux \mid \sum w_j T_j$）**。UC Berkeley 十年期跨厂基准（CSM）揭示了其最核心的运营反差：光刻机机械可用率全厂最高（均值 **~95%**，现代 ASML NXT:1980Di 全球运行可用率更超 **97%**），但 DUV 光刻有效 OEE 行业平均仅 **42%**、标杆仅 **58%**——近半有效产能流失在待机缺料、换罩、切胶、先导片与速率折损中。
+## 1 调度问题定位与决策流水线架构
 
-| 核心矛盾维度 | 关键量化反差与物理根因 | 忽略它的直接后果 |
-| :--- | :--- | :--- |
-| **全厂“鼓点（Drum）”防饥饿** | 单台 ArFi ~USD 80M、Low-NA EUV ~USD 200M、High-NA EUV ~USD 380M；按 TOC/DBR 锚定全厂产出上限 | 上游断供导致瓶颈空转，流失机时永不复返；或无节制投料令全厂 WIP 与 CT 失控（CSM 标杆 1.5 vs 均值 2.2 天/层） |
-| **Scanner + Track 联机多腔并发** | 4 Load Ports + 4 机械手 + 16 片预曝光缓存 STK，单机最多并发 **4 批**；Track 标称产能高出 Scanner 10%–20% | 把联机单元简化为单进单出黑盒，忽略跨胶/BARC 前段排空（**4–7 min**）、高低温热板降温与小批“留白（White Space）” |
-| **Track 杯体与药液管路硬约束** | 典型 Track 配 6 涂胶杯/9 显影杯，单杯仅限 ~5 条药液管路不可量产换液，热板多数锁死固定温区 | 误以为同型号 Scanner 可无条件互替，实际 Machine Qualification Matrix 被前端 Track 物理配管大幅收窄 |
-| **Reticle / Pod 双三资源约束** | 绝大多数图层全厂仅 **1 张唯一光罩**；多罩盒（E112）与 EUV 双层真空盒（E152）引入三资源约束（PSPRP） | 触发“有料无罩机台闲置”；人工送罩耗 **15–30 min**、冷区耦合 ~1 min，远高于机台内置库（IRL）换罩的 **$\le 13\text{ s}$** |
-| **套刻机台绑定 vs. 队列池化** | 单机专属精度（如 NXT:1980Di $\le 1.6\text{ nm}$）显著优于跨机 MMO（$\le 2.5\text{ nm}$），关键层强制绑定 | 打破并行池化效应，裂解为孤立单路径队列；单机宕机即引发“局部大塞车 + 邻机饿死”并存 |
-| **PED 极短窗口与 SAW / 返工** | 化学放大胶 PED 严控 **<60 s**（波动 1 min 致 5–15 nm CD 漂移）；光刻返工单次耗 **5–6 h**（失当达 8–12 h+） | 盲目塞片致滞留 STK 超时返工；SAW 原地阻塞等待吃光瓶颈机时；R2R APC 线程被打散反向推高返工率 |
+在运筹优化与工业 CIM 建模中，光刻区被形式化为**带共享辅助资源及其跨机搬运时延（Reticle + Pod）、非对称序列相关整定时间（Track 排空与热板温差）与层间机台绑定约束的不相关并行机调度问题**：
 
-### 站内联机流与上下游微循环
+$$R_m \;\big|\; r_j,\; s_{ijk}^{\text{track}},\; \text{aux}(\text{Reticle}, \text{Pod}, f_{m_1, m_2}),\; \text{dedic},\; \text{timelink} \;\big|\; \sum w_j T_j$$
 
-<div class="flowloop">
-  <div class="flowline">
-    <div class="flow-step"><strong>增粘 / BARC / 涂胶</strong></div>
-    <div class="flow-arrow">→</div>
-    <div class="flow-step"><strong>前烘 PAB</strong></div>
-    <div class="flow-arrow">→</div>
-    <div class="flow-step"><strong>Scanner 曝光</strong></div>
-    <div class="flow-arrow">→</div>
-    <div class="flow-step"><strong>后烘 PEB</strong></div>
-    <div class="flow-arrow">→</div>
-    <div class="flow-step"><strong>显影 / 坚膜</strong></div>
-    <div class="flow-arrow">→</div>
-    <div class="flow-step"><strong>ADI 量测</strong></div>
-  </div>
-  <div class="flowloop-return">曝光在 Scanner，其余五步在 Track；上游清洗出槽起计 Q-time，下游衔接 Etch/IMP 与 Metrology，超标触发去胶返工</div>
-</div>
+UC Berkeley CSM 跨厂基准揭示了光刻调度的核心张力：DUV 机械可用率均值 **~95%**（现代 ASML NXT 系列运行可用率达 **97%+** <span class="ev ev--b">B 原厂规格</span>），但历史行业平均有效 OEE 仅 **42%**、标杆 **58%** <span class="ev ev--a">A 文献/SEMI</span>。要把流失的“白空间（White Space）”夺回来，RTD 引擎必须在每次 `Tool_Free_Prediction`（预测空闲前 10–15 分钟）与 `LoadPort_Ready` 事件触发时，依次跑完四阶段决策流水线，并与全站唯一 **[P0–P4 仲裁序列](../common/index.md#p0p4-仲裁序列全站权威定义)** 严格对齐：
 
-### 四大核心运筹治理抓手
+| 区域功能阶段 | 映射全局仲裁层级 | 核心输入状态与状态机 | 输出动作与失败兜底 |
+| :--- | :--- | :--- | :--- |
+| **Stage 1 · 联机准入与硬红线剪枝** | **P0 硬过滤** | Scanner×Track 配管温区表、套刻绑定表、SEMI E109 光罩寿命 `Inhibit`、R2R APC `Block`、嵌套 Q-time / PED 可行性 | 剔除一切物理或质量违规的 `(Lot, Tool, Reticle, Pod)` 组合，写入 `why_not_reason_code` |
+| **Stage 2 · 濒危窗口与跨机争罩仲裁** | **P1 救窗 / P2 护瓶颈与急单** | PCD/Q-time 红区紧迫度、单罩多机争抢集合、各机除该罩外的**可替代工作量**、SAW 先导片与 `Rw-DR` 返工母子批状态 | 先裁定稀缺唯一光罩归属哪台饥饿瓶颈机，再放行 P1 救窗批与受配额管控的 P2 急件/SAW |
+| **Stage 3 · 交换比多目标排序与穿插** | **P3 多目标交换比打分 / P4 决胜** | 分钟化交换比权重（跨机搬罩、Track 排空/热板降温、CR/Slack、层间配平、APC 线程活跃度）与大小批形态 | 输出最优批次与“大-小-大”穿插序列；得分落入防抖容差带时按 **P4（FIFO / 就近载具）** 决胜 |
+| **Stage 4 · 双指令配对下发与预取闭环** | **执行与接口层（10 阶段模型 §6–8）** | SEMI E87 完工预测、ARHS 天车并发运力上限 $N_{\max}$、机台内置库（IRL）空槽水位、E40/E94 任务状态 | 提前 10–15 min 配对下发 `Reticle_Move` + `Lot_Move`；ARHS 饱和时自动回退至“罩已在位”次优候选 |
 
-1. **三层防饥饿闭环（TOC / DBR）**：投料入口以 **SA（Starvation Avoidance）** 核算瓶颈前物理 WIP + 上游提前期虚拟库存控制投料；上游非瓶颈站在瓶颈缓冲告急时切换 **SA+ 导向派工**精准输血；光刻站内以复合派工规则（CDR）统筹急件、CR/Slack、换罩与线平衡。
-2. **光罩双/三资源仲裁与预取**：共享光罩/Pod 须满足跨机搬运非重叠约束：
-   $$et_j + f_{m_1, m_2} \le st_{j'}$$
-   工程上按品项混杂度与自动化深度分层演进：家族式派工（SDA-F）→ 联动 SEMI E87/E109 预取至机台内置库（IRL $\le 13\text{ s}$）并优化 Stocker 热冷槽位 → 两阶段 **MIP + RTD**（Ham & Cho, *IEEE TSM* 2015 实证：500 批/800 罩/30 机 2–4 min 求解，低混杂实例削减光罩搬运 **40.5%**、CT 缩 ~3%）→ **约束规划（CP）**显式求解机台+光罩+Pod 三资源（Deenen et al., *IEEE TSM* 2023）。
-3. **机台绑定四模式治理**：按图层套刻预算分层采用「完全自由池化（非关键层）→ **分组匹配子池（2–4 机匹配池 + 非线程化 Kalman APC）** → 严格单机绑定（严把首层入口前瞻负载均衡，统筹当前队列 + 上游在途绑定 WIP + 机台健康度）→ 长期宕机触发动态破例重分配并自动挂载 SAW」。
-4. **SAW 解耦、返工 Rw-DR 与 R2R APC 线程保护**：1 片 SAW 曝光完毕立即切跑成熟大批并给 SAW 最高急件权限疾驰量测，同时通过 R2R APC 精准预测首片 8 项套刻参数安全缩减 SAW 频次；对返工子批采用 **Rw-DR** 规则（急件优先 + 兼顾母批进度与高完工比例权重）；将 SEMI E109 光罩累计曝光计数接入排程，杜绝“无预警抽罩检视/清洗”卡死产线。
+### 四大核心运筹治理抓手速览
+
+1. **TOC/DBR 三层防饥饿闭环**：投料端以 **SA（Starvation Avoidance）** 核算瓶颈前物理 + 在途虚拟 WIP 控投料；上游非瓶颈站在光刻缓冲跌破警戒水位时切 **SA+ 导向派工**定向输血；站内以交换比复合规则稳住吞吐与交期 <span class="ev ev--a">A 文献/SEMI</span>。
+2. **光罩 + Pod 双/三资源冲突仲裁与 IRL 预取**：共享光罩/Pod 须满足跨机搬运非重叠硬约束 $et_j + f_{m_1, m_2} \le st_{j'}$。通过将分钟级 Stocker 冷区耦合与 OHT 搬运掩蔽在当前批次曝光周期内，兑现机台内置光罩库（IRL）**$\le 13\text{ s}$** 极速换罩 <span class="ev ev--b">B 原厂规格</span>；瓶颈机群可进一步演进至两阶段 **MIP + RTD**（Ham & Cho 2015，低混杂实例降搬罩 **40.5%** <span class="ev ev--a">A 文献/SEMI</span>）或三资源 **CP-SAT / CP**（Deenen et al. 2023 <span class="ev ev--a">A 文献/SEMI</span>）。
+3. **分层套刻绑定与非线程化 Kalman APC 协同**：按套刻预算分层配置「自由池化 → 2–4 机匹配子池（配合状态空间 Kalman APC 防止上下文线程稀释）→ 严格单机绑定（严把首层入口在途负载均衡）→ 长期宕机受控解绑 + 自动挂载 SAW」。
+4. **SAW 执行解耦、返工 `Rw-DR` 与 E109 错峰送检**：1 片 SAW 曝完即切跑 IRL 就绪大批（绝不空机干等离线 ADI），并结合 Park (2005) R2R 套刻预测安全减免冗余 SAW <span class="ev ev--a">A 文献/SEMI</span>；对返工拆批采用 Sha (2006) **`Rw-DR`** 协同母子批合批 <span class="ev ev--a">A 文献/SEMI</span>；接入 SEMI E109 曝光计数提前错峰送检，实现 `Inhibit Limit` 零硬卡停机。
 
 ---
 
 ## 2 专有派工功能谱系（6 组 21 项）
 
-21 项专有功能按决策流水线分为六组：先定**能上哪台机、配哪条 Track**（Equipment Matching），再管**光罩与 Pod 稀缺辅助资源**（Reticle Management），然后过**工艺与时间两道硬红线**（Process / Time Constraint），最后执行**多目标排序与指令下发**（Dispatch Optimization / Execution）。类型口径与通用层一致：**校验**改可派性、**约束**改候选集、**策略**只改顺序、**接口**传状态与动作。
+21 项光刻专有功能按区域四阶段流水线（`Stage 1–4`）与全局仲裁层级（`P0–P4`）严格对齐。类型口径与通用层一致：**校验**改可派性、**约束**改候选集、**策略**只改顺序、**接口**传状态与动作。
 
-| 分组 | 条数 | 决策阶段 | 管什么 |
-| :--- | :---: | :--- | :--- |
-| [2.1 Equipment Matching](#equip) | 5 | P0 候选过滤 | 哪个 Lot 物理上能上哪台 Scanner、配哪条 Track（含管路/杯体/热板） |
-| [2.2 Reticle Management](#reticle) | 6 | P0/P1 辅助资源 | 光罩与 Pod 的在位校验、检视资质、预约、预取列表与换罩优化 |
-| [2.3 Process Constraint](#process) | 3 | P0 工艺红线 | Recipe/PPID 校验、R2R APC Block 拦截与路径约束 |
-| [2.4 Time Constraint](#time) | 2 | P0 时间红线 | 曝光后延迟（PED <60 s）、涂胶后延迟（PCD）与跨站 Q-time 窗口 |
-| [2.5 Dispatch Optimization](#dispatch-opt) | 4 | P2 排序优化 | 在合法解里权衡优先级、换罩/温区 Setup、群组负载与防小批留白 |
-| [2.6 Dispatch Execution](#dispatch-exec) | 1 | P3 指令执行 | 把 Lot–机台–顺序决策下发至 EAP/MES 并记录不可派原因 |
+| 分组 | 条数 | 区域流水线阶段 | 全局仲裁映射 | 管什么 |
+| :--- | :---: | :--- | :--- | :--- |
+| [2.1 Equipment Matching](#equip) | 5 | Stage 1 准入剪枝 | **P0 硬过滤**（含 Stage 3 协调） | 哪个 Lot 能上哪台 Scanner、配哪条 Track（管路/杯体/热板/绑定） |
+| [2.2 Reticle & Pod Management](#reticle) | 6 | Stage 1–3 资源协同 | **P0 校验 + P2 预约 + P3 换罩** | 光罩与 E111/E112/E152 Pod 在位、E109 寿命、跨机预约、IRL 预取与连跑 |
+| [2.3 Process Constraint](#process) | 3 | Stage 1 工艺剪枝 | **P0 硬过滤 / P1 阻断** | Recipe/胶瓶保质期校验、R2R APC Block 拦截与 Term-Interlock 校验 |
+| [2.4 Time Constraint](#time) | 2 | Stage 1–2 时间护栏 | **P0 可行性 + P1 救窗** | 联机 PED（<60 s）STK/PEB 联锁与清洗→光刻→刻蚀/注入 Q-time 走廊 |
+| [2.5 Dispatch Optimization](#dispatch-opt) | 4 | Stage 3 交换比排序 | **P2 急单 + P3 打分 + P4 决胜** | 急件/`Rw-DR` 返工、换罩与 Track 热板/排空计价、群组均衡与“大-小-大”穿插 |
+| [2.6 Dispatch Execution](#dispatch-exec) | 1 | Stage 4 指令闭环 | **执行与回写接口** | 将 `Lot–Scanner–Track–Reticle–Pod` 配对指令下发 EAP/MCS 并落盘原因码 |
 
 ### 2.1 Equipment Matching {#equip}
 
-同型号机台绝非等效并行机：一方面加工时间随曝光剂量、Shot Count 与步进速度可差数倍（例如 High-NA EUV 在 20 vs 50 mJ/cm² 下 WPH 相差 40%）；另一方面资格非对称且受前端 Track 药液管路与热板温区硬锁定。
+同型号 Scanner 绝非等效并行机：实际节拍必须按 `Machine × Reticle × Dose × Shot Count` 动态查表（[见 00 · 节拍方程](../basics/litho.md#32-第一性-wph-节拍方程量纲严格闭合与-euv-剂量-产能倒挂)），且可用资格被前端 Track 物理配管与锁定热板温区大幅收窄。
 
 | 功能 | 类型 | 功能描述 | 解决什么问题 |
 | :--- | :--- | :--- | :--- |
-| **Tool Qualification** | 约束 | 按光源世代、图形精度等级、剂量/Shot 能力与 MES 认证矩阵过滤候选 Scanner | 防止把高阶层派到低精度机台，或用静态名义 WPH 算错负荷 |
-| **Layer Matching** | 约束 | 同一 Lot 的强关联关键层及多重曝光层（LELE / SADP）固定在同一机台或匹配子池 | 防止层间跨机 MMO 误差累积击穿 2 nm 级套刻预算 |
-| **Track Matching** | 约束 | 按 Track 药液管路（Resist/BARC/PTD/NTD 显影杯）与锁定热板温区过滤可用联机单元 | 防止派到缺少对应化学管路或温区的 Track 导致现场报错卡料 |
-| **Track–Scanner Coordination** | 策略 | 按联机单元（CPT）整条链节拍派货，统筹 16 片 STK 缓存与下游健康态，保证前烘 → 曝光 → 后烘连续走完 | 杜绝 Track 与 Scanner 各自为政导致晶圆滞留 STK 触发 PED 超时 |
-| **Machine Dedication** | 约束 | 支持 1/2/3 级绑定（严格单机绑定 / 2–4 机匹配子池 / 自由池化）；关键层与返工回原机，严把首层入口均衡 | 平衡套刻良率、R2R APC 线程纯净度与单路径宕机排队风险 |
+| **Tool Qualification** | 约束（P0） | 按光源世代、图形精度等级、实测剂量/Shot 工时表与 MES 认证矩阵过滤候选 Scanner | 防止高阶层错派低精度机台，消除静态名义 WPH 造成的负荷失真 |
+| **Layer Matching** | 约束（P0） | 同一 Lot 的强关联关键层及多重图形化层（LELE / SADP）锁定同一机台或认证匹配子池 | 防止层间跨机套刻（MMO）误差叠加击穿 2 nm 级套刻预算 |
+| **Track Matching** | 约束（P0） | 按 Track 药液管路（Resist/BARC/PTD/NTD 显影杯，单杯限 ~5 路）与固定温区热板过滤联机单元 | 防止派往缺对应化学管路或温区的联机 Track 导致现场拒片 |
+| **Track–Scanner Coordination** | 校验/策略 | 监控联机单元（CPT）16 片预曝光 STK 水位与 PEB 热板就绪态，动态节流 Track 进片节拍 | 杜绝 Scanner 微停时已涂/已曝晶圆滞留 STK 触发 PED 超时锁死 |
+| **Machine Dedication** | 约束/策略 | 支持严格单机绑定、2–4 机匹配子池与自由池化三级配置；严把首层入口在途负载均衡 | 兼顾套刻良率、APC 线程样本密度与单路径宕机排队风险 |
 
-### 2.2 Reticle Management {#reticle}
+### 2.2 Reticle & Pod Management {#reticle}
 
-六项里有五项围着光罩与保护盒转——**Litho 区的核心差异点不仅在设备，更在双/三资源耦合**。依托 SEMI E109 状态机与 IRL 内置库，漏管一项就会出现“有料无罩”假性空转。
+光刻调度的最大结构差异在于 **Scanner + Reticle + Pod（E111 单罩盒 / E112 多罩盒 / E152 EUV 双层真空盒）** 双/三资源强耦合（详见 [辅助资源与污染隔离](../topics/support-resource.md)）。
 
 | 功能 | 类型 | 功能描述 | 解决什么问题 |
 | :--- | :--- | :--- | :--- |
-| **Reticle Availability** | 校验 | 派工前实时校验目标光罩及配套 Pod（E111/E112/E152）在位、未被他机锁定且不在搬运途中 | 杜绝罩未到先派片导致的机台假性 Idle 与 OHT 拥堵 |
-| **Reticle Qualification** | 校验 | 查 SEMI E109 光罩资质、Haze 周期检视（Starlight / Printdown）及累计曝光计数上限，超限连同 Lot 拦截 | 防止使用雾化或超期光罩批量印毁晶粒，并支持错峰预警防无预警抽罩 |
-| **Reticle Reservation** | 策略 | 按未来排程窗口提前预约光罩与多罩盒，锁定期间其他机台不可抢占 | 防止稀缺唯一光罩被高柔性普通机台抢走，导致关键机台断粮 |
-| **Reticle List Management** | 接口 | 联动 SEMI E87 完工预测，提前下发各机未来 1–2 批光罩需求列表至 MCS/ARHS 预取至机台 IRL | 将分钟级跨库/耦合搬运掩蔽在当前曝光内，兑现 IRL $\le 13\text{ s}$ 极速换罩 |
-| **Reticle Change Optimization** | 策略 | 量化 Stocker 热区/冷区耦合（~1 min）、跨机 OHT 距离、Pod 切换与静电损伤风险成本，优选低代价组合 | 替代人工拍脑袋换罩，在多品种高混杂厂大幅压降光罩搬运频次 |
-| **Reticle Train** | 策略 | 追踪上一批在机光罩，同光罩批次聚合连跑（Family-Based / SDA-F），并设上限防急件饥饿 | 最小化跨罩切换与重整定次数，拉升瓶颈有效 WPH |
+| **Reticle & Pod Availability** | 校验（P0） | 校验目标光罩及配套 Pod 在位、未被他机 E112 同盒连带锁定，核算精确搬运/冷区耦合 ETA | 杜绝“料到罩未到”假性 Idle 及多罩盒连带锁死冲突 |
+| **Reticle Qualification (E109)** | 校验（P0） | 硬校验 `剩余可用曝光次数 ≥ 本批所需曝光数` 及 Haze 周期检视状态；逼近 `Warning` 触发错峰送检 | 彻底清零 `Inhibit Limit` 批中硬卡停机与雾化缺陷批量印毁 |
+| **Cross-Tool Reticle Arbitration** | 策略（P2/P3） | 多机争抢同一唯一光罩时，按各机**除该罩外的可替代工作量**与瓶颈紧迫度裁定归属并锁定预约 | 防止高柔性机台抢走唯一光罩导致低柔性瓶颈机活活饿死 |
+| **Reticle List Prefetch (IRL)** | 接口（Stage 4） | 联动 SEMI E87 完工预测，受 ARHS 运力阈值 $N_{\max}$ 节流提前 10–15 min 预取下一批光罩至 IRL | 将分钟级 Stocker 冷区耦合与 OHT 搬运隐藏在曝光期内，兑现 $\le 13\text{ s}$ 换罩 |
+| **Reticle Change Optimization** | 策略（P3） | 以分钟交换比量化跨机搬罩时延、Stocker 热/冷区耦合成本与 ESD/碰撞隐性风险惩罚 | 在多品种混线厂压降无效搬罩与光罩库端口拥堵 |
+| **Reticle Train (`SDA-F`)** | 策略（P3） | 同光罩批次在有界窗口内聚合连跑，并配置最大连跑上限与 P1/P2 急单打断护栏 | 摊薄换罩对准开销，同时防止其他急迫图层长期饥饿 |
 
 ### 2.3 Process Constraint {#process}
 
-三道工艺红线，过不去就是整批返工或报废。
-
 | 功能 | 类型 | 功能描述 | 解决什么问题 |
 | :--- | :--- | :--- | :--- |
-| **Recipe Validation** | 校验 | 派工前校验 Recipe / PPID 状态、光刻胶瓶保质期与机台/批次属性匹配，不匹配直接剔除 | 防止未认证配方或超期胶液上机造成整批白跑 |
-| **APC / R2R Check** | 校验 | 校验 R2R APC 是否 Block 该 Lot（如首片 SAW 尚未回传或套刻漂移超限），并协同维护 APC 线程活跃度 | 防止参数未更新硬派致 CD/Overlay 偏移，及避免机台高频打散稀释 APC 样本 |
-| **Process Validation** | 校验 | 校验 Domapath、Term-Interlock（超期互锁）与 MES 常规约束，异常自动 Hold 或触发 SAW 拆批 | 防止路径错误或长期未跑层的机台未经首片验证直接量产 |
+| **Recipe & Resist Shelf-Life Check** | 校验（P0） | 校验 Recipe/PPID 激活态、Track 光刻胶瓶在机剩余保质期/液位与批次属性一致性 | 防止未认证配方或超期变质光刻胶上机造成整批返工 |
+| **APC / R2R & Thread Check** | 校验/策略 | 硬拦截 R2R APC `Block` 批次；在 P3 打分中引入 APC 线程样本新鲜度权重协同 Kalman 状态维护 | 防止套刻参数未收敛硬派，避免盲目打散批次稀释 APC 控制线程 |
+| **Term-Interlock & SAW Trigger** | 校验（P0/P1） | 校验机台超期未跑该层互锁（Term-Interlock），触发时自动拆出 1 片 SAW 或结合 R2R 置信度豁免 | 守住长期未跑复机良率，同时减少不必要的实体 SAW 产能吞噬 |
 
 ### 2.4 Time Constraint {#time}
 
-两条时间红线夹紧曝光环节：PED 决定光酸扩散与 CD 漂移，Q-time 决定整条跨站走廊能否安全走完。
-
 | 功能 | 类型 | 功能描述 | 解决什么问题 |
 | :--- | :--- | :--- | :--- |
-| **PED Management** | 校验 | 卡控曝光结束到 PEB 开始时限（联机 <60 s）；放行涂胶前双重确认 Scanner 与 PEB 热板健康就绪 | 防止 Scanner 报警致已涂/已曝晶圆滞留 STK 产生 T-topping 与整批返工 |
-| **Q-time Management** | 校验 | 管控清洗出槽 → PCD → 曝光 → 下游 Etch/IMP 的全段 Q-time 走廊，下游全堵时将 Lot 拦截在安全站 | 杜绝明知下游走不完仍盲目投料酿成 Overdue 报废 |
+| **PED Interlock Management** | 校验（P0） | 卡控曝光结束至 PEB 开始时限（联机 **<60 s**）；PEB 热板或后段机械手异常时立即阻断进曝光 | 防止化学放大胶光酸扩散与胺中和引发 T-topping 线宽畸变 |
+| **Q-time Corridor Gating** | 校验/策略（P0/P1） | 贯通上游清洗→光刻→下游刻蚀/注入嵌套时间走廊（见 [Q-time 走廊](../topics/qtime-corridor.md)），实施入口限流与非线性救窗 | 杜绝明知下游 Etch/IMP 堵死仍盲目涂胶曝光酿成超窗返工/报废 |
 
 ### 2.5 Dispatch Optimization {#dispatch-opt}
 
-候选集全部通过 P0 红线后，四项策略叠加计算综合得分，在保产能与保交付间动态权衡。
-
 | 功能 | 类型 | 功能描述 | 解决什么问题 |
 | :--- | :--- | :--- | :--- |
-| **Lot Priority** | 策略 | 综合 MES 优先级、Hot/Bullet Lot、CR/Slack 老化度、Stage Target 与返工 **Rw-DR** 权重排序 | 统筹全厂 40+ 层重入队列，防止急件与返工母子批超期 |
-| **Setup Optimization** | 策略 | 将换罩、Track 前段排空（4–7 min）、高低温热板降温与 Chuck 切换折算为非对称 Setup Cost | 避免高低温配方高频震荡与无谓排空，保护瓶颈有效机时 |
-| **Group Load Balancing** | 策略 | 统筹机台群组内当前 WIP、上游在途绑定 WIP、SA+ 防饥饿水位与机台健康度摊平负荷 | 防止某台绑定机被特定层堵死而同型邻机空转饿死 |
-| **Lot Sequence Optimization** | 策略 | 禁止连续派发 1–3 片小批（SAW/工程批/返工小批），采用“大-小-大”穿插（Interleaving）排布 | 消除 Scanner 流水线“留白（White Space）”损耗，防产能碎片化 |
+| **Priority & Rework `Rw-DR`** | 策略（P2/P3） | 融合受配额管控的 Hot Lot、CR/Slack 交期松弛度、阶段目标及 Sha (2006) **`Rw-DR`** 返工母子批合批权重 | 统筹 18–50+ 层重入流，防止返工子批滞留拖垮母批合批交期 |
+| **Track Thermal & Purge Setup Cost** | 策略（P3） | 将跨光刻胶/BARC 前段排空（**4–7 min**）与 Track 热板高低温非对称降温重稳折算为分钟交换比 | 避免 Track 热板高低温高频乒乓震荡与无谓排空损耗 |
+| **Dedication Load Balancing** | 策略（P3） | 统筹绑定子池内当前队列 + 上游在途绑定 WIP + 机台可靠性健康度，在首层入口动态配平 | 根治“金机台排长队、同型邻机空转饿死”的绑定失衡 |
+| **Large-Small-Large Interleaving** | 策略（P3） | 严禁连续派发 1–3 片小批（SAW / 工程批 / 返工拆批），强制夹在 25 片满盒大批之间穿插 | 借助 16 片 STK 缓冲吸收小批换罩/对准开销，消除 Scanner 流水线留白 |
 
 ### 2.6 Dispatch Execution {#dispatch-exec}
 
 | 功能 | 类型 | 功能描述 | 解决什么问题 |
 | :--- | :--- | :--- | :--- |
-| **Dispatch Execution** | 接口 | 将 Lot–Scanner–Track–Reticle–顺序决策下发至 EAP/MES（SEMI E40/E94/E109），回传执行结果与过滤原因码 | 确保派工闭环可追溯，现场与 IE 可精准诊断每批未派根因 |
+| **Paired Dispatch & Why-Not Log** | 接口（Stage 4） | 基于 SEMI E40/E94/E109 下发配对搬运与加工指令，全量落盘候选集过滤原因码与 RTS 偏离日志 | 支撑现场秒级诊断“为何未派”，并为 [APS/RTS/RTD 闭环](../method/aps-rts-rtd-loop.md) 提供反馈 |
 
 ---
 
-## 3 分幅导航与落地资料
+## 3 六篇闭环分幅导航（`00` + `01~05`）
 
-- [00 · 结论速览](00-结论速览.md) — Litho 调度核心结论与一页纸决策地图
-- [01 · 八重约束](01-八重约束.md) — 机台能力、绑定、光罩、Track、PED/Q-time 等八重硬约束拆解
-- [02 · 九类问题](02-九类问题.md) — 瓶颈防缺料、光罩冲突、绑定失衡、SAW 与返工等九类实战问题
-- [03 · 技术谱系](03-技术谱系.md) — 从启发式规则、SDA-F 到两阶段 MIP+RTD、CP 与 Deep RL 演进
-- [05 · 指标体系](05-指标体系.md) — SEMI E10/E79 四维 OEE、有效 WPH、光罩等待、返工率与天/层 CT
-- [06 · 落地路线图](06-落地路线图.md) — Phase 0–4 分阶段上线与演进顺序
-- [08 · 避坑清单](08-避坑清单.md) — 上线前最小检查与典型踩坑复盘
-- [09 · 附录](09-附录.md) — 公式骨架与权威学术/SEMI/原厂参考来源
-- 前置工艺原理：[Litho 光刻工艺基础](../basics/litho.md)
+- **[00 · 工艺物理与机台机理](../basics/litho.md)** — 瑞利判据、狭缝扫描量纲闭合 WPH 方程、六大光源世代、Scanner+Track 硬件架构、EUV E152 双层盒与物理劣化机理
+- **[01 · 八重约束与三资源模型](01-八重约束.md)** — 重入流、Scanner+Reticle+Pod（E111/E112/E152）三资源耦合、套刻绑定、剂量动态工时、Track 热板/排空非对称换型（纠偏伪“光罩升降温”）、嵌套 Timelink、返工与 E109 寿命模型
+- **[02 · 核心难题：SAW、返工与线程](02-九类问题.md)** — 光罩锁死争抢、绑定配平、SAW 先导片解耦与 Park (2005) R2R 减免闭环、Sha (2006) `Rw-DR` 返工母子批合并、Kalman APC 防线程稀释、Hot Lot/规则库治理与非对称 RTS-RTD 耦合损失函数
+- **[03 · L0–L5 谱系、Track 与光罩库](03-技术谱系.md)** — 全站统一 L0–L5 演进谱系、Scanner+Track 联机 4 批并发与 16 片 STK 防 PED 锁死（含时序拓扑 SVG）、ST Rousset 光罩库热/冷区双瓶颈与高混杂分水岭
+- **[04 · 指标、落地路线与避坑](04-指标与避坑.md)** — SEMI E10/E79 OEE 六大损耗与 White Space 归因、五维验收 KPI、Shadow Mode 四阶段上线路线与 10 条一线量产避坑清单
+- **[05 · 形式化打分与文献索引](05-形式化模型与文献.md)** — 修复三处致命 Bug 的分钟交换比派工伪代码与跨机争罩仲裁函数、三资源 CP-SAT 形式化模型及分级核验权威文献/SEMI 标准索引

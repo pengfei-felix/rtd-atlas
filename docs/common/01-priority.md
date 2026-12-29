@@ -26,9 +26,9 @@ title: G1 优先级与排序
 
 | 档位 | 典型来源 | 跨区行为 | 治理要求 |
 |---|---|---|---|
-| **Super Hot** | 客户极急件、关键工程验证 | 全厂最高（P2 顶格），可抢占常规队列 | 必须记录授权人、配额与 `valid_until` |
-| **Hot** | 订单交付风险、关键客户承诺 | 跨区继承，不衰减 | 受 P0 硬约束与 P1 Q-time 红区压制 |
-| **Normal** | 常规量产批 | 按 P3 多目标评分 + P4 兜底排序 | 配合老化升权防饿死 |
+| **Super Hot** | 客户极急件、关键工程验证 | 全厂最高（P2 急单顶格），可抢占常规队列 | 必须记录授权人、配额与 `valid_until` |
+| **Hot** | 订单交付风险、关键客户承诺 | 跨区继承，不衰减 | 受 P0 硬约束与 P1 CQT 红区抢救压制 |
+| **Normal** | 常规量产批 | 按 P3 多目标交换比评分 + P4 确定性兜底排序 | 配合老化升权防饿死 |
 | **Low** | 低紧迫度库存补货、可延迟批 | 队列富余时加工 | 不得占用瓶颈或稀缺资源 |
 
 > 命名隔离：Lot 紧急度统一用 `Super Hot / Hot / Normal / Low`，不再使用 `P1/P2/P3`，以免与全站 [P0–P4 仲裁序列](index.md#p0p4-仲裁序列全站权威定义) 混淆。
@@ -103,7 +103,7 @@ priority_score = base_priority
 | 参数 | 典型处理 |
 |---|---|
 | `aging_factor` | 分段线性，不是一条斜线到底 |
-| 起点 | 该产品正常等待时间的 1.5~2 倍 |
+| 起点 | 该产品正常等待时间的 1.5–2 倍 <span class="ev ev--d">D 厂内标定</span> |
 | 上限 | 不得超过 Hot Lot 权重，否则优先级失效 |
 | 清零 | Lot 被派工后归零，重入下一站重新计 |
 
@@ -166,12 +166,12 @@ priority_score = base_priority
 ```text
 对每个候选 Lot：
   1. 读 priority_class + lot_type + special_instruction（通用层唯一来源）
-  2. 若命中 P0 硬约束（含 Hold / 污染 / 资格）→ 直接过滤
-  3. 若位于 Q-time 红区 → 提到 P1，跳过 P2~P4
-  4. 检查 downstream_check_depth 站内的可接续性，评估是否触发 Intentional Idle（故意空等）
-  5. 计算 priority_score（含 bottleneck、aging、setup、下游风险）
-  6. 按 P2/P3/P4 仲裁序列排序，输出候选序列
-  7. 写入 arbitration_trace：谁命中、谁压制、为什么
+  2. 若命中 P0 硬过滤（Hold / 污染 / 资格 / 设备不可用）→ 直接过滤
+  3. 若位于 Q-time critical（红区）→ 提到 P1 不可逆工艺风险抢救，跳过 P2–P4
+  4. 检查 downstream_check_depth 站内的可接续性，评估是否触发 HOLD_IDLE（故意空等）
+  5. 计算 priority_score（含 bottleneck、aging、setup 交换比、下游风险）
+  6. 按 P2（瓶颈防饥饿与配额急单）→ P3（多目标交换比打分）→ P4（确定性平局决胜）排序
+  7. 写入 arbitration_trace：谁命中、谁压制、决策动作枚举与原因码
 ```
 
 第 7 步不是可选的。没有 trace，规则冲突时无法归因，只能靠人吵。

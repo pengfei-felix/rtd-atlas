@@ -26,7 +26,7 @@ title: APC/R2R、采样与派工边界
 | 环节 | 工程规则 | 常见失误 |
 |---|---|---|
 | **触发条件** | ① 超过最大连续未量测批数（Max Skip Count）；② 反馈数据超过有效期（Feedback Freshness Timeout）；③ 上批量测值超出 SPC/APC 控制限；④ 机台刚完成 PM / 换 Pad / 换靶材 | 只按时间判断，漏掉“PM 后旧上下文作废” |
-| **持续期间** | 对应 `tool / chamber + recipe_context` 进入 P0 不可派状态，仅允许指定 Monitor / Send-ahead 批进入 | 全机台一刀切锁死，把不共享上下文的层也一起堵住 |
+| **`blocked_waiting_metrology`** | 触发 `BLOCK_FOR_R2R` 决策动作，对应 `tool / chamber + recipe_context` 进入 P0 不可派状态，仅允许指定 Monitor / Send-ahead 批进入 | 全机台一刀切锁死，把不共享上下文的层也一起堵住 |
 | **解除机制** | 量测完成 → 数据写入 APC/YMS → 参数校验通过 → 自动解除 Block 并触发 RTD 重算队列 | 依赖人工看邮件手动解锁，白白增加 15~30 分钟空转 |
 
 ## 3. 量测反馈延迟对下一批派工的约束

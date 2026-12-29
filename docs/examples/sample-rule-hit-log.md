@@ -19,11 +19,12 @@ title: 规则命中日志样例
 
 | decision_id | rule_id | hit_type | target | effect | reason |
 |---|---|---|---|---|---|
-| D-00018 | R-QT-020 | BOOST | L20261104-001 | +35 | Q-time yellow |
+| D-00018 | R-QT-020 | BOOST | L20261104-001 | +35 | Q-time `warning` |
 | D-00018 | R-CH-011 | FILTER | L20261104-014 | reject | chamber not qualified |
 | D-00018 | R-DS-004 | FILTER | L20261104-022 | reject | downstream blocked |
 | D-00018 | R-ST-008 | PENALIZE | L20261104-045 | -12 | recipe switch cost high |
 | D-00018 | R-AMHS-003 | BOOST | L20261104-001 | +5 | ETA within threshold |
+| D-00042 | R-IDLE-007 | `HOLD_IDLE` | FURN_03 | hold 6 min | wait incoming `critical` / batch-compatible lot `L20261104-088` (benefit 42m > idle 6m) |
 
 ## JSON 表达
 
@@ -47,6 +48,14 @@ title: 规则命中日志样例
       "target": "L20261104-014",
       "effect": "REJECT",
       "reason": "ETCH_01_CHB not qualified for RCP_ET_M2_B"
+    },
+    {
+      "rule_id": "R-IDLE-007",
+      "rule_name": "intentional_idle_for_batch_or_cqt",
+      "hit_type": "HOLD_IDLE",
+      "target": "FURN_03",
+      "effect": "HOLD_6_MIN",
+      "reason": "avoided setup/qtime loss 42 min > idle cost 6 min for incoming L20261104-088"
     }
   ]
 }

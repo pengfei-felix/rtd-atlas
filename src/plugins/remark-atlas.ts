@@ -1,18 +1,18 @@
 /**
- * remark-atlas：把原 MkDocs Material 内容里用到的扩展语法，转换成 Astro 可渲染的结构。
+ * remark-atlas：把 Markdown 扩展语法转换成 Astro 可渲染的结构。
  *
- * 1. 站内 .md 相对链接 → 带 base 的绝对 URL（例如 ../litho/index.md#x → /rtd-atlas/litho/#x）
+ * 1. 站内 .md/.mdx 相对链接与静态资源路径 → 带 base 的绝对 URL
  * 2. 标题显式锚点 `## 标题 {#id}` → <h2 id="id">
- * 3. 链接后的属性列表 `[文字](x.md){ .md-button }` → <a class="md-button">
- * 4. 图标短码 `:material-xxx:{ .lg .middle }` / `:octicons-xxx:` → 构建期内联 SVG（不依赖图标字体/CDN）
- * 5. 提示块 `> [!WARNING] 标题` → <div class="admonition warning">（GitHub 上也能正常阅读）
+ * 3. 链接后的属性列表 `[文字](x.md){ .class }` → <a class="class">
+ * 4. 图标短码 `:material-xxx:{ .lg .middle }` / `:octicons-xxx:` → 构建期内联 SVG（零 CDN）
+ * 5. 提示块 `> [!WARNING] 标题` → <div class="admonition warning">（完整覆盖 14 种类型中文标题）
  */
 import path from 'node:path';
 import { visit, SKIP } from 'unist-util-visit';
 import { getIconData, iconToSVG, iconToHTML, replaceIDs } from '@iconify/utils';
 import mdi from '@iconify-json/mdi/icons.json' with { type: 'json' };
 import octicon from '@iconify-json/octicon/icons.json' with { type: 'json' };
-import type { Root, Link, Text, Heading, Blockquote, Paragraph, PhrasingContent } from 'mdast';
+import type { Root, Link, Image, Text, Heading, Blockquote, Paragraph, PhrasingContent } from 'mdast';
 import type { IconifyJSON } from '@iconify/types';
 
 export interface RemarkAtlasOptions {
@@ -30,16 +30,24 @@ const ICON_SETS: Record<string, IconifyJSON> = {
 const ICON_RE = /:(material|octicons)-([a-z0-9-]+):(\{[^}]*\})?/g;
 const ATTR_RE = /^\{\s*([^}]*)\}/;
 const HEADING_ID_RE = /\s*\{\s*#([\w-]+)\s*\}\s*$/;
-const ALERT_RE = /^\[!(NOTE|TIP|INFO|WARNING|DANGER|CAUTION|IMPORTANT|SUCCESS|QUESTION|EXAMPLE|QUOTE|ABSTRACT|BUG|FAILURE)\][ \t]*([^\n]*)\n?/i;
+const ALERT_RE =
+  /^\[!(NOTE|TIP|INFO|WARNING|DANGER|CAUTION|IMPORTANT|SUCCESS|QUESTION|EXAMPLE|QUOTE|ABSTRACT|BUG|FAILURE)\][ \t]*([^\n]*)\n?/i;
 
 const ALERT_TITLES: Record<string, string> = {
-  note: '注意',
-  tip: '提示',
-  info: '说明',
-  warning: '警告',
-  danger: '危险',
-  caution: '小心',
-  important: '重要',
+  note: '说明',
+  tip: '工程提示',
+  info: '背景信息',
+  warning: '注意与边界',
+  danger: '高危禁令',
+  caution: '谨慎操作',
+  important: '关键契约',
+  success: '验证结论',
+  question: '现场追问',
+  example: '产线算例',
+  quote: '文献摘录',
+  abstract: '核心摘要',
+  bug: '常见缺陷',
+  failure: '失效模式',
 };
 
 function renderIcon(set: string, name: string, extraClasses: string[]): string | null {
@@ -62,9 +70,14 @@ function parseClasses(attr: string): string[] {
     .map((t) => t.slice(1));
 }
 
-/** 把 docs 内相对 .md 链接转成带 base 的站点 URL */
+/** 把 docs 内相对 .md 链接或根路径资源统一转成带 base 的站点 URL */
 export function resolveDocHref(href: string, filePath: string, opts: RemarkAtlasOptions): string {
   if (/^([a-z]+:|\/\/|#|mailto:)/i.test(href)) return href;
+  const base = opts.base.replace(/\/$/, '');
+  if (href.startsWith('/')) {
+    if (base && (href === base || href.startsWith(`${base}/`))) return href;
+    return `${base}${href}`;
+  }
   const [rawPath, hash] = href.split('#');
   if (!rawPath.endsWith('.md') && !rawPath.endsWith('.mdx')) return href;
   const abs = path.resolve(path.dirname(filePath), decodeURI(rawPath));
@@ -72,7 +85,6 @@ export function resolveDocHref(href: string, filePath: string, opts: RemarkAtlas
   rel = rel.replace(/\.mdx?$/, '');
   if (rel === 'index') rel = '';
   else if (rel.endsWith('/index')) rel = rel.slice(0, -'/index'.length);
-  const base = opts.base.replace(/\/$/, '');
   const url = `${base}/${rel ? `${rel}/` : ''}`;
   return hash ? `${url}#${hash}` : url;
 }
@@ -81,9 +93,9 @@ export default function remarkAtlas(opts: RemarkAtlasOptions) {
   return (tree: Root, file: { path?: string; history?: string[] }) => {
     const filePath = file.path ?? file.history?.[0] ?? '';
 
-    // 1. 链接重写
-    visit(tree, ['link', 'definition'], (node) => {
-      const n = node as Link;
+    // 1. 链接与图片路径重写
+    visit(tree, ['link', 'definition', 'image'], (node) => {
+      const n = node as Link | Image;
       if (filePath && n.url) n.url = resolveDocHref(n.url, filePath, opts);
     });
 
@@ -94,8 +106,9 @@ export default function remarkAtlas(opts: RemarkAtlasOptions) {
         const m = last.value.match(HEADING_ID_RE);
         if (m) {
           last.value = last.value.replace(HEADING_ID_RE, '');
-          const prevData = (node.data ?? {}) as Record<string, any>;
-          node.data = { ...prevData, hProperties: { ...(prevData.hProperties ?? {}), id: m[1] } };
+          const prevData = (node.data ?? {}) as Record<string, unknown>;
+          const prevProps = (prevData.hProperties ?? {}) as Record<string, unknown>;
+          node.data = { ...prevData, hProperties: { ...prevProps, id: m[1] } };
         }
       }
     });
@@ -109,7 +122,6 @@ export default function remarkAtlas(opts: RemarkAtlasOptions) {
         if (child.type === 'text') {
           let value: string = child.value;
           const prev = out[out.length - 1];
-          // 链接后紧跟 { .class }
           if (prev && prev.type === 'link') {
             const m = value.match(ATTR_RE);
             if (m) {
@@ -121,7 +133,6 @@ export default function remarkAtlas(opts: RemarkAtlasOptions) {
               value = value.slice(m[0].length);
             }
           }
-          // 图标短码
           if (ICON_RE.test(value)) {
             ICON_RE.lastIndex = 0;
             let last = 0;
@@ -144,7 +155,7 @@ export default function remarkAtlas(opts: RemarkAtlasOptions) {
       node.children = out;
     });
 
-    // 5. 提示块
+    // 5. 提示块（14 种类型全中文默认标题）
     visit(tree, 'blockquote', (node: Blockquote) => {
       const first = node.children[0] as Paragraph | undefined;
       if (!first || first.type !== 'paragraph') return;
@@ -153,7 +164,7 @@ export default function remarkAtlas(opts: RemarkAtlasOptions) {
       const m = (head as Text).value.match(ALERT_RE);
       if (!m) return;
       const type = m[1].toLowerCase();
-      const title = m[2].trim() || ALERT_TITLES[type] || type;
+      const title = m[2].trim() || ALERT_TITLES[type] || '说明';
       (head as Text).value = (head as Text).value.slice(m[0].length);
       if (!(head as Text).value) first.children.shift();
       if (first.children.length === 0) node.children.shift();

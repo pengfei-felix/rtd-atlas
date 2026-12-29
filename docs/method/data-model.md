@@ -43,7 +43,7 @@ title: 数据模型
 | hold_code / hold_scope | Hold 原因码及作用范围（Lot / Wafer / Tool / Line） |
 | hold_owner / release_authority | Hold 发起人及有权 Release 的审批角色 |
 | qtime_clock_effect | Hold 期间 Q-time 计时策略（`continue / pause / freeze_pending_mrb`） |
-| qtime_state | `green / yellow / red / breached` |
+| qtime_state | `normal / warning / critical / breached / paused`（全站唯一枚举，清零 `expired` / `violated`） |
 | disposition / rework_route | 异常处置结果（放行 / 特采 / 返工 / 报废）与返工路径 |
 | rework_flag / scrap_flag | 是否返工批 / 是否报废标记 |
 | dedication_requirement | 是否要求固定机台 / chamber（含返工回原机台约束） |
@@ -97,7 +97,7 @@ Etch 这类区域必须到 chamber 级；Diffusion 必须到 tube；CMP 至少�
 | start_time | 实际启动时间 |
 | due_time | 截止时间 |
 | remaining_time | 剩余时间 |
-| severity | green / yellow / red / violated |
+| severity | `normal / warning / critical / breached / paused`（全站唯一枚举） |
 | downstream_step | 窗口结束对应工步 |
 | recovery_action | 可采取动作：rush / hold / rework |
 
@@ -111,7 +111,7 @@ Q-time 如果只存在 MES 报警里，RTD 就只能救火；进入模型后，R
 | scope | 作用范围 |
 | object_type | lot / tool / chamber / resource / qtime |
 | condition | 触发条件 |
-| action_type | filter / boost / penalty / reserve / lock / hold_idle / alert |
+| action_type | `DISPATCH / FORM_BATCH / PRE_POSITION / HOLD_IDLE / RESERVE_DOWNSTREAM / BLOCK_FOR_R2R`（以及规则原语 `filter / boost / penalty / alert`） |
 | priority | 冲突时优先级 |
 | owner | 业务 owner |
 | valid_from / valid_until | 有效期 |
@@ -173,4 +173,4 @@ RTD 的事件流要按时间顺序可重放。不能重放，就不能做可靠�
 
 ---
 
-相关：[约束模型](constraints.md) · [规则库设计](rule-library.md) · [RTS 与 RTD 分层](rts-rtd.md)
+相关：[约束模型](constraints.md) · [规则库设计](rule-library.md) · [APS / RTS / RTD 闭环](aps-rts-rtd-loop.md)
